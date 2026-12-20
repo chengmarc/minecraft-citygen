@@ -3,11 +3,10 @@
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
     pieces.webp, town*.webp               the medieval town going through the app's tabs
-    ingame*.webp                          the pictures in docs/pics/, smaller
     ground-*.png                          the earth under the page
 
-and in src/site/blocks/, which a run leaves standing, the blocks the page teaches with: marker-*.png, the three marker
-blocks, and facing-south.png.
+and, in folders a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
+facing-south.png; and src/site/photos/: ingame*.webp, the pictures in docs/pics/, smaller.
 
 They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
@@ -44,12 +43,13 @@ from citygen.tools.schem import rot_tile, Tile
 ROOT = Path(__file__).resolve().parents[2]
 RENDERED = ROOT / "src" / "site" / "rendered"
 BLOCKS = ROOT / "src" / "site" / "blocks"
+PHOTOS = ROOT / "src" / "site" / "photos"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
 ATLAS_WIDTH = 2400
 
 
-def save_webp(image, name, **options):
-    image.save(RENDERED / name, "WEBP", method=6, **options)
+def save_webp(image, name, folder=RENDERED, **options):
+    image.save(folder / name, "WEBP", method=6, **options)
 
 
 # --- The building sets
@@ -194,7 +194,7 @@ def make_town(scene_pictures):
 def make_photos():
     for number in range(1, 5):
         photo = Image.open(ROOT / "docs" / "pics" / f"ingame{number}.png").convert("RGB")
-        save_webp(photo, f"ingame{number}.webp", quality=88 if number == 1 else 84)
+        save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
 
 
 # --- The ground: 16-pixel blocks, in the app icon's colours
@@ -323,6 +323,7 @@ def main():
             make_town(pictures)
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
+    PHOTOS.mkdir(exist_ok=True)
     make_photos()
     BLOCKS.mkdir(exist_ok=True)
     make_ground()

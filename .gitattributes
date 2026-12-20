@@ -14,3 +14,4 @@ docs/app-icon.png linguist-generated
 # promo/generator/landing_page.py (runs the app's pipeline, which the site's host can't)
 src/site/rendered/* linguist-generated
 src/site/blocks/* linguist-generated
+src/site/photos/* linguist-generated
