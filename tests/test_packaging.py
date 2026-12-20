@@ -144,18 +144,19 @@ def test_the_games_name_appears_only_in_the_disclaimer_the_trademark_credit_and_
         assert "minecraft" not in text
 
 
-def test_every_screenshot_comes_from_a_recorded_scene():
+def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
     import sys
 
     sys.path.insert(0, str(GENERATOR))
     try:
         from capture_windows import SHOTS
+        from landing_page import SETS
     finally:
         sys.path.pop(0)
     recorded = json.loads((GENERATOR / "scenes.json").read_text(encoding="utf-8"))
 
     assert tuple(SHOTS) == load_render_script().SHOTS
-    assert {name for name, _tab, _height in SHOTS.values()} == set(recorded)
+    assert {name for name, _tab, _height in SHOTS.values()} | set(SETS.values()) == set(recorded)
 
 
 def load_replay():
