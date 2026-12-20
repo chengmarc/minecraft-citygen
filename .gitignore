@@ -9,3 +9,4 @@ build/
 dist/
 appdata/
 /promo/out/
+/.wrangler/
