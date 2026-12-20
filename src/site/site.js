@@ -141,40 +141,72 @@ for (const box of document.querySelectorAll(".pieces")) for (let i = 0; i < +box
 }
 
 /* ---------- The marked building ---------- */
-const PIECES = [["stack-bottom.png", 7], ["stack-middle.png", 10], ["stack-top.png", 3]];
+/* A few of the modern set's three-piece buildings, drawn from its sprites at twice the city's scale, or less if the
+   tallest it can grow wouldn't fit: each block 4 x 2 pixels of ground and 3 of height, times S. Marked on the left,
+   placed with its middles on the right, facing two ways. */
 const MARKS = ["marker-gold.png", "marker-diamond.png", "marker-emerald.png"];
-Promise.all([...PIECES.map(p => p[0]), ...MARKS].map(name => load(rendered(name)))).then(([bottom, middle, topp, gold, diamond, emerald]) => {
-  const c = $("stack").getContext("2d"), W = 28, TW = 6, TH = 3, BH = 8;   // 12 x 6 pixels of ground, 8 of height
-  const piece = (img, tall, x, y) => c.drawImage(img, x - 16 - W * TW, y - 16 - tall * BH);   // x, y: its back corner at its foot
-  const cube = (face, x, y, bx, bz, by, k = 1) => {
-    const px = x + (bx - bz) * TW, py = y + (bx + bz) * TH - by * BH;
+Promise.all([loadSet("modern"), ...MARKS.map(name => load(rendered(name)))]).then(([[set, atlas], gold, diamond, emerald]) => {
+  const c = $("stack").getContext("2d"), CW = c.canvas.width, CH = c.canvas.height, GAP = 16;
+  const picks = [...document.querySelectorAll(".picks button")];
+  let id = picks.find(b => b.getAttribute("aria-pressed") === "true").dataset.id;
+  const most = () => Math.max(5, set.cat[id][5][1]);   // the most middles it grows to
+  const sprite = (key, x, y) => {   // x, y: the piece's back corner at its foot
+    const [sx, sy, sw, sh, dx, dy] = set.spr[key];
+    c.drawImage(atlas, sx, sy, sw, sh, x + dx, y + dy, sw, sh);
+  };
+  const cube = (face, x, y, bx, bz, by, k = 2.4) => {   // a marker block, k blocks big, at block bx, bz, by
+    const px = x + (bx - bz) * 2, py = y + (bx + bz) - by * 3;
     const side = (a, b, cc, d, e, f, dark) => {
-      c.save(); c.transform(a, b, cc, d, e, f); c.imageSmoothingEnabled = false; c.drawImage(face, 0, 0, 1, 1);
+      c.save(); c.transform(a, b, cc, d, e, f); c.drawImage(face, 0, 0, 1, 1);
       if (dark) { c.fillStyle = `rgba(0,0,0,${dark})`; c.fillRect(0, 0, 1, 1); }
       c.restore();
     };
-    const w = TW * k, h = TH * k, t = BH * k;
+    const w = 2 * k, h = k, t = 3 * k;
     side(w, h, -w, h, px, py - t, 0);
     side(w, h, 0, t, px - w, py + h - t, .26);
     side(w, -h, 0, t, px, py + 2 * h - t, .14);
   };
   const draw = n => {
-    c.clearRect(0, 0, 920, 820);
-    const x = 225, foot = 590, gap = 13;   // as marked: three pieces apart, each with its gold and diamond
-    let y = 0;
-    for (const [img, tall] of [[bottom, 7], [middle, 10], [topp, 3]]) {
-      piece(img, tall, x, foot - y * BH);
-      cube(gold, x, foot - y * BH, W - 2, 0, 0, 2.4);
-      if (!y) cube(emerald, x, foot, W + .6, -.2, 0, 2.4);
-      cube(diamond, x, foot - y * BH, 0, W - 2, tall - 1, 2.4);
-      y += tall + gap;
+    const [, w, d, ground, [low, mid, high]] = set.cat[id];
+    const apart = low + mid + high + 2 * GAP, placed = low + most() * mid + high, foot = w + d;
+    // As big as fits: the tallest of the three columns, at its tallest, and all three side by side.
+    const S = Math.min(2, CH / ((Math.max(apart, placed) - ground) * 3 + foot + 24), CW / (6 * foot + 60));
+    const across = CW / S, down = CH / S, y0 = down - 14 / S - foot;   // the back corners at ground level
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CW, CH);
+    c.setTransform(S, 0, 0, S, 0, 0); c.imageSmoothingEnabled = false;
+    const x1 = across * .19 - (w - d);
+    let y = -ground;                                        // as marked: three pieces apart, each with its gold and diamond
+    for (const [part, tall] of [["b", low], ["m", mid], ["t", high]]) {
+      sprite(`b${id}${part}/0`, x1, y0 - y * 3);
+      cube(gold, x1, y0, w - 2, 0, y);
+      if (part === "b") cube(emerald, x1, y0, w + .6, -.2, y + ground);
+      cube(diamond, x1, y0, 0, d - 2, y + tall - 1);
+      y += tall + GAP;
     }
-    const x2 = 690; y = 0;                  // as placed
-    piece(bottom, 7, x2, foot); y = 7;
-    for (let i = 0; i < n; i++) { piece(middle, 10, x2, foot - y * BH); y += 10; }
-    piece(topp, 3, x2, foot - y * BH);
-    $("floors-out").textContent = n;
+    // As placed, twice: facing south, and turned to face east, as the city turns a building to face its street.
+    for (const [turn, at] of [[0, .55], [3, .83]]) {
+      const x = across * at - (turn % 2 ? d - w : w - d);
+      y = -ground;
+      sprite(`b${id}b/${turn}`, x, y0 - y * 3); y += low;
+      for (let i = 0; i < n; i++) { sprite(`b${id}m/${turn}`, x, y0 - y * 3); y += mid; }
+      sprite(`b${id}t/${turn}`, x, y0 - y * 3);
+    }
   };
-  $("floors").addEventListener("input", e => draw(+e.target.value));
-  draw(+$("floors").value);
+  for (const b of picks) b.addEventListener("click", () => {
+    for (const other of picks) other.setAttribute("aria-pressed", other === b);
+    id = b.dataset.id; n = Math.min(n, most()); draw(n);
+  });
+  // It grows a middle piece at a time, up to as many as its stack range allows (5 at least), and back down, while it's
+  // on screen; held at 3 for reduced motion.
+  let n = 3, up = true, timer = 0;
+  const step = () => {
+    if (n >= most()) up = false; else if (n <= 1) up = true;
+    n += up ? 1 : -1; draw(n);
+    timer = setTimeout(step, n === most() || n === 1 ? 800 : 220);
+  };
+  new IntersectionObserver(([seen]) => {
+    clearTimeout(timer);
+    if (seen.isIntersecting && !still.matches) timer = setTimeout(step, 700);
+  }, { threshold: .4 }).observe(c.canvas);
+  draw(n);
 });

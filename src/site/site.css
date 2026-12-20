@@ -152,18 +152,20 @@ h2 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.1; text-shadow: 0 2px 0
 
 /* Marking your own */
 .mark { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; }
-.ores { margin-top: 32px; display: grid; gap: 22px; }
+.ores { margin-top: 28px; display: grid; gap: 18px; }
 .ores div { display: grid; grid-template-columns: var(--block) 1fr; gap: 0 18px; align-items: center; }
 .ores dt { grid-column: 2; font-weight: 700; font-size: 20px; align-self: end; line-height: 1.3; }
 .ores dd { grid-column: 2; color: #e4e2e0; align-self: start; line-height: 1.45; }
-.ores .gold { --ore: url(rendered/marker-gold.png); } .ores .diamond { --ore: url(rendered/marker-diamond.png); } .ores .emerald { --ore: url(rendered/marker-emerald.png); }
+.ores .south { --ore: url(facing-south.png); } .ores .gold { --ore: url(rendered/marker-gold.png); } .ores .diamond { --ore: url(rendered/marker-diamond.png); } .ores .emerald { --ore: url(rendered/marker-emerald.png); }
 .ores div::before { content: ""; grid-row: 1 / 3; width: var(--block); height: var(--block); background: var(--ore) 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 4px rgba(0,0,0,.22); }
 .stack { border-radius: 14px; background: var(--app-bg); color: var(--text); padding: 12px; box-shadow: 0 18px 40px rgba(0,0,0,.4); }
 .stack .viewer canvas { display: block; width: 100%; height: auto; }
-.slide { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 14px 8px 4px; font-size: 16px; font-weight: 600; color: var(--text-soft); }
-.slide output { min-width: 1.2em; text-align: right; font-variant-numeric: tabular-nums; }
-input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--accent); }
-.slide + p { padding: 4px 8px 6px; font-size: 16px; color: var(--text-soft); }
+/* Which building: the app's segmented look, small. */
+.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 8px 0; }
+.picks button { height: 34px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface); color: var(--text-soft); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-sm); transition: background-color .14s var(--ease), border-color .14s var(--ease); }
+.picks button:hover { border-color: var(--muted); }
+.picks button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+.picks + p { padding: 12px 8px 6px; font-size: 16px; color: var(--text-soft); }
 code { padding: 1px 6px; border-radius: 5px; background: var(--surface-muted); font: 600 .92em var(--font); }
 .stack :focus-visible { outline-color: var(--accent); }
 

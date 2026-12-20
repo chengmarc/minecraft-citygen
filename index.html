@@ -125,17 +125,18 @@
   <section class="stone" id="your-own">
     <div class="mark">
       <div>
-        <h2>Use your own buildings. It takes three blocks.</h2>
-        <p class="lede">Build anything in your world, facing south, and mark it like this.</p>
+        <h2>Mark up your own buildings.</h2>
+        <p class="lede">Build anything in your world, then show the app where it is with three blocks.</p>
         <dl class="ores">
+          <div class="south"><dt>Facing south</dt><dd>Turn the front of every building south. Press F3 in the game to see which way you face.</dd></div>
           <div class="gold"><dt>Gold block</dt><dd>At one bottom corner, where the building starts.</dd></div>
           <div class="diamond"><dt>Diamond block</dt><dd>At the opposite corner, up top, where it ends.</dd></div>
           <div class="emerald"><dt>Emerald block</dt><dd>Beside the gold one, level with the ground.</dd></div>
         </dl>
       </div>
       <div class="stack">
-        <div class="viewer"><canvas id="stack" width="920" height="820" role="img" aria-label="A building marked as three pieces, and the same building with its middle piece repeated"></canvas></div>
-        <div class="slide"><label for="floors">Middle pieces</label><input type="range" id="floors" min="1" max="5" value="4"><output id="floors-out" for="floors">4</output></div>
+        <div class="viewer"><canvas id="stack" width="920" height="620" role="img" aria-label="A building marked as three pieces, and the same building with its middle piece repeated"></canvas></div>
+        <div class="picks" role="group" aria-label="Building"><button type="button" data-id="013" aria-pressed="true">Brick block</button><button type="button" data-id="039" aria-pressed="false">Offices</button><button type="button" data-id="009" aria-pressed="false">Apartments</button></div>
         <p>Mark a building as three stacked pieces and the app repeats the middle one. A sign that says <code>stack: 2-5</code> lets every copy pick its own height.</p>
       </div>
     </div>
