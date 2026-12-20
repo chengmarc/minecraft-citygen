@@ -42,6 +42,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    ```bash
    python src/citygen/data/color_render_update.py --version 26.1.2
    python promo/generator/render.py
+   python promo/generator/landing_page.py
    git status --short
    ```
 
@@ -117,6 +118,7 @@ python promo/generator/render.py   # about 3 minutes, and 40 seconds more to reb
 ```
 
 Three cities make the five screenshots: `promo` (1, 4, 5), `size` (2) and `styles` (3).
+The landing page uses `promo` too, and a fourth, `town`.
 `promo/generator/scenes.json` keeps each as its seed and whatever differs from a fresh
 install, and `replay_scenes.py` builds them again, pixel for pixel, without the app and
 without exporting a world. To change one, build the city you want in the app, then run
@@ -140,6 +142,34 @@ The same command draws the images uploaded by hand elsewhere, which git doesn't 
 Settings → Social preview when it changes) and `promo/out/portfolio.png` (from
 `portfolio.html`, a square tile for a job profile's portfolio). `--no-store` draws just those
 and `docs/app-icon.png`, in a few seconds, without the app's window.
+
+### Update the landing page
+
+[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`index.html`](../index.html) and
+[`src/site/`](../src/site), served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
+build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve the
+repo, since a page opened as a file can't load its script:
+
+```bash
+python -m http.server   # then open http://localhost:8000
+```
+
+| File | What it is |
+|---|---|
+| `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
+| `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
+| `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
+
+**The planner is written twice.** `planner.js` mirrors `road_network.py` and `city_layout.py` in `src/citygen/core/`, and
+the lot fill in `assemble.py`. After changing how the app plans a city, change it too:
+`tests/test_site_planner.py` compares the two over many seeds, and needs Node.js.
+
+**The pieces are the app's.** After changing the sample world, the block colours, the isometric renderer or
+`docs/pics/ingame*.png`, make them again, with the app closed, and commit what changed:
+
+```bash
+python promo/generator/landing_page.py   # about a minute; it clears appdata/, like replay_scenes.py
+```
 
 ### Update the README pictures
 
