@@ -145,13 +145,13 @@ and `docs/app-icon.png`, in a few seconds, without the app's window.
 
 ### Update the landing page
 
-[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`index.html`](../index.html) and
+[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html) and
 [`src/site/`](../src/site), served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
-build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve the
-repo, since a page opened as a file can't load its script:
+build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve `src/`,
+since a page opened as a file can't load its script:
 
 ```bash
-python -m http.server   # then open http://localhost:8000
+python -m http.server -d src   # then open http://localhost:8000
 ```
 
 | File | What it is |
@@ -159,6 +159,9 @@ python -m http.server   # then open http://localhost:8000
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
+| `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |
+| `src/site/photos/` | the in-game pictures from `docs/pics/`, made smaller by the same script |
+| `src/site/fonts/` | Big Shoulders Display for headlines, Public Sans for the rest, each with its licence |
 
 **The planner is written twice.** `planner.js` mirrors `road_network.py` and `city_layout.py` in `src/citygen/core/`, and
 the lot fill in `assemble.py`. After changing how the app plans a city, change it too:

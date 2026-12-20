@@ -43,8 +43,8 @@ file formats and renderers they use in `tools/`.
 | [data/](citygen/data)                                                                                                                                              | What ships: the sample world (`default_world/`), the block colours (`color_render.csv`) and their generator                          |
 | [gui/](citygen/gui)                                                                                                                                                | The app: a native window (WebView2, through pywebview) showing the page in `gui/static/`                                             |
 
-`site/`, beside the package, is the landing page, not part of the app; its `planner.js` mirrors `core/` and has to
-change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
+`index.html` and `site/`, beside the package, are the landing page, not part of the app, as `application.pyw` is the
+app's way in; `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `city_tabs.py`
 are the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm

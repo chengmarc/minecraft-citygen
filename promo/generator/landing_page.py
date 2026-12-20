@@ -1,11 +1,12 @@
-"""Make what the landing page (index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
+"""Make what the landing page (src/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
 
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
-    stack-*.png                           the three pieces of one modern tower
     pieces.webp, town*.webp               the medieval town going through the app's tabs
-    ingame*.webp                          the pictures in docs/pics/, smaller
-    ground-*.png, marker-*.png            the earth under the page, and the marker blocks
+    ground-*.png                          the earth under the page
+
+and, in folders a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
+facing-south.png; and src/site/photos/: ingame*.webp, the pictures in docs/pics/, smaller.
 
 They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
@@ -35,19 +36,20 @@ from citygen.settings import CELL
 from citygen.tools import blocks
 from citygen.tools.catalog import piece, read_catalog
 from citygen.tools.render_isometric import (
-    cells_to_grid, ISO_MARGIN, render_cells_visible_iso, render_grid_visible_iso,
+    cells_to_grid, ISO_MARGIN, render_grid_visible_iso,
 )
 from citygen.tools.schem import rot_tile, Tile
 
 ROOT = Path(__file__).resolve().parents[2]
 RENDERED = ROOT / "src" / "site" / "rendered"
+BLOCKS = ROOT / "src" / "site" / "blocks"
+PHOTOS = ROOT / "src" / "site" / "photos"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
-STACK_EXAMPLE = "005"   # the modern tower that shows how a three-piece building grows
 ATLAS_WIDTH = 2400
 
 
-def save_webp(image, name, **options):
-    image.save(RENDERED / name, "WEBP", method=6, **options)
+def save_webp(image, name, folder=RENDERED, **options):
+    image.save(folder / name, "WEBP", method=6, **options)
 
 
 # --- The building sets
@@ -163,12 +165,6 @@ def make_set(name):
 # --- The pictures
 
 
-def make_stack():
-    for part in ("bottom", "middle", "top"):
-        render_cells_visible_iso(piece(paths.BUILDS_SCHEM, STACK_EXAMPLE, part).cells).save(
-            RENDERED / f"stack-{part}.png")
-
-
 def make_pieces():
     """Every building of the set, then its first 17 road pieces, 7 to a row, as index.html's data-from and data-count."""
     def renders(folder, pattern):
@@ -198,7 +194,7 @@ def make_town(scene_pictures):
 def make_photos():
     for number in range(1, 5):
         photo = Image.open(ROOT / "docs" / "pics" / f"ingame{number}.png").convert("RGB")
-        save_webp(photo, f"ingame{number}.webp", quality=88 if number == 1 else 84)
+        save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
 
 
 # --- The ground: 16-pixel blocks, in the app icon's colours
@@ -276,7 +272,41 @@ def make_ground():
                 image.putpixel(pixel, rgba(light))
             for pixel in ((i, 15), (15, i)):
                 image.putpixel(pixel, rgba(dark))
-        image.save(RENDERED / f"marker-{name}.png", optimize=True)
+        image.save(BLOCKS / f"marker-{name}.png", optimize=True)
+
+
+SOUTH = ["ece6dd", "e4ddd3", "f2ede5", "ddd5ca"], "b8aea0", "fcfaf6"   # quartz: its colours, dark edge, light edge
+SOUTH_ARROW = ["......oooo......",   # rows 2 to 13: '#' the arrow, 'o' its outline
+               "......o##o......",
+               "......o##o......",
+               "......o##o......",
+               "......o##o......",
+               "......o##o......",
+               "...oooo##oooo...",
+               "...o########o...",
+               "....o######o....",
+               ".....o####o.....",
+               "......o##o......",
+               ".......oo......."]
+
+
+def make_south():
+    """A quartz block with an arrow pointing down the page, south: the way every building faces."""
+    rng = random.Random(7)
+    (colours, dark, light), image = SOUTH, Image.new("RGBA", (16, 16))
+    for y in range(16):
+        for x in range(16):
+            image.putpixel((x, y), rgba(colours[rng.randrange(4)]))
+    for i in range(16):
+        for pixel in ((i, 0), (0, i)):
+            image.putpixel(pixel, rgba(light))
+        for pixel in ((i, 15), (15, i)):
+            image.putpixel(pixel, rgba(dark))
+    for row, line in enumerate(SOUTH_ARROW):
+        for x, mark in enumerate(line):
+            if mark != ".":
+                image.putpixel((x, row + 2), rgba("2f5274" if mark == "#" else "1d3a57"))
+    image.save(BLOCKS / "facing-south.png", optimize=True)
 
 
 def main():
@@ -288,15 +318,16 @@ def main():
     for name, scene in SETS.items():
         pictures = replay_scenes.replay(scene, scenes[scene])
         make_set(name)
-        if name == "modern":
-            make_stack()
-        else:
+        if name == "medieval":
             make_pieces()
             make_town(pictures)
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
+    PHOTOS.mkdir(exist_ok=True)
     make_photos()
+    BLOCKS.mkdir(exist_ok=True)
     make_ground()
+    make_south()
     for path in sorted(RENDERED.iterdir()):
         print(f"{path.relative_to(ROOT).as_posix()}  {path.stat().st_size:,} bytes")
 

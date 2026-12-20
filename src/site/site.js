@@ -1,4 +1,4 @@
-/* The landing page: the city in the hero, the app's tabs, and the marked building. rendered/ is made by
+/* The landing page: the city in the hero, the app's tabs, and the marked building. rendered/ and blocks/ are made by
    promo/generator/landing_page.py. */
 import { CELL, planCity } from "./planner.js";
 
@@ -145,7 +145,7 @@ for (const box of document.querySelectorAll(".pieces")) for (let i = 0; i < +box
    tallest it can grow wouldn't fit: each block 4 x 2 pixels of ground and 3 of height, times S. Marked on the left,
    placed with its middles on the right, facing two ways. */
 const MARKS = ["marker-gold.png", "marker-diamond.png", "marker-emerald.png"];
-Promise.all([loadSet("modern"), ...MARKS.map(name => load(rendered(name)))]).then(([[set, atlas], gold, diamond, emerald]) => {
+Promise.all([loadSet("modern"), ...MARKS.map(name => load(new URL(`blocks/${name}`, import.meta.url).href))]).then(([[set, atlas], gold, diamond, emerald]) => {
   const c = $("stack").getContext("2d"), CW = c.canvas.width, CH = c.canvas.height, GAP = 16;
   const picks = [...document.querySelectorAll(".picks button")];
   let id = picks.find(b => b.getAttribute("aria-pressed") === "true").dataset.id;
