@@ -40,17 +40,17 @@
 
   <div class="top">
     <div class="id"><a class="brand" href="#"><img src="src/app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. All rights reserved.</small></div>
-    <nav aria-label="Site"><a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md">Privacy policy</a><a href="https://github.com/chengmarc/minecraft-citygen/issues">Report a problem</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
+    <nav aria-label="Site"><a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe">Download</a><a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
   </div>
 
   <div class="words">
     <h1>A whole city from the buildings you make.</h1>
     <p>Mark up a few buildings in your Minecraft world. MC CityGen lays the streets, fills every block and gives you back a world to play.</p>
-    <div class="act">
-      <a class="btn primary big get" href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><svg class="icon"><use href="#download"/></svg><span><small>Download for</small>Windows</span></a>
-      <a class="store" href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badge-microsoft-store.svg" alt="Get it from Microsoft" width="155" height="56"></a>
+    <div class="badges">
+      <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/badge-download.svg" alt="Download .exe for Windows" width="152" height="52"></a>
+      <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/badge-microsoft-store.svg" alt="Get it from Microsoft" width="144" height="52"></a>
+      <img src="src/site/badges/badge-mc.svg" alt="Minecraft Java Edition 26.1.2 or later" width="171" height="52">
     </div>
-    <p class="need">For Java Edition 26.1.2 or later.</p>
   </div>
 
   <div class="city"><canvas id="city" role="img" aria-label="A generated Minecraft city seen from above at an angle"></canvas></div>
@@ -73,8 +73,12 @@
 
 <main class="under">
   <section class="dirt">
-    <h2>Extract, preview, build.</h2>
-    <p class="lede">The app has three tabs, and each one shows you what it made before you move on. Here is a medieval town going through them.</p>
+    <h2>Start from what you have already built.</h2>
+    <ol class="steps">
+      <li><b>Extract</b><span>Pull every road and building you marked out of your own world.</span></li>
+      <li><b>Preview</b><span>Roll new city layouts from those pieces until you like one.</span></li>
+      <li><b>Build</b><span>Get a world you can play, a picture and a <code>.schem</code>.</span></li>
+    </ol>
 
     <div class="window">
       <div class="bar">
@@ -91,20 +95,17 @@
           <div class="viewer sheet" tabindex="0" aria-label="Road pieces"><span class="cap">Road pieces</span><div class="pieces" data-from="28" data-count="17"></div></div>
           <div class="viewer sheet" tabindex="0" aria-label="Building pieces"><span class="cap">Building pieces</span><div class="pieces" data-from="0" data-count="28"></div></div>
         </div>
-        <p class="say">Choose a world and the areas you built in, and the app finds every road and building you marked. This is the medieval set that comes in the sample world, next to a modern one with 60 buildings.</p>
       </div>
       <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
         <div class="stage">
           <div class="viewer"><span class="cap">Road layout</span><img src="src/site/rendered/town-roads.webp" alt="Plan of the town’s avenues and streets"></div>
           <div class="viewer"><span class="cap">City layout</span><img src="src/site/rendered/town-layout.webp" alt="Plan of the town with every building in its lot"></div>
         </div>
-        <p class="say">Each preview is a new city: avenues and streets first, then landmarks along the avenues and houses along every street. Change the size, the spacing or the building mix, and preview again until you like one.</p>
       </div>
       <div class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
         <div class="stage one">
           <div class="viewer"><span class="cap">Final city</span><img src="src/site/rendered/town.webp" alt="The finished medieval town, rendered from above at an angle"></div>
         </div>
-        <p class="say">You get a picture of the city, a world you can open and play, and a <code>.schem</code> schematic to paste into a world of your own.</p>
       </div>
     </div>
 
@@ -142,23 +143,11 @@
   <div class="seam deep" aria-hidden="true"></div>
 
   <section class="bedrock">
-    <div class="last">
-      <img src="src/app-icon.svg" alt="">
-      <div>
-        <h2>Your first city needs no building at all.</h2>
-        <p class="lede">The sample world is already marked up, so you can extract, preview and build as soon as the app opens. It works offline, with no account, no ads and no tracking, in eight languages.</p>
-        <div class="act">
-          <a class="btn primary big" href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><svg class="icon"><use href="#download"/></svg>Download for Windows</a>
-          <a class="btn secondary" href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a>
-        </div>
-      </div>
-    </div>
     <footer>
-      <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a></p>
-      <a href="https://github.com/chengmarc/minecraft-citygen">Source code</a>
       <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md">Privacy policy</a>
       <a href="https://github.com/chengmarc/minecraft-citygen/issues">Report a problem</a>
-      <p class="legal">For 64-bit Windows 10 and 11. You need Minecraft only to play the cities, not to make them. Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+      <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. All rights reserved.</p>
+      <p class="legal">For 64-bit Windows 10 and 11. You need Minecraft only to play the cities, not to make them.<br>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
     </footer>
   </section>
 </main>
