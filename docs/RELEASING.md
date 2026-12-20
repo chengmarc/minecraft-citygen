@@ -145,13 +145,13 @@ and `docs/app-icon.png`, in a few seconds, without the app's window.
 
 ### Update the landing page
 
-[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`index.html`](../index.html) and
+[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html) and
 [`src/site/`](../src/site), served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
-build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve the
-repo, since a page opened as a file can't load its script:
+build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve `src/`,
+since a page opened as a file can't load its script:
 
 ```bash
-python -m http.server   # then open http://localhost:8000
+python -m http.server -d src   # then open http://localhost:8000
 ```
 
 | File | What it is |

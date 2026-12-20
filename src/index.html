@@ -8,17 +8,17 @@
 <meta name="author" content="Marc Cheng">
 <meta name="theme-color" content="#cfe4f8">
 <link rel="canonical" href="https://citygen.chengmarc.com/">
-<link rel="icon" type="image/svg+xml" href="src/app-icon.svg">
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MC CityGen: Modular City Generator for Minecraft">
 <meta property="og:description" content="Mark up a few buildings in your Minecraft world and get back a whole city, ready to play.">
 <meta property="og:url" content="https://citygen.chengmarc.com/">
 <meta property="og:image" content="https://raw.githubusercontent.com/chengmarc/minecraft-citygen/main/docs/screenshots/screenshot-1-promo.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="src/site/rendered/city-modern.json" as="fetch" crossorigin>
-<link rel="preload" href="src/site/rendered/sprites-modern.webp" as="image" type="image/webp">
-<link rel="stylesheet" href="src/site/site.css">
-<script type="module" src="src/site/site.js"></script>
+<link rel="preload" href="site/rendered/city-modern.json" as="fetch" crossorigin>
+<link rel="preload" href="site/rendered/sprites-modern.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="site/site.css">
+<script type="module" src="site/site.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -39,7 +39,7 @@
   <svg class="cloud" style="top:45%;--s:.45;animation-duration:210s;animation-delay:-150s;--rest:40vw" aria-hidden="true"><use href="#cloud"/></svg>
 
   <div class="top">
-    <div class="id"><a class="brand" href="#"><img src="src/app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. All rights reserved.</small></div>
+    <div class="id"><a class="brand" href="#"><img src="app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. All rights reserved.</small></div>
     <nav aria-label="Site"><a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe">Download</a><a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
   </div>
 
@@ -47,9 +47,9 @@
     <h1>A whole city from the buildings you make.</h1>
     <p>Mark up a few buildings in your Minecraft world. MC CityGen lays the streets, fills every block and gives you back a world to play.</p>
     <div class="badges">
-      <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/badge-download.svg" alt="Download .exe for Windows" width="152" height="52"></a>
-      <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/badge-microsoft-store.svg" alt="Get it from Microsoft" width="144" height="52"></a>
-      <img src="src/site/badges/badge-mc.svg" alt="Minecraft Java Edition 26.1.2 or later" width="171" height="52">
+      <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="site/badges/badge-download.svg" alt="Download .exe for Windows" width="152" height="52"></a>
+      <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="site/badges/badge-microsoft-store.svg" alt="Get it from Microsoft" width="144" height="52"></a>
+      <img src="site/badges/badge-mc.svg" alt="Minecraft Java Edition 26.1.2 or later" width="171" height="52">
     </div>
   </div>
 
@@ -83,7 +83,7 @@
     <div class="window">
       <div class="bar">
         <svg class="still" style="right:190px;top:12px" aria-hidden="true"><use href="#cloud"/></svg><svg class="still" style="right:40px;top:26px;transform:scale(.7)" aria-hidden="true"><use href="#cloud"/></svg>
-        <span class="brand"><img src="src/app-icon.svg" alt="" width="30" height="30">MC CityGen</span>
+        <span class="brand"><img src="app-icon.svg" alt="" width="30" height="30">MC CityGen</span>
         <div class="tabs" role="tablist" aria-label="Steps">
           <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="num">1</span><span><b>Extract</b><small>Pieces from your world</small></span></button>
           <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span class="num">2</span><span><b>Preview</b><small>Try city layouts</small></span></button>
@@ -98,13 +98,13 @@
       </div>
       <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
         <div class="stage">
-          <div class="viewer"><span class="cap">Road layout</span><img src="src/site/rendered/town-roads.webp" alt="Plan of the town’s avenues and streets"></div>
-          <div class="viewer"><span class="cap">City layout</span><img src="src/site/rendered/town-layout.webp" alt="Plan of the town with every building in its lot"></div>
+          <div class="viewer"><span class="cap">Road layout</span><img src="site/rendered/town-roads.webp" alt="Plan of the town’s avenues and streets"></div>
+          <div class="viewer"><span class="cap">City layout</span><img src="site/rendered/town-layout.webp" alt="Plan of the town with every building in its lot"></div>
         </div>
       </div>
       <div class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
         <div class="stage one">
-          <div class="viewer"><span class="cap">Final city</span><img src="src/site/rendered/town.webp" alt="The finished medieval town, rendered from above at an angle"></div>
+          <div class="viewer"><span class="cap">Final city</span><img src="site/rendered/town.webp" alt="The finished medieval town, rendered from above at an angle"></div>
         </div>
       </div>
     </div>
@@ -113,10 +113,10 @@
       <h2>Then go for a walk in it.</h2>
       <p class="lede">These four were taken in the game, in cities the app built.</p>
       <div class="shots">
-        <figure><img loading="lazy" src="src/site/photos/ingame1.webp" alt="A football stadium with towers and apartment blocks behind it"></figure>
-        <figure><img loading="lazy" src="src/site/photos/ingame2.webp" alt="Two towers rising through the clouds at sunset"></figure>
-        <figure><img loading="lazy" src="src/site/photos/ingame3.webp" alt="A castle with banners on its walls beside a paved road"></figure>
-        <figure><img loading="lazy" src="src/site/photos/ingame4.webp" alt="A fountain at a crossroads between timber houses"></figure>
+        <figure><img loading="lazy" src="site/photos/ingame1.webp" alt="A football stadium with towers and apartment blocks behind it"></figure>
+        <figure><img loading="lazy" src="site/photos/ingame2.webp" alt="Two towers rising through the clouds at sunset"></figure>
+        <figure><img loading="lazy" src="site/photos/ingame3.webp" alt="A castle with banners on its walls beside a paved road"></figure>
+        <figure><img loading="lazy" src="site/photos/ingame4.webp" alt="A fountain at a crossroads between timber houses"></figure>
       </div>
     </div>
   </section>

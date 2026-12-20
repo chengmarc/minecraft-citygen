@@ -1,4 +1,4 @@
-"""Make what the landing page (index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
+"""Make what the landing page (src/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
 
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
