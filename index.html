@@ -33,19 +33,24 @@
   <svg class="cloud" style="top:27%;--s:.75;animation-duration:150s;animation-delay:-62s;--rest:58vw" aria-hidden="true"><use href="#cloud"/></svg>
   <svg class="cloud" style="top:38%;--s:.5;animation-duration:200s;animation-delay:-176s;--rest:8vw" aria-hidden="true"><use href="#cloud"/></svg>
   <svg class="cloud" style="top:20%;--s:.4;animation-duration:220s;animation-delay:-20s;--rest:90vw" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud" style="top:16%;--s:.55;animation-duration:180s;animation-delay:-130s;--rest:30vw" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud" style="top:33%;--s:.35;animation-duration:240s;animation-delay:-100s;--rest:66vw" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud" style="top:10%;--s:.85;animation-duration:140s;animation-delay:-8s;--rest:96vw" aria-hidden="true"><use href="#cloud"/></svg>
+  <svg class="cloud" style="top:45%;--s:.45;animation-duration:210s;animation-delay:-150s;--rest:40vw" aria-hidden="true"><use href="#cloud"/></svg>
 
   <div class="top">
-    <a class="brand" href="#"><img src="src/app-icon.svg" alt="" width="36" height="36">MC CityGen</a>
-    <nav aria-label="Site"><a href="#your-own">Use your own buildings</a><a href="https://github.com/chengmarc/minecraft-citygen">GitHub</a></nav>
+    <div class="id"><a class="brand" href="#"><img src="src/app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. All rights reserved.</small></div>
+    <nav aria-label="Site"><a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md">Privacy policy</a><a href="https://github.com/chengmarc/minecraft-citygen/issues">Report a problem</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
   </div>
 
   <div class="words">
     <h1>A whole city from the buildings you make.</h1>
     <p>Mark up a few buildings in your Minecraft world. MC CityGen lays the streets, fills every block and gives you back a world to play.</p>
     <div class="act">
-      <a class="btn primary big" href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><svg class="icon"><use href="#download"/></svg>Download for Windows</a>
+      <a class="btn primary big get" href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><svg class="icon"><use href="#download"/></svg><span><small>Download for</small>Windows</span></a>
+      <a class="store" href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badge-microsoft-store.svg" alt="Get it from Microsoft" width="155" height="56"></a>
     </div>
-    <p class="need">Free and open source. Also on the <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a>. For Java Edition 26.1.2 or later.</p>
+    <p class="need">For Java Edition 26.1.2 or later.</p>
   </div>
 
   <div class="city"><canvas id="city" role="img" aria-label="A generated Minecraft city seen from above at an angle"></canvas></div>
@@ -54,8 +59,8 @@
     <p>This page runs the app’s own city planner. Try it.</p>
     <div class="fields">
       <label>Buildings<select id="set"><option value="modern">Modern</option><option value="medieval">Medieval</option></select></label>
-      <label>City size<select id="size"><option value="40">Very small</option><option value="60">Small</option><option value="80" selected>Normal</option></select></label>
-      <label>Road density<select id="density"><option value="3">Very dense</option><option value="4">Dense</option><option value="5" selected>Normal</option><option value="6">Sparse</option><option value="7">Very sparse</option></select></label>
+      <label>City size<select id="size"><option value="60">Small</option><option value="80" selected>Normal</option><option value="100">Large</option></select></label>
+      <label>Road density<select id="density"><option value="4">Dense</option><option value="5" selected>Normal</option><option value="6">Sparse</option></select></label>
     </div>
     <button class="btn secondary" id="again"><svg class="icon"><use href="#refresh"/></svg>Build another city</button>
   </form>

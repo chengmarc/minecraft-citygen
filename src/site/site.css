@@ -47,27 +47,44 @@ button { cursor: pointer; }
 .btn.secondary:hover { background: #faf9f7; border-color: var(--muted); color: var(--text); }
 
 /* ---------- Sky ---------- */
-.sky { position: relative; isolation: isolate; height: calc(100svh - 48px); min-height: 790px; max-height: 1040px; overflow: hidden; background: linear-gradient(#a9d2f5, var(--canvas-bottom) 92%); }
-.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 24px; padding: 20px var(--edge); color: var(--sky-text); }
+.sky { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(560px, calc(100svh - 48px), 1040px); overflow: hidden; background: linear-gradient(#a9d2f5, var(--canvas-bottom) 92%); }
+/* Frosted at the top of the sky, fading out below the links, so a tall city blurs as it passes under them. */
+.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 24px; padding: 16px var(--edge); color: var(--sky-text); }
+.top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -48px; pointer-events: none;
+  background: rgba(207,228,248,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .brand { display: flex; align-items: center; gap: 10px; font: 600 19px var(--display); letter-spacing: -.01em; color: inherit; text-decoration: none; }
 .top nav { margin-left: auto; display: flex; gap: 26px; font-size: 16px; font-weight: 600; }
-.top nav a { color: inherit; text-decoration: none; }
+.top nav a { color: inherit; text-decoration: none; white-space: nowrap; }
 .top nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.id { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; }
+.id .brand { display: contents; line-height: 1.2; }
+.id .brand img { grid-row: span 2; }
+.id small { font-size: 13px; line-height: 1.3; opacity: .85; white-space: nowrap; }
+.id small a { color: inherit; text-underline-offset: .2em; }
 .cloud { position: absolute; z-index: -2; left: 0; width: 216px; height: 72px; fill: #fff; opacity: .9; animation: drift 120s linear infinite; }
 @keyframes drift { from { transform: translateX(105vw) scale(var(--s, 1)); } to { transform: translateX(-260px) scale(var(--s, 1)); } }
-.words { position: relative; z-index: 2; width: min(500px, 100%); margin: clamp(8px, 3.5vh, 44px) 0 0 var(--edge); color: var(--sky-ink); text-shadow: 0 0 10px #cbe3f9, 0 0 4px #cbe3f9; }
+.words { position: relative; z-index: 2; width: min(500px, 100%); margin: clamp(16px, 7vh, 96px) 0 20px var(--edge); color: var(--sky-ink); text-shadow: 0 0 10px #cbe3f9, 0 0 4px #cbe3f9; }
 .words .btn { text-shadow: none; }
-h1 { font-size: clamp(38px, 4vw, 58px); line-height: 1.04; }
+h1 { font-size: clamp(38px, min(4vw, 6.6svh), 58px); line-height: 1.04; }
 .words p { margin-top: 18px; font-size: 19px; line-height: 1.5; max-width: 23em; }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 24px; }
-.words .need { margin-top: 14px; font-size: 16px; color: var(--sky-ink); max-width: 20em; text-wrap: balance; }
+.words .need { margin-top: 14px; font-size: 16px; color: var(--sky-ink); max-width: none; text-wrap: balance; }
 .words .need a { color: inherit; text-underline-offset: .2em; }
+/* The hero's download button takes the badge's shape: same height and corners, a small line over a big one. */
+.get { gap: 11px; padding: 0 22px 0 15px; border-radius: 7px; }
+.get .icon { width: 28px; height: 28px; stroke-width: 2.4; }
+.get span { display: grid; text-align: left; font-size: 22px; line-height: 1.05; letter-spacing: -.01em; }
+.get small { font-size: 12.5px; font-weight: 600; letter-spacing: .01em; opacity: .92; }
+.store { display: block; line-height: 0; border-radius: 8px; transition: transform .15s var(--ease); }
+.store img { display: block; height: 56px; width: auto; filter: drop-shadow(0 1px 2px rgba(29,58,87,.25)); }
+.store:hover { transform: translateY(-1px); }
 
 /* The city: the canvas is the app's own render scale, shown at whatever width --city gives the diamond of ground. */
-.city { --city: min(72vw, 1180px, 112svh); position: absolute; z-index: 1; bottom: 14px; left: 68%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
+.city { --city: min(72vw, 1180px, 112svh); position: absolute; z-index: 1; bottom: clamp(28px, 5svh, 56px); left: 68%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
 .city canvas { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(47,82,116,.28)); }
 
-.dock { position: absolute; z-index: 2; left: var(--edge); bottom: 24px; width: 392px; padding: 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--lift), var(--shadow-panel); }
+.dock { position: relative; z-index: 2; flex: none; margin: auto 0 clamp(40px, 10svh, 120px) var(--edge); width: 392px; padding: 16px; border-radius: 14px; background: var(--surface); box-shadow: var(--lift), var(--shadow-panel); }
 .dock p { font-size: 15px; line-height: 1.4; color: var(--text-soft); }
 .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
 .fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
@@ -78,9 +95,9 @@ select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--bord
 .ground { position: relative; z-index: 2; height: 48px; background: linear-gradient(var(--dirt-top), var(--dirt)); color: var(--on-ground); }
 .grass { position: absolute; inset: 0; overflow: visible; background: linear-gradient(#4aa521, #357f19); box-shadow: inset 0 6px 0 var(--accent-top); clip-path: inset(0 calc(100% - var(--grown, 100%)) -40px 0); }
 .grass::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 32px; background: url(rendered/ground-grass.png) 0 0 / 1024px 32px repeat-x; image-rendering: pixelated; }
-.facts { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); height: 100%; padding: 6px var(--edge) 0; list-style: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px rgba(30,18,6,.55); }
-.facts li { display: flex; align-items: center; padding: 0 14px; white-space: nowrap; box-shadow: inset 1px 0 0 rgba(42,24,8,.35); }
-.facts li:first-child { box-shadow: none; padding-left: 0; }
+.facts { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; padding: 6px 0 0; list-style: none; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px rgba(30,18,6,.55); }
+.facts li { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 1px 0 0 rgba(42,24,8,.35); }
+.facts li:first-child { box-shadow: none; }
 
 /* ---------- Under it ---------- */
 .under { color: var(--on-ground); image-rendering: auto; }
@@ -155,15 +172,26 @@ footer a { color: inherit; text-underline-offset: .25em; }
 footer p:first-child { margin-right: auto; }
 footer .legal { flex-basis: 100%; color: #c6c4c8; font-size: 14px; }
 
+/* A short screen keeps the whole hero above the fold: the words close up a little. */
+@media (min-width: 1001px) and (max-height: 760px) {
+  .words { margin-top: clamp(8px, 3.5vh, 44px); }
+  .words p { margin-top: 12px; font-size: 17px; }
+  .act { margin-top: 18px; }
+  .words .need { margin-top: 10px; font-size: 15px; }
+  .top { padding-top: 12px; padding-bottom: 12px; }
+  .dock { margin-bottom: 28px; }
+}
 @media (max-width: 1000px) {
-  .sky { height: auto; min-height: 0; max-height: none; }
-  .words { width: auto; max-width: 620px; margin-right: 24px; }
+  .sky { display: block; min-height: 0; }
+  .words { width: auto; max-width: 620px; margin-right: 24px; margin-bottom: 0; }
   .city { --city: min(122vw, 900px); position: relative; left: 50%; bottom: auto; height: calc(var(--city) * .86); }
   .city.low { height: calc(var(--city) * .64); }
   .cloud { opacity: .5; }
   .dock { position: relative; left: auto; bottom: auto; width: auto; max-width: 560px; margin: 20px auto 24px; }
   .mark { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .facts { grid-template-columns: repeat(3, auto); }
+  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .top { flex-wrap: wrap; row-gap: 10px; }
+  .top nav { gap: 18px; font-size: 15px; }
   .facts li:nth-child(n+4) { display: none; }
   .bar { flex-wrap: wrap; gap: 0 20px; } .bar svg { display: none; }
   .tabs { width: 100%; }
@@ -171,7 +199,7 @@ footer .legal { flex-basis: 100%; color: #c6c4c8; font-size: 14px; }
 @media (max-width: 640px) {
   :root { --block: 48px; --edge: 18px; }
   body { font-size: 17px; }
-  .top { padding-top: 14px; } .top nav { gap: 16px; } .top nav a:first-child { display: none; }
+  .top { padding-top: 14px; } .top nav { display: none; }
   .words { margin-right: 18px; }
   .act .btn { width: 100%; }
   .dock { margin-left: 12px; margin-right: 12px; }
