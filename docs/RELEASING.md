@@ -159,6 +159,8 @@ python -m http.server   # then open http://localhost:8000
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
+| `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |
+| `src/site/fonts/` | Big Shoulders Display for headlines, Public Sans for the rest, each with its licence |
 
 **The planner is written twice.** `planner.js` mirrors `road_network.py` and `city_layout.py` in `src/citygen/core/`, and
 the lot fill in `assemble.py`. After changing how the app plans a city, change it too:

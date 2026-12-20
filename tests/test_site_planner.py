@@ -118,7 +118,7 @@ class SiteFilesTests(unittest.TestCase):
         script = (SITE / "site.js").read_text(encoding="utf-8")
         wanted = {ROOT / name for name in re.findall(r'(?:src|href)="(src/[^"]+)"', page)}
         wanted |= {SITE / name for name in re.findall(r"url\(([^)]+)\)", css)}
-        wanted |= {RENDERED / name for name in re.findall(r'"((?:stack|marker)-\w+\.png)"', script)}
+        wanted |= {SITE / "blocks" / name for name in re.findall(r'"(marker-\w+\.png)"', script)}
         wanted |= {RENDERED / name for set_name in re.findall(r'<option value="([a-z]+)"', page)
                    for name in (f"city-{set_name}.json", f"sprites-{set_name}.webp")}
         self.assertGreater(len(wanted), 25)

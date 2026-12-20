@@ -160,7 +160,7 @@ h2 { font-size: clamp(42px, 4.6vw, 64px); line-height: .94; letter-spacing: .005
 .ores div { display: grid; grid-template-columns: var(--block) 1fr; gap: 0 18px; align-items: center; }
 .ores dt { grid-column: 2; font-weight: 700; font-size: 19px; align-self: end; line-height: 1.3; }
 .ores dd { grid-column: 2; color: #dcdadf; align-self: start; font-size: 16.5px; line-height: 1.5; }
-.ores .south { --ore: url(facing-south.png); } .ores .gold { --ore: url(rendered/marker-gold.png); } .ores .diamond { --ore: url(rendered/marker-diamond.png); } .ores .emerald { --ore: url(rendered/marker-emerald.png); }
+.ores .south { --ore: url(blocks/facing-south.png); } .ores .gold { --ore: url(blocks/marker-gold.png); } .ores .diamond { --ore: url(blocks/marker-diamond.png); } .ores .emerald { --ore: url(blocks/marker-emerald.png); }
 .ores div::before { content: ""; grid-row: 1 / 3; width: var(--block); height: var(--block); background: var(--ore) 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 3px rgba(0,0,0,.28), 0 6px 0 3px rgba(0,0,0,.3); }
 .stack { border-radius: var(--r); background: var(--app-bg); color: var(--text); padding: 12px; box-shadow: 0 0 0 1px rgba(0,0,0,.35), var(--drop); }
 .stack .viewer canvas { display: block; width: 100%; height: auto; }
