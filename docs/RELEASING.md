@@ -210,7 +210,7 @@ installer metadata) is kept intentional but is not treated as user-facing
 branding.
 
 **What gets bundled.** The PyInstaller command
-(`base_pyinstaller_command`) starts from `src/application.pyw`, follows the
+(`base_pyinstaller_command`) starts from `src/citygen/application.pyw`, follows the
 `citygen` package's imports, and adds four data sets: the page in
 `citygen/gui/static` (its icons included), `citygen/data` (the sample world and
 `color_render.csv`), the window icon `app-icon.ico`, and `app-icon.svg`, which

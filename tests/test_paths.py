@@ -15,7 +15,7 @@ class CheckoutRootTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as repo:
             src = Path(repo) / "src"
             (src / "citygen").mkdir(parents=True)
-            (src / "application.pyw").touch()
+            (src / "citygen" / "application.pyw").touch()
             (Path(repo) / "pyproject.toml").touch()
 
             root = paths._repo_checkout_root(str(src))

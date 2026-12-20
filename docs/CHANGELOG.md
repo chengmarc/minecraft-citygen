@@ -25,7 +25,8 @@ The format is based on Keep a Changelog, and versions should match the release v
   and shows the README's badges
 - the privacy policy, whose address is the listing's privacy policy URL, is
   `promo/listing/PRIVACY.md`
-- `src/` is split by who uses it: the app (`application.pyw`, `citygen/`), the landing page
+- `src/` is split by who uses it: the app (`citygen/`, with its way in, `citygen/application.pyw`,
+  was `src/application.pyw`), the landing page
   (`index.html`, `site/`), and what both use (`app-icon.svg`, `shared/`). The colour tokens are
   `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them
   instead of keeping a copy; the app's fonts and sizes moved to the top of its `app.css`

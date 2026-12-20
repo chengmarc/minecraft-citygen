@@ -9,7 +9,7 @@ app does.
 ```bash
 python -m pip install -e .
 python -m pytest -q
-pythonw src/application.pyw            # the app; add --debug for the page's developer tools (F12)
+pythonw src/citygen/application.pyw    # the app; add --debug for the page's developer tools (F12)
 ```
 
 Use pytest: [tests/conftest.py](../tests/conftest.py) puts `src/` on `sys.path`. There is no CI; run the suite before
@@ -43,7 +43,7 @@ file formats and renderers they use in `tools/`.
 | [data/](citygen/data)                                                                                                                                              | What ships: the sample world (`default_world/`), the block colours (`color_render.csv`) and their generator                          |
 | [gui/](citygen/gui)                                                                                                                                                | The app: a native window (WebView2, through pywebview) showing the page in `gui/static/`                                             |
 
-`src/` holds three things. The app: `application.pyw`, its way in, and the `citygen` package. The landing page,
+`src/` holds three things. The app: the `citygen` package, with `citygen/application.pyw`, its way in. The landing page,
 not part of the app: `index.html` and `site/`. And what both use: `app-icon.svg` and `shared/` (`tokens.css`, the
 colours; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
 the page and what it shares go on the web (`.assetsignore`); `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).

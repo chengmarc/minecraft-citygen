@@ -179,7 +179,7 @@ def base_pyinstaller_command(*, onefile: bool, icon_path: Path | None) -> list[s
         command.append("--onefile")
     if icon_path is not None and icon_path.exists():
         command.extend(["--icon", str(icon_path)])
-    command.append(str(SRC_ROOT / "application.pyw"))
+    command.append(str(SRC_ROOT / "citygen" / "application.pyw"))
     return command
 
 

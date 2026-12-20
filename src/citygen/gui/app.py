@@ -1,6 +1,6 @@
 """The app's process: one native window (WebView2, through pywebview) showing the page, and the bridge.
 
-The installed ``citygen`` entry point; src/application.pyw runs it from a checkout and in the release build.
+The installed ``citygen`` entry point; src/citygen/application.pyw runs it from a checkout and in the release build.
 """
 
 from __future__ import annotations

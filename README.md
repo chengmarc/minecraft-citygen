@@ -68,7 +68,7 @@ The exact rules for roads and buildings are in the
 ```bash
 python -m pip install -e .
 python -m pytest -q
-pythonw src/application.pyw
+pythonw src/citygen/application.pyw
 ```
 
 The source is one package, `src/citygen/`; its guide is [src/README.md](src/README.md). Releases follow the
