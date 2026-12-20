@@ -145,8 +145,8 @@ and `docs/app-icon.png`, in a few seconds, without the app's window.
 
 ### Update the landing page
 
-[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html) and
-[`src/site/`](../src/site), served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
+[citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html),
+[`src/site/`](../src/site), [`src/shared/`](../src/shared) and `src/app-icon.svg`, served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
 build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve `src/`,
 since a page opened as a file can't load its script:
 
@@ -157,6 +157,7 @@ python -m http.server -d src   # then open http://localhost:8000
 | File | What it is |
 |---|---|
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
+| `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
 | `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |

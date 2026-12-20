@@ -1,7 +1,7 @@
 // MC CityGen's own page on Cloudflare: a Worker that only serves files from src/ (static assets, no script), at
 // citygen.chengmarc.com. Deploy with `npx wrangler deploy`; connected to Workers Builds (no build command, deploy
 // command `npx wrangler deploy`, root /) it deploys on every push to main.
-// src/.assetsignore keeps everything there but the page off the web.
+// src/.assetsignore keeps the app off the web: only index.html, site/, shared/ and app-icon.svg are served.
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "minecraft-citygen",

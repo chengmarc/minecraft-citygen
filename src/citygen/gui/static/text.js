@@ -29,7 +29,7 @@ function systemLanguage(tags = navigator.languages) {
 /** Switch the page to language ``code``. */
 async function useLanguage(code) {
   TEXT = await (await fetch(`i18n/${code}.json`)).json();
-  document.documentElement.lang = code;   // chooses the fonts (tokens.css) and how text breaks
+  document.documentElement.lang = code;   // chooses the fonts (app.css) and how text breaks
   translate();
 }
 

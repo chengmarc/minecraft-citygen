@@ -116,7 +116,7 @@ class SiteFilesTests(unittest.TestCase):
         page = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
         css = (SITE / "site.css").read_text(encoding="utf-8")
         script = (SITE / "site.js").read_text(encoding="utf-8")
-        wanted = {ROOT / "src" / name for name in re.findall(r'(?:src|href)="((?:site/|app-icon)[^"]+)"', page)}
+        wanted = {ROOT / "src" / name for name in re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)}
         wanted |= {SITE / name for name in re.findall(r"url\(([^)]+)\)", css)}
         wanted |= {SITE / "blocks" / name for name in re.findall(r'"(marker-\w+\.png)"', script)}
         wanted |= {RENDERED / name for set_name in re.findall(r'<option value="([a-z]+)"', page)

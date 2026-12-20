@@ -43,14 +43,17 @@ file formats and renderers they use in `tools/`.
 | [data/](citygen/data)                                                                                                                                              | What ships: the sample world (`default_world/`), the block colours (`color_render.csv`) and their generator                          |
 | [gui/](citygen/gui)                                                                                                                                                | The app: a native window (WebView2, through pywebview) showing the page in `gui/static/`                                             |
 
-`index.html` and `site/`, beside the package, are the landing page, not part of the app, as `application.pyw` is the
-app's way in; `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
+`src/` holds three things. The app: `application.pyw`, its way in, and the `citygen` package. The landing page,
+not part of the app: `index.html` and `site/`. And what both use: `app-icon.svg` and `shared/` (`tokens.css`, the
+colours; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
+the page and what it shares go on the web (`.assetsignore`); `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `city_tabs.py`
 are the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm
 form; `server.py` serves the page and the images; `files.py` is
 saved settings and cleanup. The page itself: `index.html`, `app.js` (the tabs, wired to the bridge), `i18n/` (every
-word it shows, one file per language), `text.js` (the languages, and how words reach the page), `progress/steps.js` (where each run's progress puts its bar), `tokens.css` (colours; the title bar reads three of them), `app.css`, and one folder per part:
+word it shows, one file per language), `text.js` (the languages, and how words reach the page), `progress/steps.js` (where each run's progress puts its bar), `app.css` (the app's fonts and sizes, then the window;
+its colours are `../shared/tokens.css`, and the title bar reads three of them), and one folder per part:
 `viewer/`, `progress/`, `form/`, `region/`.
 
 ## How a run works
@@ -156,7 +159,7 @@ matching asset in the world. Pieces are matched to tiles by prefix alone.
 **Add a language.** Copy [gui/static/i18n/en.json](citygen/gui/static/i18n/en.json) to `<code>.json`, translate its values
 and keep each `{placeholder}`, add the language to `LANGUAGES` in `text.js`, and to `Resources` in
 [packaging/AppxManifest.xml](../packaging/AppxManifest.xml). `tests/test_gui_web.py` checks each file has every key and
-placeholder. If its labels run long, give it the wider `--form-label` in `tokens.css`; if Segoe UI lacks its script, name
+placeholder. If its labels run long, give it the wider `--form-label` at the top of `app.css`; if Segoe UI lacks its script, name
 a font there too.
 
 **Re-tune a progress bar.** Time a run's steps and set the weights in `RUN_STEPS` in proportion; each tab's weights only

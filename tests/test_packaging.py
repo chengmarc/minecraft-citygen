@@ -27,6 +27,7 @@ def test_pyinstaller_command_bundles_the_page_and_the_data():
 
     data = {value for flag, value in zip(command, command[1:]) if flag == "--add-data"}
     assert build.data_arg(build.SRC_ROOT / "citygen" / "gui" / "static", "citygen/gui/static") in data
+    assert build.data_arg(build.SRC_ROOT / "shared", "shared") in data
     assert build.data_arg(build.DATA_DIR, "citygen/data") in data
 
 

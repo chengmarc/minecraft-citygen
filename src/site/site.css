@@ -1,21 +1,13 @@
 /* The page is one column of the world: sky, the city on the grass, then down through dirt and stone to bedrock.
-   Colours, buttons, tabs and panels are the app's (../citygen/gui/static/tokens.css, app.css). */
+   Colours and shadows are the app's own (../shared/tokens.css); buttons, tabs and panels are drawn after its app.css. */
 /* Two faces. Big Shoulders is drawn from city street signs, for headlines; Public Sans was made for public services,
    for everything else, the app's pieces included. Both under the SIL Open Font License (fonts/OFL-*.txt). */
 @font-face { font-family: "Big Shoulders Display"; font-weight: 100 900; font-display: swap; src: url(fonts/big-shoulders.woff2) format("woff2"); }
 @font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url(fonts/public-sans.woff2) format("woff2"); }
 :root {
-  --sky: #cfe4f8; --sky-deep: #b9d8f4; --sky-text: #2f5274; --sky-ink: #1d3a57;
-  --canvas-top: #b8dbf7; --canvas-bottom: #f1f8fe;
-  --app-bg: #f2f0ed; --surface: #fff; --surface-muted: #e9e6e2;
-  --border-strong: #c4bdb4; --text: #2a221a; --text-soft: #4a3e32; --muted: #6f6256;
-  --accent-top: #5cbf2a; --accent: #3d921d; --accent-pressed: #26620f; --accent-soft: #e6f4da; --accent-text: #2d6a12;
-  --dirt-top: #b67a3f; --dirt: #8b5a2b; --on-ground: #fdf6ec; --on-ground-soft: #ecdcc6;
-  --shadow-sm: 0 1px 2px rgba(74,52,30,.1), 0 2px 6px rgba(74,52,30,.06);
-  --shadow-panel: 0 1px 2px rgba(74,52,30,.16), 0 3px 8px -2px rgba(74,52,30,.24);
-  --lift: inset 0 1px 0 rgba(255,255,255,.7);
-  --picture-shadow: drop-shadow(0 2px 3px rgba(47,82,116,.25));
-  --ease: cubic-bezier(.2,.8,.2,1);
+  /* The colours and shadows are ../shared/tokens.css's, the app's own; these are the page's. */
+  --sky-ink: #1d3a57; --on-ground-soft: #ecdcc6;
+  --muted: #6f6256;                    /* a shade darker than the app's, for the page's longer text */
   --voice: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --font: var(--voice); --display: var(--voice);
   --sign: "Big Shoulders Display", "Public Sans", sans-serif;

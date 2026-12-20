@@ -2,8 +2,9 @@
    everything you act on and everything that grows (the big buttons, focus, progress, what's done), and dirt brown
    at the bottom (the strip of ground the window stands on, under the faint brown of its panels). New colours
    should follow the same layers.
-   gui/app.py reads --sky, --sky-text and --app-bg from this file for the native title bar and the window behind the page:
-   keep them plain #rrggbb. */
+   Shared by the app (citygen/gui/static/) and the landing page (site/), so both are one colour scheme; each sets its
+   own fonts and sizes. citygen/gui/app.py reads --sky, --sky-text and --app-bg from this file for the native title bar
+   and the window behind the page: keep them plain #rrggbb. */
 :root {
   /* Sky */
   --sky: #cfe4f8;
@@ -52,23 +53,5 @@
      and the city itself, sits up off the canvas. */
   --picture-shadow: drop-shadow(0 2px 3px rgba(47, 82, 116, 0.25));
   --glow-green: 0 1px 2px rgba(38, 98, 15, 0.3), 0 6px 16px -4px rgba(61, 146, 29, 0.4);
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --form-label: 9.5em;   /* the advanced form's label column */
-}
-/* Their labels run longer. */
-:root:lang(de), :root:lang(es), :root:lang(fr), :root:lang(pt), :root:lang(ru) { --form-label: 12.5em; }
-/* Segoe UI has no Chinese or Japanese, and a kanji drawn from the other language's font looks wrong to its reader, so
-   each names its own font (both come with Windows) after Segoe UI, which keeps the Latin letters and digits. */
-:root:lang(zh) {
-  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-}
-:root:lang(ja) {
-  --font: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
 }

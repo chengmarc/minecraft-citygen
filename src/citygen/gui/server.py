@@ -1,4 +1,5 @@
-"""What the window's local server serves: the page (its icons among its files), and the images the app writes.
+"""What the window's local server serves: the page (its icons among its files), what it shares with the landing
+page, and the images the app writes.
 
 A plain WSGI app, which pywebview runs on 127.0.0.1. Each route serves one folder
 and nothing outside it.
@@ -14,8 +15,11 @@ from urllib.parse import quote, unquote
 from citygen.paths import APP_DATA, RESOURCE_ROOT
 
 STATIC = Path(__file__).resolve().parent / "static"
+# What the app and the landing page both use (src/shared/): the colour tokens.
+SHARED = Path(RESOURCE_ROOT) / "shared"
 ROUTES = {
     "/files/": Path(APP_DATA),
+    "/shared/": SHARED,
     "/": STATIC,
 }
 # Single files, ahead of the routes: the app icon, which the page shows as the brand.
