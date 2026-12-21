@@ -1,11 +1,12 @@
-// MC CityGen's own page on Cloudflare: a Worker that only serves files from src/ (static assets, no script), at
-// citygen.chengmarc.com. Deploy with `npx wrangler deploy`; connected to Workers Builds (no build command, deploy
-// command `npx wrangler deploy`, root /) it deploys on every push to main.
-// src/.assetsignore keeps the app off the web: only index.html, site/, shared/ and app-icon.svg are served.
+// MC CityGen's own page on Cloudflare: a Worker that only serves the files in dist/site/ (static assets, no script),
+// at citygen.chengmarc.com. packaging/build_site.py builds dist/site/ from src/: the landing page in each language,
+// the sitemap, and only the landing page's files (never the app). Workers Builds deploys it on every push to main
+// (build command `python3 packaging/build_site.py`, deploy command `npx wrangler deploy`, root /); running those two
+// by hand does the same.
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "minecraft-citygen",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./src" },
+  "assets": { "directory": "./dist/site" },
   "routes": [{ "pattern": "citygen.chengmarc.com", "custom_domain": true }]
 }

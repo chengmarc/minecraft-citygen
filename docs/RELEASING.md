@@ -146,17 +146,24 @@ and `docs/app-icon.png`, in a few seconds, without the app's window.
 ### Update the landing page
 
 [citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html),
-[`src/site/`](../src/site), [`src/shared/`](../src/shared) and `src/app-icon.svg`, served as they are by Cloudflare ([`wrangler.jsonc`](../wrangler.jsonc)): there is no
-build. With the repo connected to Workers Builds, a push to main publishes it. To see it first, serve `src/`,
-since a page opened as a file can't load its script:
+[`src/site/`](../src/site), [`src/shared/`](../src/shared) and `src/app-icon.svg`, built into `dist/site/` by
+[`packaging/build_site.py`](../packaging/build_site.py): the page once in English and once in each of the app's other
+languages (`/zh-CN/`, `/es/`, `/ja/`, `/de/`, `/fr/`, `/pt-BR/`, `/ru/`), with a sitemap. The English is the page's own;
+the other languages' words are in `src/site/i18n.json`, by the keys the page names (`data-i18n` and the like). After
+changing any words on the page, change them there too: the build stops if a language lacks one. With the repo connected
+to Workers Builds, a push to main builds and publishes it ([`wrangler.jsonc`](../wrangler.jsonc)). To see it first,
+build it and serve it, since a page opened as a file can't load its script:
 
 ```bash
-python -m http.server -d src   # then open http://localhost:8000
+python packaging/build_site.py
+python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/ and the rest)
 ```
 
 | File | What it is |
 |---|---|
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
+| `src/site/i18n.json` | the page's words in the app's other languages |
+| `src/site/og.jpg` | the link preview: `docs/screenshots/screenshot-1-promo.png` at 1200 px wide |
 | `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |

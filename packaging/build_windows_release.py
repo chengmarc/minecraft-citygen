@@ -7,7 +7,7 @@ Optional outputs:
 - dist/MC CityGen.exe
 - dist/MC CityGen.msix (Microsoft Store upload; not a release artifact)
 
-dist/ holds only these; everything on the way (PyInstaller's app folder and work files, the MSIX
+dist/ holds only these, and dist/site/, the landing page (packaging/build_site.py); everything on the way (PyInstaller's app folder and work files, the MSIX
 layout, the rendered icons) is in build/packaging/.
 """
 

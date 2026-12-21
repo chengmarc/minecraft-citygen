@@ -61,9 +61,11 @@ async function build(seed, animate = true) {
   const put = (c, [s, x, y], drop = 0) => c.drawImage(atlas, s[0], s[1], s[2], s[3], ox + x + s[4], oy + y + s[5] - drop, s[2], s[3]);
 
   const count = k => order.filter(it => it.kind === k).length, marks = city.placed.filter(p => p.b.type === 2).length;
-  const say = (id, text) => $(id).textContent = text;
-  say("f-seed", `Seed ${seed}`); say("f-houses", `${city.placed.length - marks} houses`);
-  say("f-marks", `${marks} landmarks`); say("f-trees", `${count("tree").toLocaleString("en")} trees`); say("f-size", `${size * CELL} × ${size * CELL} blocks`);
+  // The words are the page's, in its language: index.html keeps each line on the list's data-*, with {n} for the number.
+  const lang = document.documentElement.lang, words = document.querySelector(".facts").dataset;
+  const say = (id, key, n) => $(id).textContent = words[key].replaceAll("{n}", typeof n === "number" ? n.toLocaleString(lang) : n);
+  say("f-seed", "seed", String(seed)); say("f-houses", "houses", city.placed.length - marks);
+  say("f-marks", "marks", marks); say("f-trees", "trees", count("tree")); say("f-size", "size", size * CELL);
 
   const show = () => {
     view.width = w; view.height = h;

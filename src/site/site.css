@@ -23,6 +23,8 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: #4f4f54; color: var(--text); font: 400 18px/1.6 var(--voice); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2 { font-family: var(--sign); font-weight: 800; letter-spacing: 0; text-wrap: balance; }
+/* Japanese breaks lines between phrases, not inside a word (the /ja/ page). */
+:lang(ja) { word-break: auto-phrase; }
 p { text-wrap: pretty; }
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }

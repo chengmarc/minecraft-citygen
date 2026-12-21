@@ -1,6 +1,0 @@
-# The landing page is index.html, site/, shared/ and the icon; nothing else in src/ goes on the web (../wrangler.jsonc).
-/*
-!/index.html
-!/site
-!/shared
-!/app-icon.svg

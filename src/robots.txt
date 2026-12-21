@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://citygen.chengmarc.com/sitemap.xml
