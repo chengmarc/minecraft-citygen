@@ -1,5 +1,5 @@
 {
- "_about": "The tutorial's words (src/tutorial.html) in each language but English, as in i18n.json, which has the words both pages share. {extract}, {browse} and the like are the app's own words for its buttons and areas: packaging/build_site.py takes them from src/citygen/gui/static/i18n/.",
+ "_about": "The tutorial's words (src/site/tutorial.html) in each language but English, as in i18n.json, which has the words both pages share. {extract}, {browse} and the like are the app's own words for its buttons and areas: packaging/build_site.py takes them from src/citygen/gui/static/i18n/.",
  "zh-CN": {
   "t.h1": "把你的 Minecraft 建筑变成一座城市",
   "t.desc": "用你自己的建筑生成一整座 Minecraft 城市：先生成第一座城市，再用三个方块标记建筑、做出高低不同的塔楼，并换上自己的道路。",

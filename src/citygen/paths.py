@@ -110,22 +110,29 @@ def _app_root() -> str:
     return _user_data_root()
 
 
+def _app_data() -> str:
+    """Everything the app writes: beside the installed app or in the user's data folder; from a checkout, in the package,
+    where git ignores it."""
+    in_checkout = not getattr(sys, "frozen", False) and _repo_checkout_root(SOURCE_ROOT)
+    return str(Path(SOURCE_ROOT) / "citygen" / "appdata" if in_checkout else Path(ROOT) / "appdata")
+
+
 RESOURCE_ROOT = _resource_root()
 ROOT = _app_root()
 DATA = str(Path(RESOURCE_ROOT) / "citygen" / "data")  # what ships with the app: the sample world, block colours
-# The window icon: an .ico the release build renders from src/app-icon.svg and bundles beside the app; from a
+# The window icon: an .ico the release build renders from src/shared/app-icon.svg and bundles beside the app; from a
 # checkout, that build's copy, or none until `python packaging/build_windows_release.py --icon-only` has made it.
 _APP_ICON_CANDIDATES = (Path(RESOURCE_ROOT) / "app-icon.ico", Path(ROOT) / "build" / "packaging" / "app-icon.ico")
 APP_ICON = str(next((path for path in _APP_ICON_CANDIDATES if path.is_file()), _APP_ICON_CANDIDATES[0]))
 DEFAULT_WORLD = str(Path(DATA) / "default_world")
 WORLD_ICON = str(Path(DEFAULT_WORLD) / "icon.png")  # save-list icon of the bundled world and every exported city
 # Everything the app writes: pipeline outputs, exported worlds, caches, and the saved settings.
-APP_DATA = str(Path(ROOT) / "appdata")
+APP_DATA = _app_data()
 SETTINGS = str(Path(APP_DATA) / "citygen.json")
 
 
-def _migrate_legacy_data(root: Path, *, installed: bool) -> None:
-    """Move data from earlier versions to where it is now: from 1.3.0 and before, root/artifacts/ and
+def _migrate_legacy_data(root: Path) -> None:
+    """Move an installed copy's data from earlier versions to where it is now: from 1.3.0 and before, root/artifacts/ and
     root/src/config/citygen.json into appdata/; and from 2.1.0 and before, the exported worlds in appdata/05_world/saves/
     into appdata/worlds/.
 
@@ -140,9 +147,8 @@ def _migrate_legacy_data(root: Path, *, installed: bool) -> None:
         if old_settings.is_file() and not new_settings.exists():
             new_data.mkdir(parents=True, exist_ok=True)
             old_settings.replace(new_settings)
-            if installed:  # an installed copy's src/config/ held only the settings
-                (root / "src" / "config").rmdir()
-                (root / "src").rmdir()
+            (root / "src" / "config").rmdir()   # it held only the settings
+            (root / "src").rmdir()
     except OSError:
         pass
     _move_worlds(new_data / "05_world" / "saves", new_data / "worlds")
@@ -171,7 +177,8 @@ def _move_worlds(old: Path, new: Path) -> None:
         pass
 
 
-_migrate_legacy_data(Path(ROOT), installed=getattr(sys, "frozen", False))
+if getattr(sys, "frozen", False):
+    _migrate_legacy_data(Path(ROOT))
 
 
 def _data_dir(*parts: str) -> str:

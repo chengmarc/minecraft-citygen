@@ -11,7 +11,7 @@ from citygen import paths
 # --- frozen app data root -------------------------------------------------
 
 class CheckoutRootTests(unittest.TestCase):
-    def test_a_checkout_keeps_its_data_at_the_repo_root_not_beside_the_entry_script(self):
+    def test_a_checkouts_root_is_the_repo_not_the_entry_scripts_folder(self):
         with tempfile.TemporaryDirectory() as repo:
             src = Path(repo) / "src"
             (src / "citygen").mkdir(parents=True)
@@ -21,6 +21,11 @@ class CheckoutRootTests(unittest.TestCase):
             root = paths._repo_checkout_root(str(src))
 
         self.assertEqual(Path(root), Path(repo).resolve())
+
+    def test_a_checkout_keeps_its_data_in_the_package_and_an_installed_copy_beside_the_app(self):
+        self.assertEqual(Path(paths._app_data()), Path(paths.__file__).resolve().parent / "appdata")
+        with mock.patch.object(paths.sys, "frozen", True, create=True), mock.patch.object(paths, "ROOT", "installed"):
+            self.assertEqual(Path(paths._app_data()), Path("installed") / "appdata")
 
 
 class FrozenAppRootTests(unittest.TestCase):
@@ -57,23 +62,13 @@ class LegacyDataMigrationTests(unittest.TestCase):
             root = Path(tmp)
             self._legacy_root(root)
 
-            paths._migrate_legacy_data(root, installed=True)
+            paths._migrate_legacy_data(root)
 
             self.assertTrue((root / "appdata" / "worlds" / "World 5").is_dir())
             self.assertFalse((root / "appdata" / "05_world").exists())
             self.assertTrue((root / "appdata" / "citygen.json").is_file())
             self.assertFalse((root / "artifacts").exists())
             self.assertFalse((root / "src").exists())  # an installed copy's src/ held only the settings
-
-    def test_keeps_src_in_a_checkout(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            self._legacy_root(root)
-
-            paths._migrate_legacy_data(root, installed=False)
-
-            self.assertTrue((root / "appdata" / "citygen.json").is_file())
-            self.assertTrue((root / "src" / "config").is_dir())
 
     def test_leaves_existing_appdata_alone(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -82,7 +77,7 @@ class LegacyDataMigrationTests(unittest.TestCase):
             (root / "appdata").mkdir()
             (root / "appdata" / "citygen.json").write_text('{"new": true}', encoding="utf-8")
 
-            paths._migrate_legacy_data(root, installed=True)
+            paths._migrate_legacy_data(root)
 
             self.assertTrue((root / "artifacts").is_dir())  # not merged into an existing appdata/
             self.assertEqual((root / "appdata" / "citygen.json").read_text(encoding="utf-8"), '{"new": true}')
@@ -102,7 +97,7 @@ class MoveWorldsTests(unittest.TestCase):
         (folder / name / "level.dat").write_text(content)
 
     def move(self):
-        paths._migrate_legacy_data(self.data.parent, installed=False)
+        paths._migrate_legacy_data(self.data.parent)
 
     def test_they_all_move_beside_the_ones_there(self):
         self.world(self.old, "World 1", "one")

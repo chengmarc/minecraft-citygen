@@ -123,10 +123,11 @@ class SiteFilesTests(unittest.TestCase):
             self.assertEqual(tiles, app, name)
 
     def test_everything_the_page_names_is_there(self):
-        page = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
+        page = (SITE / "index.html").read_text(encoding="utf-8")
         css = (SITE / "site.css").read_text(encoding="utf-8")
         script = (SITE / "site.js").read_text(encoding="utf-8")
-        wanted = {ROOT / "src" / name for name in re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)}
+        links = re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)   # where build_site.py puts them
+        wanted = {ROOT / "src" / ("shared/app-icon.svg" if name == "app-icon.svg" else name) for name in links}
         wanted |= {SITE / name for name in re.findall(r"url\(([^)]+)\)", css)}
         wanted |= {SITE / "blocks" / name for name in re.findall(r'"(marker-\w+\.png)"', script)}
         wanted |= {RENDERED / name for set_name in re.findall(r'<option value="([a-z]+)"', page)

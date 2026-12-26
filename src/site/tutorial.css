@@ -1,4 +1,4 @@
-/* The tutorial (src/tutorial.html), on top of site.css: the same column of the world, with a shorter sky. */
+/* The tutorial (tutorial.html), on top of site.css: the same column of the world, with a shorter sky. */
 .tutorial { scroll-padding-top: 24px; }
 .tutorial .sky { min-height: 0; }
 .intro { position: relative; z-index: 2; padding: clamp(16px, 5vh, 56px) var(--edge) 56px; color: var(--sky-ink); }

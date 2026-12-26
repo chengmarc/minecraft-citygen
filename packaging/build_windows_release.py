@@ -44,7 +44,7 @@ MSIX_LOGOS = {  # manifest asset name -> square size in pixels
     "Square44x44Logo.png": 44,
     "Square150x150Logo.png": 150,
 }
-ICON_SVG = SRC_ROOT / "app-icon.svg"  # the one icon source; everything else is rendered from it at build time
+ICON_SVG = SRC_ROOT / "shared" / "app-icon.svg"  # the one icon source; everything else is rendered from it at build time
 ICON_PNG = BUILD_ROOT / "app-icon.png"
 ICON_ICO = BUILD_ROOT / "app-icon.ico"  # also bundled as the window icon (config.path.APP_ICON)
 ICON_PNG_SIZE = 1024
@@ -170,8 +170,6 @@ def base_pyinstaller_command(*, onefile: bool, icon_path: Path | None) -> list[s
         data_arg(SRC_ROOT / "shared", "shared"),
         "--add-data",
         data_arg(ICON_ICO, "."),
-        "--add-data",
-        data_arg(ICON_SVG, "."),
         "--add-data",
         data_arg(DATA_DIR, "citygen/data"),
     ]

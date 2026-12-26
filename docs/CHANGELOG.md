@@ -19,7 +19,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 ### Changed
 
 - `appdata/` is named after the two steps: `extract/`, `build/`, and `worlds/` for the exported worlds, which were
-  in `05_world/saves/` and are moved
+  in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
 - the extracted pieces are kept between launches while the world, its areas and the app are the same, and
   the app opens on their city; they were cleared at every launch
 - two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
@@ -41,8 +41,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the privacy policy, whose address is the listing's privacy policy URL, is
   `promo/listing/PRIVACY.md`
 - `src/` is split by who uses it: the app (`citygen/`, with its way in, `citygen/application.pyw`,
-  was `src/application.pyw`), the landing page
-  (`index.html`, `site/`), and what both use (`app-icon.svg`, `shared/`). The colour tokens are
+  was `src/application.pyw`), the website
+  (`site/`), and what both use (`shared/`, with `app-icon.svg`). The colour tokens are
   `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them
   instead of keeping a copy; the app's fonts and sizes moved to the top of its `app.css`
 - how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had

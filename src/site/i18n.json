@@ -1,5 +1,5 @@
 {
- "_about": "The landing page's words in each language but English, whose words are src/index.html's. packaging/build_site.py writes a page per language from them. Words the page fills with data-i18n-html keep the English markup (<code>, <br>); {n} in facts.* is the number site.js puts in.",
+ "_about": "The landing page's words in each language but English, whose words are src/site/index.html's. packaging/build_site.py writes a page per language from them. Words the page fills with data-i18n-html keep the English markup (<code>, <br>); {n} in facts.* is the number site.js puts in.",
  "zh-CN": {
   "meta.title": "MC CityGen：Minecraft 模块化城市生成器",
   "meta.description": "在你的 Minecraft 世界里标记几栋建筑，就能得到一整座城市：街道、房屋和地标，可以直接游玩。免费、开源、可离线使用。",

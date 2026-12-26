@@ -13,7 +13,7 @@ pythonw src/citygen/application.pyw    # the app; add --debug for the page's dev
 ```
 
 Use pytest: [tests/conftest.py](../tests/conftest.py) puts `src/` on `sys.path`. There is no CI; run the suite before
-committing. To reset, delete `appdata/` (everything the app writes) and `build/`, `dist/` (packaging).
+committing. To reset, delete `src/citygen/appdata/` (everything the app writes) and `build/`, `dist/` (packaging).
 
 ## Where things are
 
@@ -42,10 +42,10 @@ file formats and renderers they use in `tools/`.
 | [data/](citygen/data)                                                                                                                                              | What ships: the sample world (`default_world/`), the block colours (`color_render.csv`) and their generator                          |
 | [gui/](citygen/gui)                                                                                                                                                | The app: a native window (WebView2, through pywebview) showing the page in `gui/static/`                                             |
 
-`src/` holds three things. The app: the `citygen` package, with `citygen/application.pyw`, its way in. The landing page,
-not part of the app: `index.html` and `site/`. And what both use: `app-icon.svg` and `shared/` (`tokens.css`, the
+`src/` holds three things. The app: the `citygen` package, with `citygen/application.pyw`, its way in. The website,
+not part of the app: `site/`, its two pages and all they use. And what both use: `shared/` (`app-icon.svg`, `tokens.css`, the
 colours, and `city.js`, how a city goes up piece by piece; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
-the page and what it shares go on the web (`.assetsignore`); `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
+`site/` and `shared/` go on the web; `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py`
 are the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm
@@ -137,7 +137,7 @@ newer world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is
 only shows where the output can go; it changes nothing.
 
 **Where the data goes.** `appdata/` has a folder for what each step makes, `extract/` and `build/`, and `worlds/`, the
-exported worlds, which nothing clears. It sits at the repo root in a checkout; beside the exe in a portable build when that's
+exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe in a portable build when that's
 writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen` on Windows), or the package's real folder for
 the Store build. The bundled files are read from `src/` or PyInstaller's unpack folder (`paths.RESOURCE_ROOT`).
 

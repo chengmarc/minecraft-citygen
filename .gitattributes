@@ -4,7 +4,7 @@
 # src/citygen/data/color_render_update.py --version 26.4.1 (downloads MC's client JAR)
 src/citygen/data/color_render.csv linguist-generated
 
-# packaging/build_windows_release.py --icon-only (renders src/app-icon.svg with Edge)
+# packaging/build_windows_release.py --icon-only (renders src/shared/app-icon.svg with Edge)
 src/citygen/data/default_world/icon.png linguist-generated
 
 # promo/generator/render.py (renders the pages beside it with Edge)

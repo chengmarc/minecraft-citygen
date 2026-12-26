@@ -1,13 +1,13 @@
 """Build the website into dist/site/, which citygen.chengmarc.com serves (wrangler.jsonc).
 
-src/index.html, the landing page, and src/tutorial.html are in English. This writes both again for every other language
+src/site/index.html, the landing page, and tutorial.html beside it are in English. This writes both again for every other language
 the app speaks, so each has its own address that search engines can index, with its words already in the HTML:
 
     dist/site/
         index.html  tutorial/       /: English, and the pages for every other language (x-default)
         zh-CN/  es/  ja/  de/  fr/  pt-BR/  ru/     the same two in each
         robots.txt  sitemap.xml
-        app-icon.svg  site/  shared/     the files the pages use, as in src/
+        app-icon.svg  site/  shared/     the files the pages use: src/site/'s and src/shared/'s
         site/sample-world.zip            the app's sample world, the tutorial's download
 
 The words: every element a visitor reads names its key, in data-i18n (its text), data-i18n-html (its text with markup,
@@ -20,7 +20,7 @@ Each page also gets a head of its own: title and description, canonical, hreflan
 and the language menu's links. Pages below the root find the files there through <base>. The tutorial's links along the
 top are the landing page's.
 
-Only the website's files are copied: not the app (src/citygen/), and not the words. Nothing here goes into a release;
+The pages' links are to where the files are here, not in src/. Only the website's files are copied: not the app (src/citygen/), and not the words. Nothing here goes into a release;
 dist/ is not kept in git.
 
 Workers Builds runs this before each deploy (build command `python3 packaging/build_site.py`).
@@ -37,11 +37,13 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 SITE = ROOT / 'dist' / 'site'
 ORIGIN = 'https://citygen.chengmarc.com'
-COPY = ['app-icon.svg', 'robots.txt', 'site', 'shared']
+# What's copied, from src/ to dist/site/.
+COPY = {'site': 'site', 'shared': 'shared', 'site/robots.txt': 'robots.txt', 'shared/app-icon.svg': 'app-icon.svg'}
 APP_WORDS = SRC / 'citygen' / 'gui' / 'static' / 'i18n'
 APP_LANG = {'zh-CN': 'zh', 'pt-BR': 'pt'}   # where its file isn't named as the site's folder
 SAMPLE_WORLD = SRC / 'citygen' / 'data' / 'default_world'   # the tutorial's download
-LEAVE_OUT = {'i18n.json', 'i18n-tutorial.json'}   # the words, already in the pages
+# What the folders leave out: the pages, which are written below, their words, and what goes at the root instead.
+LEAVE_OUT = {'index.html', 'tutorial.html', 'i18n.json', 'i18n-tutorial.json', 'robots.txt', 'app-icon.svg'}
 
 # The app's languages (src/citygen/gui/static/text.js), with the region its Store listings use.
 LANGS = ['en', 'zh-CN', 'es', 'ja', 'de', 'fr', 'pt-BR', 'ru']
@@ -52,7 +54,7 @@ NAMES = {'en': 'English', 'zh-CN': '简体中文', 'es': 'Español', 'ja': '日�
          'fr': 'Français', 'pt-BR': 'Português', 'ru': 'Русский'}
 
 
-PAGES = {'': 'index.html', 'tutorial/': 'tutorial.html'}   # where each page is, in a language's folder: its file in src/
+PAGES = {'': 'index.html', 'tutorial/': 'tutorial.html'}   # where each page is, in a language's folder: its file in src/site/
 
 
 def path(lang: str, at: str = '') -> str:
@@ -97,7 +99,7 @@ def translate(html: str, table: dict, lang: str) -> str:
             value = escape(word(key), quote=True)
             tag, n = re.subn(rf'(\s{attr}=")[^"]*(")', lambda a: a.group(1) + value + a.group(2), tag, count=1)
             if not n:
-                raise SystemExit(f'build_site.py: src/index.html names {attr} for {key!r} but has no {attr}=')
+                raise SystemExit(f'build_site.py: a page names {attr} for {key!r} but has no {attr}=')
         return tag
     return re.sub(r'<[^>]*\sdata-i18n-[\w-]+="[^"]*"[^>]*>', attrs, html)
 
@@ -121,7 +123,7 @@ def page(html: str, table: dict, lang: str, at: str) -> str:
         nonlocal html
         html, n = re.subn(pattern, lambda m: repl, html, count=1, flags=re.I)
         if n != 1:
-            raise SystemExit(f'build_site.py: src/{source} has no {pattern!r}')
+            raise SystemExit(f'build_site.py: src/site/{source} has no {pattern!r}')
 
     canonical, here, home = url(lang, at), path(lang, at), path(lang) or './'
     sub(r'<html lang="[^"]*">', f'<html lang="{lang}">')
@@ -172,7 +174,7 @@ def main() -> None:
             named = app_words(code)
             words.setdefault(code, {}).update(
                 {key: re.sub(r'\{(\w+)\}', lambda m: named.get(m[1], m[0]), text) for key, text in table[code].items()})
-    html = {at: (SRC / name).read_text(encoding='utf-8') for at, name in PAGES.items()}
+    html = {at: (SRC / 'site' / name).read_text(encoding='utf-8') for at, name in PAGES.items()}
     # The landing page's links along the top are the tutorial's too, with the tutorial marked as the page they're on.
     nav = re.search(r'<nav .*?</nav>', html['']).group(0).replace(' aria-current="page"', '')
     nav = nav.replace('<a href="tutorial/"', '<a href="tutorial/" aria-current="page"')
@@ -180,12 +182,12 @@ def main() -> None:
 
     shutil.rmtree(SITE, ignore_errors=True)
     SITE.mkdir(parents=True, exist_ok=True)
-    for name in COPY:
+    for name, target in COPY.items():
         source = SRC / name
         if source.is_dir():
-            shutil.copytree(source, SITE / name, ignore=lambda folder, names: LEAVE_OUT & set(names))
+            shutil.copytree(source, SITE / target, ignore=lambda folder, names: LEAVE_OUT & set(names))
         else:
-            shutil.copy2(source, SITE / name)
+            shutil.copy2(source, SITE / target)
     for at in PAGES:
         for lang in LANGS:
             out = SITE / path(lang, at) / 'index.html'

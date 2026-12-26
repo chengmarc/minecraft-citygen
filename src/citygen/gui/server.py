@@ -15,15 +15,13 @@ from urllib.parse import quote, unquote
 from citygen.paths import APP_DATA, RESOURCE_ROOT
 
 STATIC = Path(__file__).resolve().parent / "static"
-# What the app and the landing page both use (src/shared/): the colour tokens, and how a city goes up.
+# What the app and the landing page both use (src/shared/): the icon, the colour tokens, and how a city goes up.
 SHARED = Path(RESOURCE_ROOT) / "shared"
 ROUTES = {
     "/files/": Path(APP_DATA),
     "/shared/": SHARED,
     "/": STATIC,
 }
-# Single files, ahead of the routes: the app icon, which the page shows as the brand.
-FILES = {"/app-icon.svg": Path(RESOURCE_ROOT) / "app-icon.svg"}
 # Not left to the Windows registry, which can map .js to text/plain.
 CONTENT_TYPES = {
     ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
@@ -49,8 +47,6 @@ def image(path):
 
 
 def _resolve(url_path):
-    if url_path in FILES:
-        return FILES[url_path] if FILES[url_path].is_file() else None
     for prefix, root in ROUTES.items():
         if url_path.startswith(prefix):
             relative = unquote(url_path[len(prefix):]) or "index.html"

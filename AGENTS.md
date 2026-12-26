@@ -54,7 +54,7 @@ prefers discussing direction over a fixed checklist.
 - **Language pages.** `packaging/build_site.py` builds `dist/site/` (not in git): the landing page in the app's eight
   languages (`/`, `/zh-CN/`, `/es/`, `/ja/`, `/de/`, `/fr/`, `/pt-BR/`, `/ru/`), each with its words, title,
   description, canonical and `hreflang` in the HTML, plus `sitemap.xml`, and only the landing page's files (this
-  replaced `src/.assetsignore`). English is `src/index.html`'s own; the rest is in `src/site/i18n.json`, by the keys
+  replaced `src/.assetsignore`). English is `src/site/index.html`'s own; the rest is in `src/site/i18n.json`, by the keys
   the page names; a missing key stops the build. The facts under the hero city are words too (`data-*` on
   `.facts`, filled by `site.js` in the page's language). Words were matched to the Store listings in
   `promo/listing/localization/`. On `/ja/`, `word-break: auto-phrase`; Russian uses Модерн / Средневек. because the
