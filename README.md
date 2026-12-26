@@ -2,9 +2,9 @@
 
   <img src="docs/app-icon.png" width="180"><br>
 
-  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="docs/badges/badge-download.svg" height="50"></a>
-  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="docs/badges/badge-microsoft-store.svg" height="50"></a>
-  <img src="docs/badges/badge-mc.svg" height="50">
+  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/badge-download.svg" height="50"></a>
+  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/badge-microsoft-store.svg" height="50"></a>
+  <img src="src/site/badges/badge-mc.svg" height="50">
 
   <h1>Minecraft CityGen - Modular City Generator</h1>
 
