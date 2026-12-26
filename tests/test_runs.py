@@ -9,7 +9,7 @@ from unittest import mock
 import pytest
 from PIL import Image
 
-from citygen import step1_extract, step2_preview, step3_build
+from citygen import step1_extract, step2_build
 from citygen.tools import contact_sheet
 from citygen.settings import ALGO, BlockRegion, BuildRegion
 
@@ -97,27 +97,6 @@ def test_contact_sheet_saves_each_piece_then_the_sheet_from_their_files(tmp_path
     assert [name for name in named if name] == ["a", "b"]   # each named once its PNG is there
 
 
-# --- preview
-
-def test_preview_writes_the_road_layout_before_the_city_layout(monkeypatch, tmp_path):
-    catalog = {"001": {"type": 1, "size": [9, 9]}}
-    monkeypatch.setattr(step2_preview, "read_catalog", lambda _path: catalog)
-    monkeypatch.setattr(step2_preview, "grid_preview_path", lambda seed: str(tmp_path / "grid" / f"seed_{seed}.png"))
-    monkeypatch.setattr(step2_preview, "city_preview_path", lambda seed: str(tmp_path / "city" / f"seed_{seed}.png"))
-    reports = []
-
-    def on_progress(step, completed, total):
-        reports.append((step, completed >= total))
-        if step == "road_layout" and completed >= total:
-            assert (tmp_path / "grid" / "seed_3.png").exists()
-
-    step2_preview.run(3, ALGO, on_progress)
-
-    assert [step for step, _done in reports if _done] == ["road_pieces", "build_pieces", "road_layout", "city_layout"]
-    with Image.open(tmp_path / "city" / "seed_3.png") as city, Image.open(tmp_path / "grid" / "seed_3.png") as grid:
-        assert city.size == grid.size
-
-
 # --- build
 
 def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(monkeypatch, tmp_path):
@@ -126,20 +105,20 @@ def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(m
     def fake_construct(seed, algo, data_version, step, planned):
         calls.append(("construct", seed, data_version))
         step(0)
-        step(step3_build.CONSTRUCT_STEPS)
+        step(step2_build.CONSTRUCT_STEPS)
 
     def fake_schem_to_world(schem, out, **kwargs):
         calls.append(("world", Path(out).name, kwargs["world_name"], kwargs["source_world"]))
         kwargs["progress"](1, 1, "World saved")
 
-    monkeypatch.setattr(step3_build, "construct", fake_construct)
-    monkeypatch.setattr(step3_build, "source_data_version", lambda save: 4903)
-    monkeypatch.setattr(step3_build, "render_schem_visible_iso", lambda path: Image.new("RGBA", (4, 4), (1, 2, 3, 255)))
-    monkeypatch.setattr(step3_build, "city_render_path", lambda seed: str(tmp_path / f"seed_{seed}.png"))
-    monkeypatch.setattr(step3_build, "schem_to_world", fake_schem_to_world)
+    monkeypatch.setattr(step2_build, "construct", fake_construct)
+    monkeypatch.setattr(step2_build, "source_data_version", lambda save: 4903)
+    monkeypatch.setattr(step2_build, "render_schem_visible_iso", lambda path: Image.new("RGBA", (4, 4), (1, 2, 3, 255)))
+    monkeypatch.setattr(step2_build, "city_render_path", lambda seed: str(tmp_path / f"seed_{seed}.png"))
+    monkeypatch.setattr(step2_build, "schem_to_world", fake_schem_to_world)
     steps = []
 
-    step3_build.run(12, ALGO, "source", lambda step, completed, total: steps.append((step, completed)))
+    step2_build.run(12, ALGO, "source", lambda step, completed, total: steps.append((step, completed)))
 
     assert calls == [("construct", 12, 4903), ("world", "MC CityGen World 12", "MC CityGen World 12", "source")]
     assert (tmp_path / "seed_12.png").exists()

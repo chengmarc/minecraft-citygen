@@ -164,9 +164,6 @@ BUILDS_RENDERS = _data_dir("02_builds", "renders")
 BUILDS_CONTACT_SHEET = str(Path(BUILDS_RENDERS) / CONTACT_SHEET)
 BUILD_CATALOG = _data_dir("02_builds", "buildings.json")
 
-PREVIEW_GRID = _data_dir("03_preview", "grid")
-PREVIEW_CITY = _data_dir("03_preview", "city")
-
 CITY_SCHEM = _data_dir("04_city", "schem")
 CITY_RENDERS = _data_dir("04_city", "renders")
 CITY_SCENE = _data_dir("04_city", "scene")  # what the Build tab puts up while it runs: the pieces' pictures and the plan
@@ -182,14 +179,6 @@ COLOR_RENDER_CSV = str(Path(DATA) / "color_render.csv")
 
 
 # Per-seed artifacts: every stage and the GUI derive these names from here.
-def grid_preview_path(seed) -> str:
-    return str(Path(PREVIEW_GRID) / f"seed_{seed}.png")
-
-
-def city_preview_path(seed) -> str:
-    return str(Path(PREVIEW_CITY) / f"seed_{seed}.png")
-
-
 def city_schem_path(seed) -> str:
     return str(Path(CITY_SCHEM) / f"seed_{seed}.schem")
 

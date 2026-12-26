@@ -1,6 +1,6 @@
 """The city as pictures of its pieces and where each goes, for the Build tab to put up on screen while the build runs.
 
-Everything is drawn once on its own, at the scale and angle of the city's render (:func:`step3_build.render`), so the
+Everything is drawn once on its own, at the scale and angle of the city's render (:func:`step2_build.render`), so the
 pieces in place are that render, near enough to swap one for the other. Nothing here is part of the city itself: the
 build works the same without it.
 
@@ -15,7 +15,7 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
-from citygen.core.assemble import _road_placements, _schem_offsets
+from citygen.core.assemble import road_placements, schem_offsets
 from citygen.core.city_layout import filler_rng, seat, stack_height_rng
 from citygen.settings import CELL
 from citygen.tools import blocks
@@ -77,7 +77,7 @@ def piece_pictures(roads, catalog, builds_dir):
         if made:
             pictures[key] = made
 
-    offsets = _schem_offsets(roads.tiles)
+    offsets = schem_offsets(roads.tiles)
     for prefix, tile in roads.tiles.items():
         *_size, states, grid = cells_to_grid(tile.cells)
         for turn in range(4):
@@ -162,8 +162,8 @@ def _items(seed, network, placements, catalog, roads):
         items.append(_Item(rect.x0, rect.y0, rect.cols, rect.rows, lawn(rect.cells()), parts))
 
     cells = {}   # each tile over the ones before it, as they're stamped
-    deck, offsets = -next(iter(roads.tiles.values())).ground_offset, _schem_offsets(roads.tiles)
-    for prefix, turn, bx, bz in _road_placements(network):
+    deck, offsets = -next(iter(roads.tiles.values())).ground_offset, schem_offsets(roads.tiles)
+    for prefix, turn, bx, bz in road_placements(network):
         tile = roads.tiles[prefix]
         across, down = tile.width // CELL, tile.length // CELL
         if (turn - offsets[prefix]) % 2:

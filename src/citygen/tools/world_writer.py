@@ -401,7 +401,7 @@ def schem_to_world(schem_path, out_dir, source_world, world_name, icon_path=None
     block_entities = decode_schem_block_entities(schem_path)
     offset = decode_schem_offset(schem_path)
 
-    # Seat the city ground plane near TARGET_GROUND_Y. step3_build authors the
+    # Seat the city ground plane near TARGET_GROUND_Y. step2_build authors the
     # schem offset as -(city_ground_y + 1); recover it to place the ground nicely.
     city_ground_y = -offset[1] - 1
     base_y = TARGET_GROUND_Y - city_ground_y if offset[1] != 0 else TARGET_GROUND_Y

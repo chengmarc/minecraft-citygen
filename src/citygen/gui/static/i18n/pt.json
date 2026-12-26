@@ -8,11 +8,6 @@
         "sub": "Peças do seu mundo",
         "tip": "Etapa 1 de 2: escolha um mundo de MC e extraia as peças de ruas, casas e marcos."
       },
-      "preview": {
-        "name": "Prévia",
-        "sub": "Teste layouts de cidade",
-        "tip": "Etapa 2 de 3: teste sementes e as configurações de avenidas e ruas antes da construção final."
-      },
       "build": {
         "name": "Construir",
         "sub": "A cidade e o seu mundo",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "Peças de construção",
         "message": "Clique em Extrair, e as construções aparecem aqui."
-      },
-      "grid": {
-        "caption": "Layout das ruas",
-        "message": "Gere a prévia para ver a rede de ruas antes de construir a cidade final."
-      },
-      "cityPreview": {
-        "caption": "Layout da cidade",
-        "message": "Gere a prévia para ver como as construções se encaixam na rede de ruas gerada."
       },
       "cityRender": {
         "caption": "Cidade final",
@@ -72,17 +59,13 @@
       "how": "Como marco minhas construções?",
       "choose": "No mapa"
     },
-    "preview": {
-      "reset": "Redefinir",
-      "run": "Prévia"
-    },
     "build": {
       "streets": "Ruas",
       "city": "Cidade",
       "reset": "Redefinir",
       "open": "Abrir mundo",
-      "worlds": "Mundos",
-      "worldsTip": "Abre a pasta dos mundos exportados, para você copiar um para a sua pasta saves do MC.",
+      "preview": "Prévia",
+      "openTip": "Abre a pasta dos mundos exportados, para você copiar um para a sua pasta saves do MC.",
       "run": "Construir"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "Preparando a extração",
       "failed": "Falha na extração",
       "running": { "title": "Extração em andamento", "message": "Já há uma extração em andamento." }
-    },
-    "preview": {
-      "ready": "Gera uma prévia rápida do layout das ruas e da cidade.",
-      "blocked": "Conclua primeiro a extração.",
-      "preparing": "Preparando a prévia",
-      "failed": "Falha na prévia",
-      "running": { "title": "Prévia em andamento", "message": "Já há uma prévia em andamento." },
-      "invalidConfig": "Configuração de prévia inválida"
     },
     "build": {
       "ready": "Cria o schematic final, a renderização e o mundo exportado.",
@@ -147,12 +122,6 @@
       "build_pieces": "Peças de construção",
       "build_sheet": "Folha de construções"
     },
-    "preview": {
-      "road_pieces": "Peças de rua",
-      "build_pieces": "Peças de construção",
-      "road_layout": "Layout das ruas",
-      "city_layout": "Layout da cidade"
-    },
     "build": {
       "roads": "Ruas",
       "placement": "Posicionamento",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Gerando recursos da prévia das ruas",
-      "build_pieces": "Gerando recursos da prévia das construções",
-      "road_layout": "Renderizando a prévia do layout das ruas",
-      "city_layout": "Renderizando a prévia do layout da cidade"
-    },
     "build": {
       "construct": [
         "Gerando a rede de ruas",

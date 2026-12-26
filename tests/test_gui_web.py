@@ -14,16 +14,16 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from citygen import step1_extract, step3_build
+from citygen import step1_extract, step2_build
 from citygen.errors import RunFailure
 from citygen.tools import render_topdown
 from citygen.gui import app as app_module
-from citygen.gui import city_tabs as city_tabs_module
+from citygen.gui import build_tab as build_tab_module
 from citygen.gui import extract_tab as extract_module
 from citygen.gui import files, server
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
-from citygen.gui.city_tabs import CityTabs
+from citygen.gui.build_tab import BuildTab
 from citygen.settings import ALGO, BlockRegion, CHUNK_SIZE
 
 
@@ -256,8 +256,8 @@ class ShowCityTests(_ApiTestCase):
         """``show_city``'s answer, and the seeds and settings it planned, with the plan's own work stubbed out."""
         planned = []
         with (
-            mock.patch.object(step3_build, "plan", **(plan or {"side_effect": lambda *args: planned.append(args) or ()})),
-            mock.patch.object(CityTabs, "_send_scene") as send,
+            mock.patch.object(step2_build, "plan", **(plan or {"side_effect": lambda *args: planned.append(args) or ()})),
+            mock.patch.object(BuildTab, "_send_scene") as send,
         ):
             answer = self.api.show_city(state, fresh)
         return answer, planned, send
@@ -304,7 +304,7 @@ class ShowCityTests(_ApiTestCase):
 
         api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=Later)
         state = form_module.default_state()
-        with mock.patch.object(step3_build, "plan", return_value=()) as plan, mock.patch.object(CityTabs, "_send_scene"):
+        with mock.patch.object(step2_build, "plan", return_value=()) as plan, mock.patch.object(BuildTab, "_send_scene"):
             for seed in ("1", "2", "3"):
                 api.show_city({**state, "seed": seed}, False)
             for run in waiting:
@@ -325,7 +325,7 @@ class BuildTests(_ApiTestCase):
             on_progress("world", 1, 1)
 
         state = {**form_module.default_state(), "seed": "9"}
-        with mock.patch.object(step3_build, "run", side_effect=fake_build):
+        with mock.patch.object(step2_build, "run", side_effect=fake_build):
             self.assertEqual(self.api.run_build(state), {})
 
         self.assertEqual(calls, [(9, ALGO, "C:/mc/source-world")])
@@ -338,7 +338,7 @@ class BuildTests(_ApiTestCase):
 
 
     def test_the_built_world_is_shown_when_the_page_asks(self):
-        with mock.patch.object(step3_build, "run"):
+        with mock.patch.object(step2_build, "run"):
             self.api.run_build({**form_module.default_state(), "seed": "9"})
         with mock.patch.object(files, "show_in_file_manager") as show:
             self.assertEqual(self.api.show_world(), {})
@@ -360,9 +360,9 @@ class BuildSceneTests(_ApiTestCase):
 
         with (
             tempfile.TemporaryDirectory() as folder,
-            mock.patch.object(step3_build, "run", side_effect=fake_build),
+            mock.patch.object(step2_build, "run", side_effect=fake_build),
             mock.patch.multiple(
-                city_tabs_module, CITY_SCENE=folder, BUILD_CATALOG=__file__,
+                build_tab_module, CITY_SCENE=folder, BUILD_CATALOG=__file__,
                 city_scene_path=lambda seed: os.path.join(folder, f"seed_{seed}.json"),
                 file_url=lambda path: f"/files/{os.path.basename(path)}",
                 piece_pictures=mock.Mock(), pack=mock.Mock(return_value=(mock.Mock(), {})),
@@ -513,12 +513,12 @@ class PageMirrorTests(unittest.TestCase):
     def test_construction_has_a_weight_per_step(self):
         # A build's shares of the bar are percents of its time, so they add up to 100.
         weights = re.search(r"const CONSTRUCT_WEIGHTS = \[([^\]]*)\];", self.read("progress/steps.js")).group(1)
-        self.assertEqual(len(weights.split(",")), step3_build.CONSTRUCT_STEPS)
+        self.assertEqual(len(weights.split(",")), step2_build.CONSTRUCT_STEPS)
         rest = re.search(r"render: (\d+), world: (\d+),", self.read("progress/steps.js")).groups()
         self.assertEqual(sum(map(int, [*weights.split(","), *rest])), 100)
 
     def test_the_language_files_word_every_construction_step(self):
-        self.assertEqual(len(_language("en")["stepDetails"]["build"]["construct"]), step3_build.CONSTRUCT_STEPS)
+        self.assertEqual(len(_language("en")["stepDetails"]["build"]["construct"]), step2_build.CONSTRUCT_STEPS)
 
     def test_the_region_map_snaps_to_the_same_chunks(self):
         self.assertIn(f"const CHUNK_SIZE = {CHUNK_SIZE};", self.read("region/region.js"))

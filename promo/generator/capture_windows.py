@@ -27,14 +27,15 @@ BUILD = Path(__file__).resolve().parents[2] / "build"
 WINDOWS = BUILD / "windows"
 EDGE_PROFILE = BUILD / "edge-capture"
 
-# Each screenshot: the scene its pictures come from, the tab showing, and the window's height. The width is the app's.
+# Each screenshot: the scene its pictures come from, the tab showing ("plan" is Build before it's built), and the
+# window's height. The width is the app's.
 WIDTH = 1266
 SHOTS = {
     "promo": ("promo", "build", 946),
     "size": ("size", "build", 946),
     "styles": ("styles", "build", 946),
     "extract": ("promo", "extract", 846),
-    "preview": ("promo", "preview", 846),
+    "preview": ("promo", "plan", 846),
 }
 TITLE_BAR = 32
 # Stands in for the user's own path, which has no place on a screenshot.
@@ -62,7 +63,8 @@ def boot(name, language):
         "form": form.form_spec(),
         "language": language,
         "extraction": extraction(scene),
-        "gates": {"extract": True, "preview": True, "build": True},
+        "sheets": None,
+        "gates": {"extract": True, "build": True},
     }
 
 
@@ -80,7 +82,6 @@ STAND_IN = """
 </style>
 <!-- In the page, so its load waits for them, and the viewers have them at once. -->
 <img hidden src="/scene/%(scene)s/roads.png"><img hidden src="/scene/%(scene)s/builds.png">
-<img hidden src="/scene/%(scene)s/grid.png"><img hidden src="/scene/%(scene)s/city-preview.png">
 <img hidden src="/scene/%(scene)s/city-render.png">
 <div class="title-bar">
   <svg viewBox="0 0 46 32"><path d="M18 16h10" stroke="currentColor"/></svg>
@@ -90,7 +91,7 @@ STAND_IN = """
 <script>
   const BOOT = %(boot)s;
   const PICTURE = (name) => ({ src: `/scene/%(scene)s/${name}.png` });
-  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {} } };
+  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {}, show_city: async (state) => ({ state }) } };
   // The run bars at once, without their glide.
   const set = ProgressBar.prototype.set;
   ProgressBar.prototype.set = function (value) {
@@ -102,24 +103,34 @@ STAND_IN = """
     const started = setInterval(() => {
       if (!document.body.classList.contains("ready")) return;
       clearInterval(started);
-      const runs = {
-        extract: { roads: PICTURE("roads"), builds: PICTURE("builds") },
-        preview: { grid: PICTURE("grid"), city: PICTURE("city-preview") },
-        build: { city: PICTURE("city-render") },
-      };
-      for (const [tab, images] of Object.entries(runs)) {
-        citygen.receive("progress", { tab });
-        citygen.receive("done", { tab, images });
-        citygen.receive("finished", { tab, gates: BOOT.gates });
-      }
-      document.querySelector('.step[data-tab="%(tab)s"]').click();
-      settle();
+      finish("extract", { roads: PICTURE("roads"), builds: PICTURE("builds") });
+      if ("%(tab)s" === "extract") settle(2);
+      else build();
     }, 20);
   });
+  function finish(tab, images) {
+    citygen.receive("progress", { tab });
+    citygen.receive("done", { tab, images });
+    citygen.receive("finished", { tab, gates: BOOT.gates });
+  }
+  // The plan first, as in the app: the render that takes its place is fitted by its land too.
+  async function build() {
+    document.querySelector('.step[data-tab="build"]').click();
+    document.querySelector('.plan-switch [data-view="city"]').click();
+    citygen.receive("scene", {
+      tab: "build", viewer: "city", plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
+    });
+    while (!document.querySelector(".scene .plan.city")) await fetch("/tick");
+    if ("%(tab)s" === "build") {
+      finish("build", { city: PICTURE("city-render") });
+      while (document.querySelector(".scene")) await fetch("/tick");
+    }
+    settle(1);
+  }
   // Edge's clock for the shot skips ahead of a picture being decoded, but stops for a request. So ask, again and again,
-  // until all five viewers hold their pictures, and a few times more for them to fit and paint.
-  async function settle() {
-    const shown = () => document.querySelectorAll(".viewer.has-image").length === 5
+  // until the tab's viewers hold their pictures, and a few times more for them to fit and paint.
+  async function settle(viewers) {
+    const shown = () => document.querySelectorAll(".page:not([hidden]) .viewer.has-image").length === viewers
       && !document.querySelector(".viewer-layer.loading");
     while (!shown()) await fetch("/tick");
     for (let n = 0; n < 5; n += 1) await fetch("/tick");

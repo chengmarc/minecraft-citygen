@@ -8,11 +8,6 @@
         "sub": "Teile aus deiner Welt",
         "tip": "Schritt 1 von 2: Wähle eine MC-Welt und extrahiere Straßen-, Haus- und Wahrzeichen-Teile."
       },
-      "preview": {
-        "name": "Vorschau",
-        "sub": "Stadtpläne ausprobieren",
-        "tip": "Schritt 2 von 3: Teste Seeds und die Einstellungen für Haupt- und Nebenstraßen vor dem endgültigen Bau."
-      },
       "build": {
         "name": "Bauen",
         "sub": "Die Stadt und ihre Welt",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "Gebäudeteile",
         "message": "Klick auf Extrahieren, dann erscheinen hier die Gebäude."
-      },
-      "grid": {
-        "caption": "Straßenplan",
-        "message": "Erstelle eine Vorschau, um das Straßennetz zu sehen, bevor du die endgültige Stadt baust."
-      },
-      "cityPreview": {
-        "caption": "Stadtplan",
-        "message": "Erstelle eine Vorschau, um zu sehen, wie sich die Gebäude in das erzeugte Straßennetz einfügen."
       },
       "cityRender": {
         "caption": "Fertige Stadt",
@@ -72,17 +59,13 @@
       "how": "Wie markiere ich meine Gebäude?",
       "choose": "Auf Karte"
     },
-    "preview": {
-      "reset": "Zurücksetzen",
-      "run": "Vorschau"
-    },
     "build": {
       "streets": "Straßen",
       "city": "Stadt",
       "reset": "Zurücksetzen",
       "open": "Welt öffnen",
-      "worlds": "Welten",
-      "worldsTip": "Öffnet den Ordner der exportierten Welten, damit du eine in deinen MC-Ordner „saves“ kopieren kannst.",
+      "preview": "Vorschau",
+      "openTip": "Öffnet den Ordner der exportierten Welten, damit du eine in deinen MC-Ordner „saves“ kopieren kannst.",
       "run": "Bauen"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "Extraktion wird vorbereitet",
       "failed": "Extraktion fehlgeschlagen",
       "running": { "title": "Extraktion läuft", "message": "Es läuft bereits eine Extraktion." }
-    },
-    "preview": {
-      "ready": "Erstellt eine schnelle Vorschau von Straßen- und Stadtplan.",
-      "blocked": "Schließe zuerst das Extrahieren ab.",
-      "preparing": "Vorschau wird vorbereitet",
-      "failed": "Vorschau fehlgeschlagen",
-      "running": { "title": "Vorschau läuft", "message": "Es läuft bereits eine Vorschau." },
-      "invalidConfig": "Ungültige Vorschau-Einstellungen"
     },
     "build": {
       "ready": "Erstellt die endgültige Schematic, das Rendering und die exportierte Welt.",
@@ -147,12 +122,6 @@
       "build_pieces": "Gebäudeteile",
       "build_sheet": "Gebäudeübersicht"
     },
-    "preview": {
-      "road_pieces": "Straßenteile",
-      "build_pieces": "Gebäudeteile",
-      "road_layout": "Straßenplan",
-      "city_layout": "Stadtplan"
-    },
     "build": {
       "roads": "Straßen",
       "placement": "Platzierung",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Straßen-Vorschau wird erzeugt",
-      "build_pieces": "Gebäude-Vorschau wird erzeugt",
-      "road_layout": "Straßenplan wird gerendert",
-      "city_layout": "Stadtplan wird gerendert"
-    },
     "build": {
       "construct": [
         "Straßennetz erzeugen",

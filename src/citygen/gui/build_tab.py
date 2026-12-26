@@ -11,7 +11,7 @@ import os
 import random
 import traceback
 
-from citygen import step3_build
+from citygen import step2_build
 from citygen.core.city_scene import pack, piece_pictures, plan_scene
 from citygen.gui import files
 from citygen.gui.form import build_algo, ConfigError, default_state, form_values
@@ -30,7 +30,7 @@ def _new_seed(current_seed):
     return seed
 
 
-class CityTabs:
+class BuildTab:
     """The Build tab's calls. An error is ``{"error": {"code", "detail"}}``, which the page words.
 
     ``world_path()`` is the source world chosen on Extract, which the build writes the city into.
@@ -79,7 +79,7 @@ class CityTabs:
 
         def job():
             if asked == self._asked:   # not overtaken while it waited
-                self._send_scene(seed, step3_build.plan(seed, algo), building=False)
+                self._send_scene(seed, step2_build.plan(seed, algo), building=False)
 
         self._runner.aside("build", job)
         return {"state": state}
@@ -100,7 +100,7 @@ class CityTabs:
         save = self._world_path()
 
         def job(report):
-            step3_build.run(int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan))
+            step2_build.run(int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan))
             self._built = exported_world_path(seed)
             return seed
 

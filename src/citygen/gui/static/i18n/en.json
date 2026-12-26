@@ -8,11 +8,6 @@
         "sub": "Pieces from your world",
         "tip": "Step 1 of 2: Choose an MC world and extract road, house, and landmark assets."
       },
-      "preview": {
-        "name": "Preview",
-        "sub": "Try city layouts",
-        "tip": "Step 2 of 3: Test seeds and Avenue/Street settings before the final build."
-      },
       "build": {
         "name": "Build",
         "sub": "The city and its world",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "Building pieces",
         "message": "Press Extract, and the buildings show up here."
-      },
-      "grid": {
-        "caption": "Road layout",
-        "message": "Preview layout to see the road network before building the final city."
-      },
-      "cityPreview": {
-        "caption": "City layout",
-        "message": "Preview layout to see how buildings fit into the generated road network."
       },
       "cityRender": {
         "caption": "Final city",
@@ -72,17 +59,13 @@
       "how": "How do I mark my buildings?",
       "choose": "Choose on map"
     },
-    "preview": {
-      "reset": "Reset",
-      "run": "Preview"
-    },
     "build": {
       "streets": "Streets",
       "city": "City",
       "reset": "Reset",
       "open": "Open world",
-      "worlds": "Worlds",
-      "worldsTip": "Open the folder of exported worlds, to copy one into your MC saves.",
+      "preview": "Preview",
+      "openTip": "Open the folder of exported worlds, to copy one into your MC saves.",
       "run": "Build"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "Preparing extraction",
       "failed": "Extract failed",
       "running": { "title": "Extract running", "message": "An extraction is already running." }
-    },
-    "preview": {
-      "ready": "Generate a fast road and city layout preview.",
-      "blocked": "Complete Extract Assets first.",
-      "preparing": "Preparing preview",
-      "failed": "Preview failed",
-      "running": { "title": "Preview running", "message": "A preview is already running." },
-      "invalidConfig": "Invalid preview config"
     },
     "build": {
       "ready": "Build the final schematic, render, and export world.",
@@ -147,12 +122,6 @@
       "build_pieces": "Building pieces",
       "build_sheet": "Building sheet"
     },
-    "preview": {
-      "road_pieces": "Road pieces",
-      "build_pieces": "Building pieces",
-      "road_layout": "Road layout",
-      "city_layout": "City layout"
-    },
     "build": {
       "roads": "Roads",
       "placement": "Placement",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Generating road preview assets",
-      "build_pieces": "Generating building preview assets",
-      "road_layout": "Rendering road layout preview",
-      "city_layout": "Rendering city layout preview"
-    },
     "build": {
       "construct": [
         "Generating road network",

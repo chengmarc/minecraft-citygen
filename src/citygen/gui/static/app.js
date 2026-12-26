@@ -229,7 +229,7 @@ async function start() {
     $("span", runs.build.button).dataset.text = built ? "page.build.open" : "page.build.run";
     translate(runs.build.button);
     runs.build.refresh();
-    if (built) runs.build.button.title = TEXT.page.build.worldsTip;
+    if (built) runs.build.button.title = TEXT.page.build.openTip;
   };
   const showCity = async (fresh = false) => {
     clearTimeout(showTimer);
@@ -319,18 +319,13 @@ async function start() {
 
   Object.assign(citygen.handlers, {
     progress: (payload) => runs[payload.tab].progressEvent(payload),
-    // What a run has so far: images ready early, and Extract's pieces as each one is rendered.
-    partial: (payload) => {
-      for (const [name, image] of Object.entries(payload.images)) {
-        if (image.src) shows[payload.tab][name].load(image);
-      }
-    },
     // A city: the settings', or the one being built, to put up as the run goes.
     scene: (payload) => {
       const run = runs[payload.tab];
       const progress = payload.building ? () => (run.running ? run.progress.value / 100 : 1) : undefined;
       shows[payload.tab][payload.viewer].startScene(payload, progress).catch((error) => console.warn(error)).finally(() => setBusy(false));
     },
+    // Extract's pieces, as each one is rendered.
     piece: (payload) => {
       if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
     },

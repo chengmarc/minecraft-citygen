@@ -38,7 +38,7 @@ def _tile_port_dirs(tile):
     return dirs
 
 
-def _schem_offsets(tiles):
+def schem_offsets(tiles):
     """How far each built .schem road tile is rotated from its vector base."""
     vector_base = {name[:2]: base for _layer, base, name in iter_tile_catalogue()}
     offsets = {}
@@ -52,7 +52,7 @@ def _schem_offsets(tiles):
     return offsets
 
 
-def _road_placements(net):
+def road_placements(net):
     return [
         (p.tile_name[:2], p.rotation, p.fx * CELL, p.fy * CELL)
         for p in iter_placements(net, layers=("big", "small", "mixed"))
@@ -77,7 +77,7 @@ def build_road_grid(net, tiles):
     if len(road_ground_offsets) > 1:
         raise ValueError(f"road assets disagree on ground offsets: {sorted(road_ground_offsets)}")
     road_ground_offset = next(iter(road_ground_offsets), 0)
-    offsets = _schem_offsets(tiles)
+    offsets = schem_offsets(tiles)
     span = net["size"].span
     max_height = max(tile.height for tile in tiles.values())
     grid = np.zeros((max_height, span, span), dtype=np.int16)
@@ -85,7 +85,7 @@ def build_road_grid(net, tiles):
     rotated_cache = {}
     block_entities = []
 
-    for prefix, rotation, bx, bz in _road_placements(net):
+    for prefix, rotation, bx, bz in road_placements(net):
         corrected_rotation = (rotation - offsets[prefix]) % 4
         tile = rotated_cache.get((prefix, corrected_rotation))
         if tile is None:

@@ -53,7 +53,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    real user flow:
    - first launch succeeds, with no unexpected dependency prompts
    - the Extract tab accepts a world path and extraction completes
-   - Preview completes
+   - Build shows a city at once, and Preview another
    - Build completes: city `.schem`, isometric render, and exported world
    - generated files land in the expected `appdata/` folders; the exported
      world appears under `appdata/05_world/saves/` and "Copy World" opens it

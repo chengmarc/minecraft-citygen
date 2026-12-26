@@ -8,11 +8,6 @@
         "sub": "ワールドからパーツを集める",
         "tip": "手順 1/2：MC ワールドを選んで、道路・住宅・ランドマークのパーツを取り込みます。"
       },
-      "preview": {
-        "name": "プレビュー",
-        "sub": "街の形を試す",
-        "tip": "手順 2/3：建設の前に、シードや道路の設定を試せます。"
-      },
       "build": {
         "name": "建設",
         "sub": "街とワールドを作る",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "建物パーツ",
         "message": "「取り込み」を押すと、住宅とランドマークの範囲にある建物がここに並びます。"
-      },
-      "grid": {
-        "caption": "道路網",
-        "message": "「プレビュー」を押すと、道路網を確認できます。"
-      },
-      "cityPreview": {
-        "caption": "街の配置",
-        "message": "「プレビュー」を押すと、建物の並び方を確認できます。"
       },
       "cityRender": {
         "caption": "完成イメージ",
@@ -72,17 +59,13 @@
       "how": "建物のマークのしかた",
       "choose": "マップで選ぶ"
     },
-    "preview": {
-      "reset": "リセット",
-      "run": "プレビュー"
-    },
     "build": {
       "streets": "道路",
       "city": "街",
       "reset": "リセット",
       "open": "ワールドを開く",
-      "worlds": "ワールド",
-      "worldsTip": "出力したワールドのフォルダーを開きます。MC の saves フォルダーにコピーすると遊べます。",
+      "preview": "プレビュー",
+      "openTip": "出力したワールドのフォルダーを開きます。MC の saves フォルダーにコピーすると遊べます。",
       "run": "建設"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "取り込みの準備中",
       "failed": "取り込みに失敗しました",
       "running": { "title": "取り込み中です", "message": "完了するまでお待ちください。" }
-    },
-    "preview": {
-      "ready": "道路網と街の配置をすばやく確認します。",
-      "blocked": "先に取り込みを済ませてください。",
-      "preparing": "プレビューの準備中",
-      "failed": "プレビューに失敗しました",
-      "running": { "title": "プレビューの作成中です", "message": "完了するまでお待ちください。" },
-      "invalidConfig": "プレビューの設定に誤りがあります"
     },
     "build": {
       "ready": "schem ファイル、完成イメージ、ワールドを作ります。",
@@ -147,12 +122,6 @@
       "build_pieces": "建物パーツ",
       "build_sheet": "建物一覧"
     },
-    "preview": {
-      "road_pieces": "道路パーツ",
-      "build_pieces": "建物パーツ",
-      "road_layout": "道路網",
-      "city_layout": "街の配置"
-    },
     "build": {
       "roads": "道路",
       "placement": "配置",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "道路を準備中",
-      "build_pieces": "建物を準備中",
-      "road_layout": "道路網を描画中",
-      "city_layout": "街の配置を描画中"
-    },
     "build": {
       "construct": [
         "道路網を作成中",

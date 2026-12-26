@@ -8,11 +8,6 @@
         "sub": "Les pièces de votre monde",
         "tip": "Étape 1 sur 2 : choisissez un monde MC et extrayez les pièces de routes, de maisons et de monuments."
       },
-      "preview": {
-        "name": "Aperçu",
-        "sub": "Essayez des plans de ville",
-        "tip": "Étape 2 sur 3 : testez des graines et les réglages des avenues et des rues avant la construction finale."
-      },
       "build": {
         "name": "Construire",
         "sub": "La ville et son monde",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "Pièces de bâtiments",
         "message": "Cliquez sur Extraire, et les bâtiments apparaîtront ici."
-      },
-      "grid": {
-        "caption": "Plan des routes",
-        "message": "Lancez l'aperçu pour voir le réseau routier avant de construire la ville finale."
-      },
-      "cityPreview": {
-        "caption": "Plan de la ville",
-        "message": "Lancez l'aperçu pour voir comment les bâtiments s'intègrent au réseau routier généré."
       },
       "cityRender": {
         "caption": "Ville finale",
@@ -72,17 +59,13 @@
       "how": "Comment marquer mes bâtiments ?",
       "choose": "Sur la carte"
     },
-    "preview": {
-      "reset": "Réinitialiser",
-      "run": "Aperçu"
-    },
     "build": {
       "streets": "Rues",
       "city": "Ville",
       "reset": "Réinitialiser",
       "open": "Ouvrir",
-      "worlds": "Mondes",
-      "worldsTip": "Ouvre le dossier des mondes exportés, pour en copier un dans votre dossier saves de MC.",
+      "preview": "Aperçu",
+      "openTip": "Ouvre le dossier des mondes exportés, pour en copier un dans votre dossier saves de MC.",
       "run": "Construire"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "Préparation de l'extraction",
       "failed": "Échec de l'extraction",
       "running": { "title": "Extraction en cours", "message": "Une extraction est déjà en cours." }
-    },
-    "preview": {
-      "ready": "Générer un aperçu rapide du plan des routes et de la ville.",
-      "blocked": "Terminez d'abord l'extraction.",
-      "preparing": "Préparation de l'aperçu",
-      "failed": "Échec de l'aperçu",
-      "running": { "title": "Aperçu en cours", "message": "Un aperçu est déjà en cours." },
-      "invalidConfig": "Réglages d'aperçu non valides"
     },
     "build": {
       "ready": "Créer le schematic final, le rendu et le monde exporté.",
@@ -147,12 +122,6 @@
       "build_pieces": "Pièces de bâtiments",
       "build_sheet": "Planche des bâtiments"
     },
-    "preview": {
-      "road_pieces": "Pièces de routes",
-      "build_pieces": "Pièces de bâtiments",
-      "road_layout": "Plan des routes",
-      "city_layout": "Plan de la ville"
-    },
     "build": {
       "roads": "Routes",
       "placement": "Placement",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Préparation des routes",
-      "build_pieces": "Préparation des bâtiments",
-      "road_layout": "Rendu du plan des routes",
-      "city_layout": "Rendu du plan de la ville"
-    },
     "build": {
       "construct": [
         "Génération du réseau",

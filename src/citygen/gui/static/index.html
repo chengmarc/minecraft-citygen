@@ -95,11 +95,11 @@
   <!-- Build: the city, shown as soon as it's asked for, then built -->
   <main class="page" id="build" role="tabpanel" hidden>
     <section class="stage">
-      <div class="viewer" id="viewer-city-render" data-caption="page.viewers.cityRender.caption" data-icon="render" data-bounded="height"
+      <div class="viewer show-streets" id="viewer-city-render" data-caption="page.viewers.cityRender.caption" data-icon="render" data-bounded="height"
            data-message="page.viewers.cityRender.message"></div>
       <div class="plan-switch" role="group" data-text-label="page.viewers.cityRender.caption">
-        <button type="button" data-view="streets" aria-pressed="false" data-text="page.build.streets"></button>
-        <button type="button" data-view="city" aria-pressed="true" data-text="page.build.city"></button>
+        <button type="button" data-view="streets" aria-pressed="true" data-text="page.build.streets"></button>
+        <button type="button" data-view="city" aria-pressed="false" data-text="page.build.city"></button>
       </div>
     </section>
 
@@ -109,7 +109,7 @@
         <button type="button" class="disclosure" aria-expanded="false"><span></span><i class="chevron"></i></button>
         <button type="button" class="disclosure" data-action="reset"><span data-text="page.build.reset"></span><i class="icon icon-reset"></i></button>
         <span class="spacer"></span>
-        <button type="button" class="btn primary big" data-action="fresh" disabled><i class="icon icon-refresh"></i><span data-text="page.preview.run"></span></button>
+        <button type="button" class="btn primary big" data-action="fresh" disabled><i class="icon icon-refresh"></i><span data-text="page.build.preview"></span></button>
         <!-- Once the city's built, this opens its world. -->
         <button type="button" class="btn primary big" data-action="run" disabled><i class="icon icon-render"></i><span data-text="page.build.run"></span></button>
       </div>

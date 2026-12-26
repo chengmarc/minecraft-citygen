@@ -11,7 +11,7 @@ from __future__ import annotations
 import threading
 
 from citygen.gui import files
-from citygen.gui.city_tabs import CityTabs
+from citygen.gui.build_tab import BuildTab
 from citygen.gui.extract_tab import ExtractTab
 from citygen.gui.form import form_spec
 from citygen.gui.session import Runner, Settings
@@ -26,7 +26,7 @@ class Api:
         self._extract = ExtractTab(
             self._settings, self._runner, emit, pick_folder=pick_folder, thread_factory=thread_factory,
         )
-        self._algo = CityTabs(self._settings, self._runner, world_path=self._extract.world_path)
+        self._algo = BuildTab(self._settings, self._runner, world_path=self._extract.world_path)
 
     def _gates(self):
         """Whether each tab's run can start: Extract needs a world and its areas, the others the extracted assets."""

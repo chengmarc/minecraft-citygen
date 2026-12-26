@@ -8,11 +8,6 @@
         "sub": "Piezas de tu mundo",
         "tip": "Paso 1 de 2: elige un mundo de MC y extrae las piezas de vías, casas y monumentos."
       },
-      "preview": {
-        "name": "Vista previa",
-        "sub": "Prueba planos de ciudad",
-        "tip": "Paso 2 de 3: prueba semillas y los ajustes de avenidas y calles antes de la construcción final."
-      },
       "build": {
         "name": "Construir",
         "sub": "La ciudad y su mundo",
@@ -27,14 +22,6 @@
       "builds": {
         "caption": "Piezas de edificios",
         "message": "Pulsa Extraer y los edificios aparecerán aquí."
-      },
-      "grid": {
-        "caption": "Plano de vías",
-        "message": "Genera la vista previa para ver la red de vías antes de construir la ciudad final."
-      },
-      "cityPreview": {
-        "caption": "Plano de la ciudad",
-        "message": "Genera la vista previa para ver cómo encajan los edificios en la red de vías generada."
       },
       "cityRender": {
         "caption": "Ciudad final",
@@ -72,17 +59,13 @@
       "how": "¿Cómo marco mis edificios?",
       "choose": "En el mapa"
     },
-    "preview": {
-      "reset": "Restablecer",
-      "run": "Vista previa"
-    },
     "build": {
       "streets": "Calles",
       "city": "Ciudad",
       "reset": "Restablecer",
       "open": "Abrir mundo",
-      "worlds": "Mundos",
-      "worldsTip": "Abre la carpeta de mundos exportados, para copiar uno a tu carpeta saves de MC.",
+      "preview": "Vista previa",
+      "openTip": "Abre la carpeta de mundos exportados, para copiar uno a tu carpeta saves de MC.",
       "run": "Construir"
     },
     "map": {
@@ -101,14 +84,6 @@
       "preparing": "Preparando la extracción",
       "failed": "Error en la extracción",
       "running": { "title": "Extracción en curso", "message": "Ya hay una extracción en curso." }
-    },
-    "preview": {
-      "ready": "Genera una vista previa rápida del plano de vías y de la ciudad.",
-      "blocked": "Completa primero la extracción.",
-      "preparing": "Preparando la vista previa",
-      "failed": "Error en la vista previa",
-      "running": { "title": "Vista previa en curso", "message": "Ya hay una vista previa en curso." },
-      "invalidConfig": "Ajustes de vista previa no válidos"
     },
     "build": {
       "ready": "Crea el schematic final, el renderizado y el mundo exportado.",
@@ -147,12 +122,6 @@
       "build_pieces": "Piezas de edificios",
       "build_sheet": "Lámina de edificios"
     },
-    "preview": {
-      "road_pieces": "Piezas de vías",
-      "build_pieces": "Piezas de edificios",
-      "road_layout": "Plano de vías",
-      "city_layout": "Plano de la ciudad"
-    },
     "build": {
       "roads": "Vías",
       "placement": "Colocación",
@@ -163,12 +132,6 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Preparando las vías",
-      "build_pieces": "Preparando los edificios",
-      "road_layout": "Renderizando el plano de vías",
-      "city_layout": "Renderizando la ciudad"
-    },
     "build": {
       "construct": [
         "Generando la red de vías",

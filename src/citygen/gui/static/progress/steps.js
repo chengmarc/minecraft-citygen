@@ -1,13 +1,13 @@
 // Each tab's run bar: a hand-tuned weight per step its run reports, where each report puts the bar, and the bar's
 // segments.
 // Everything is keyed by tab (``extract``, ``build``), then by the step codes each tab's run reports (see
-// ``run`` in citygen.step1_extract and citygen.step3_build), which Python passes on as they
+// ``run`` in citygen.step1_extract and citygen.step2_build), which Python passes on as they
 // come: ``{step, completed, total, detail}``. The bar runs from 0 to 100. A report becomes where the bar jumps, where
 // it creeps toward until the next report, and the words that stand in for the running segment's name (or null).
 
 "use strict";
 
-// Construction reports each of its eight steps (citygen.step3_build.CONSTRUCT_STEPS) by index as it starts it,
+// Construction reports each of its eight steps (citygen.step2_build.CONSTRUCT_STEPS) by index as it starts it,
 // and a fraction more on the way to the next;
 // the language files word each one (TEXT.stepDetails.build.construct).
 const CONSTRUCT_WEIGHTS = [1, 1, 1, 1, 23, 5, 4, 17];

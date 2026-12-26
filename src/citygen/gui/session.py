@@ -10,10 +10,8 @@ word them):
 - ``failed``: the error's ``code`` if it's a :class:`citygen.errors.RunFailure`, and its text, if it had any;
 - ``finished``: after either, with every tab's gate.
 
-On the way, a run can show what it has so far: ``partial`` swaps in images that are
-ready early, ``piece`` adds one
-rendered piece to a viewer's growing gallery (Extract), and ``scene`` puts a city
-up, at once or as its build goes.
+On the way, a run can show what it has so far: ``piece`` adds one rendered piece to a
+viewer's growing gallery (Extract), and ``scene`` puts a city up (Build),, at once or as its build goes.
 """
 
 from __future__ import annotations
@@ -52,10 +50,6 @@ class Runner:
 
     def is_running(self, tab):
         return tab in self._running
-
-    def show(self, tab, images):
-        """Images a run has ready before it's done: ``{viewer: image}``."""
-        self._emit("partial", {"tab": tab, "images": images})
 
     def piece(self, tab, viewer, index, image):
         """The ``index``-th (from 1) piece a run has rendered, for ``viewer``'s gallery; the first starts it afresh."""

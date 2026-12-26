@@ -17,14 +17,13 @@ committing. To reset, delete `appdata/` (everything the app writes) and `build/`
 
 ## Where things are
 
-The three `step*_` files are the pipeline, one per tab; they only orchestrate. The algorithms are in `core/`, the
+The two `step*_` files are the pipeline, one per tab; they only orchestrate. The algorithms are in `core/`, the
 file formats and renderers they use in `tools/`.
 
 | File                                                                                                                                                               | What it is                                                                                                                           |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | [step1_extract.py](citygen/step1_extract.py)                                                                                                                       | **The Extract tab's run**: export each marked road piece and building as `.schem`, write `buildings.json`, render the contact sheets |
-| [step2_preview.py](citygen/step2_preview.py)                                                                                                                       | **The Preview tab's run**: flat top-down stand-ins, laid out as the seed's road layout and city layout                               |
-| [step3_build.py](citygen/step3_build.py)                                                                                                                           | **The Build tab's run**: the city as one `.schem`, its render, and the exported world                                                |
+| [step2_build.py](citygen/step2_build.py)                                                                                                                           | **The Build tab's run**: the city as one `.schem`, its render, and the exported world                                                |
 | [settings.py](citygen/settings.py)                                                                                                                                 | The algorithm's knobs (`Algo`), the bundled world's sample areas                                                                     |
 | [paths.py](citygen/paths.py)                                                                                                                                       | Where the app keeps its data, and every output's path                                                                                |
 | **core/**                                                                                                                                                          |                                                                                                                                      |
@@ -39,7 +38,6 @@ file formats and renderers they use in `tools/`.
 | [catalog.py](citygen/tools/catalog.py)                                                                                                                             | The building catalog (`buildings.json`), its pieces, and a building assembled from them                                              |
 | [world_reader.py](citygen/tools/world_reader.py), [world_writer.py](citygen/tools/world_writer.py)                                                                 | A save's region folder and version (the stamp every output gets), and reading its blocks; write the exported world                   |
 | [render_isometric.py](citygen/tools/render_isometric.py), [render_topdown.py](citygen/tools/render_topdown.py), [contact_sheet.py](citygen/tools/contact_sheet.py) | Isometric renders; the region map's top-down picture and its cache; labelled thumbnail grids                                         |
-| [render_standins.py](citygen/tools/render_standins.py)                                                                                                             | The Preview tab's pictures: flat stand-ins for roads, fill props and buildings, and the layouts                                      |
 | [blocks.py](citygen/tools/blocks.py)                                                                                                                               | Block-state strings (`name[prop=val]`), air, and each block's render colour                                                          |
 | [data/](citygen/data)                                                                                                                                              | What ships: the sample world (`default_world/`), the block colours (`color_render.csv`) and their generator                          |
 | [gui/](citygen/gui)                                                                                                                                                | The app: a native window (WebView2, through pywebview) showing the page in `gui/static/`                                             |
@@ -49,7 +47,7 @@ not part of the app: `index.html` and `site/`. And what both use: `app-icon.svg`
 colours; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
 the page and what it shares go on the web (`.assetsignore`); `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
 
-In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `city_tabs.py`
+In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py`
 are the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm
 form; `server.py` serves the page and the images; `files.py` is
 saved settings and cleanup. The page itself: `index.html`, `app.js` (the tabs, wired to the bridge), `i18n/` (every
@@ -59,7 +57,7 @@ its colours are `../shared/tokens.css`, and the title bar reads three of them), 
 
 ## How a run works
 
-The three `step*_` modules are the pipeline: each tab calls its module's `run`, which takes the tab's settings and reports
+The two `step*_` modules are the pipeline: each tab calls its module's `run`, which takes the tab's settings and reports
 `progress(step, completed, total[, detail])` by step code; the bridge passes each report to the page as it comes,
 [progress/steps.js](citygen/gui/static/progress/steps.js) gives each step a hand-tuned weight on the bar, and the
 language files name the bar's segments by the same codes (`TEXT.segments`).
@@ -67,12 +65,11 @@ language files name the bar's segments by the same codes (`TEXT.segments`).
 | Tab | Runs | Steps |
 |---|---|---|
 | Extract | `step1_extract.run(save, road_box, build_types, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, `scan_builds`, `build_pieces`, `build_sheet` |
-| Preview | `step2_preview.run(seed, algo, progress)` | `road_pieces`, `build_pieces`, `road_layout`, `city_layout` |
-| Build | `step3_build.run(seed, algo, save, progress, planned)` | `construct` (eight steps, `step3_build.CONSTRUCT_STEPS`), `render`, `world` |
+| Build | `step2_build.run(seed, algo, save, progress, planned)` | `construct` (eight steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
 
-Every run reads and writes `appdata/`, so runs go one at a time. Preview and Build stay disabled until extraction's two
-contact sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and
-the saved settings, so assets from one world never leak into another's city.
+Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction's two contact
+sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and the saved
+settings, and, at a launch, the extracted pieces if extracting again would make the same (`extraction_is_current`), so assets from one world never leak into another's city.
 
 Python owns the state; the page draws it and words it. Python answers with facts and short codes
 (`{"code": "running"}`), and every word on screen is in [gui/static/i18n/](citygen/gui/static/i18n). A run tells the page `progress`, `done`, `failed`
@@ -87,7 +84,7 @@ own text, always English, is shown as it is.
 
 ## How the city is made
 
-**One unit.** `1 fine cell = 9 preview pixels = 9 blocks` (`CELL`). Buildings snap to fine cells; small roads are 1
+**One unit.** `1 fine cell = 9 blocks` (`CELL`). Buildings snap to fine cells; small roads are 1
 cell wide, big roads 2.
 
 **Roads.** Two Manhattan networks overlaid: big roads on a coarse grid (one coarse cell is 2x2 fine cells), small

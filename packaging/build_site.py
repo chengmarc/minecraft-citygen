@@ -69,8 +69,8 @@ def app_words(lang: str) -> dict:
     text = json.loads((APP_WORDS / f'{APP_LANG.get(lang, lang)}.json').read_text(encoding='utf-8'))
     page = text['page']
     return {
-        'extract': page['world']['run'], 'browse': page['world']['browse'], 'preview': page['preview']['run'],
-        'build': page['build']['run'], 'worlds': page['build']['worlds'], 'choose': page['areas']['choose'],
+        'extract': page['world']['run'], 'browse': page['world']['browse'], 'preview': page['build']['preview'],
+        'build': page['build']['run'], 'worlds': page['build']['open'], 'choose': page['areas']['choose'],
         **{area: page['areas'][area]['name'] for area in ('road', 'house', 'landmark')},
         'error': re.split(r'[.。]', text['failures']['no_road_pieces'])[0],
     }

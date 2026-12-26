@@ -1,4 +1,4 @@
-"""Step 3, the Build tab's run: the city as one ``.schem`` (road grid, seated buildings, lot fill), its isometric
+"""Step 2, the Build tab's run: the city as one ``.schem`` (road grid, seated buildings, lot fill), its isometric
 render, and a copy of the source world with the city written in.
 """
 
