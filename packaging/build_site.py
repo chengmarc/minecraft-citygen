@@ -15,7 +15,7 @@ languages' words are in src/site/i18n.json; a key missing for a language stops t
 the hero (data-seed and the rest on .facts) are words too: site.js puts the numbers in.
 
 Each page also gets a head of its own: <title> and description (meta.title and meta.description), canonical,
-hreflang links to every language, og:locale. The language pages find the files at the root through <base href="../">.
+hreflang links to every language, og:locale, and the language menu's links. The language pages find the files at the root through <base href="../">.
 
 Only the landing page's files are copied: not the app (src/citygen/), and not i18n.json. Nothing here goes into a
 release; dist/ is not kept in git.
@@ -41,6 +41,9 @@ LEAVE_OUT = {'i18n.json'}   # the words, already in the pages
 LANGS = ['en', 'zh-CN', 'es', 'ja', 'de', 'fr', 'pt-BR', 'ru']
 OG_LOCALE = {'en': 'en_US', 'zh-CN': 'zh_CN', 'es': 'es_ES', 'ja': 'ja_JP', 'de': 'de_DE',
              'fr': 'fr_FR', 'pt-BR': 'pt_BR', 'ru': 'ru_RU'}
+# Each language in its own name, for the language menu.
+NAMES = {'en': 'English', 'zh-CN': '简体中文', 'es': 'Español', 'ja': '日本語', 'de': 'Deutsch',
+         'fr': 'Français', 'pt-BR': 'Português', 'ru': 'Русский'}
 
 
 def url(lang: str) -> str:
@@ -73,6 +76,15 @@ def translate(html: str, table: dict, lang: str) -> str:
     return re.sub(r'<[^>]*\sdata-i18n-[\w-]+="[^"]*"[^>]*>', attrs, html)
 
 
+def language_menu(lang: str) -> str:
+    """What goes in the page's <details class="langs">: this page's language, then a link to every one. Real links, so
+    search engines follow them; relative to the root, where every page's links start (<base>)."""
+    links = ''.join(
+        f'<li><a href="{"./" if code == "en" else code + "/"}" hreflang="{code}" lang="{code}"'
+        + (' aria-current="page"' if code == lang else '') + f'>{NAMES[code]}</a></li>' for code in LANGS)
+    return f'<span lang="{lang}">{NAMES[lang]}</span></summary><ul>{links}</ul></details>'
+
+
 def page(src_html: str, table: dict, lang: str) -> str:
     html = src_html if lang == 'en' else translate(src_html, table, lang)
 
@@ -94,12 +106,14 @@ def page(src_html: str, table: dict, lang: str) -> str:
         sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{description}">')
         sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{canonical}">')
         sub(r'"inLanguage": "[^"]*"', f'"inLanguage": "{lang}"')
+        sub(r'<a class="brand" href="#">', f'<a class="brand" href="{lang}/#">')   # the top of this page, not of <base>'s
     alternates = ''.join(f'\n<link rel="alternate" hreflang="{code}" href="{url(code)}">' for code in LANGS)
     alternates += f'\n<link rel="alternate" hreflang="x-default" href="{url("en")}">'
     sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{canonical}">' + alternates)
     locales = f'\n<meta property="og:locale" content="{OG_LOCALE[lang]}">' + ''.join(
         f'\n<meta property="og:locale:alternate" content="{OG_LOCALE[code]}">' for code in LANGS if code != lang)
     sub(r'<meta property="og:type" content="website">', '<meta property="og:type" content="website">' + locales)
+    sub(r'<!-- languages --></summary></details>', language_menu(lang))
     return html
 
 
