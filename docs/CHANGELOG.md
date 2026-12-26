@@ -14,6 +14,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Changed
 
+- a shorter README, with Demo, Description, marking and License sections
 - the Store listing and every designed image are in `promo/`, was `store-listing/`: the pages and
   `render.py` that draw them in `promo/generator/`, the listing's text, `SUBMISSION.md` and
   `PRIVACY.md` in `promo/listing/`, and the images in `promo/out/`, by where each goes

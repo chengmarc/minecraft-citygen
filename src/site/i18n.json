@@ -3,7 +3,7 @@
  "zh-CN": {
   "meta.title": "MC CityGen：Minecraft 模块化城市生成器",
   "meta.description": "在你的 Minecraft 世界里标记几栋建筑，就能得到一整座城市：街道、房屋和地标，可以直接游玩。免费、开源、可离线使用。",
-  "rights": "保留所有权利。",
+  "rights": "Apache 2.0 许可证。",
   "nav.label": "网站",
   "nav.language": "语言",
   "nav.download": "下载",
@@ -78,7 +78,7 @@
  "es": {
   "meta.title": "MC CityGen: generador modular de ciudades para Minecraft",
   "meta.description": "Marca unas cuantas construcciones en tu mundo de Minecraft y recibe una ciudad entera: calles, casas y monumentos, lista para jugar. Gratis, de código abierto y sin conexión.",
-  "rights": "Todos los derechos reservados.",
+  "rights": "Licencia Apache 2.0.",
   "nav.label": "Sitio",
   "nav.language": "Idioma",
   "nav.download": "Descargar",
@@ -153,7 +153,7 @@
  "ja": {
   "meta.title": "MC CityGen：Minecraft 用モジュール式シティジェネレーター",
   "meta.description": "Minecraft のワールドで建物をいくつかマークするだけで、道・家・ランドマークのそろった街がまるごと手に入り、すぐに遊べます。無料・オープンソース・オフラインで動作。",
-  "rights": "All rights reserved.",
+  "rights": "Apache 2.0 ライセンス。",
   "nav.label": "サイト",
   "nav.language": "言語",
   "nav.download": "ダウンロード",
@@ -228,7 +228,7 @@
  "de": {
   "meta.title": "MC CityGen: Modularer Stadtgenerator für Minecraft",
   "meta.description": "Markiere ein paar Gebäude in deiner Minecraft-Welt und bekomm eine ganze Stadt zurück: Straßen, Häuser und Wahrzeichen, bereit zum Spielen. Kostenlos, Open Source, offline.",
-  "rights": "Alle Rechte vorbehalten.",
+  "rights": "Apache-2.0-Lizenz.",
   "nav.label": "Website",
   "nav.language": "Sprache",
   "nav.download": "Herunterladen",
@@ -303,7 +303,7 @@
  "fr": {
   "meta.title": "MC CityGen : générateur de villes modulaire pour Minecraft",
   "meta.description": "Marquez quelques constructions dans votre monde Minecraft et obtenez une ville entière : rues, maisons et monuments, prête à jouer. Gratuit, open source, fonctionne hors ligne.",
-  "rights": "Tous droits réservés.",
+  "rights": "Licence Apache 2.0.",
   "nav.label": "Site",
   "nav.language": "Langue",
   "nav.download": "Télécharger",
@@ -378,7 +378,7 @@
  "pt-BR": {
   "meta.title": "MC CityGen: gerador modular de cidades para Minecraft",
   "meta.description": "Marque algumas construções no seu mundo de Minecraft e receba uma cidade inteira: ruas, casas e marcos, pronta para jogar. Grátis, de código aberto e funciona offline.",
-  "rights": "Todos os direitos reservados.",
+  "rights": "Licença Apache 2.0.",
   "nav.label": "Site",
   "nav.language": "Idioma",
   "nav.download": "Baixar",
@@ -453,7 +453,7 @@
  "ru": {
   "meta.title": "MC CityGen: модульный генератор городов для Minecraft",
   "meta.description": "Отметьте несколько построек в своём мире Minecraft и получите целый город: улицы, дома и достопримечательности, готовый к игре. Бесплатно, с открытым кодом, работает офлайн.",
-  "rights": "Все права защищены.",
+  "rights": "Лицензия Apache 2.0.",
   "nav.label": "Сайт",
   "nav.language": "Язык",
   "nav.download": "Скачать",

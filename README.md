@@ -12,7 +12,11 @@
   
 </div>
 
-## Generated Cities
+## Demo
+
+- **Try it live:** at [citygen.chengmarc.com](https://citygen.chengmarc.com/), the app's own city planner runs on the page.
+- **Try it locally:** clone the repository, run `python -m pip install -e .`, then
+  `pythonw src/citygen/application.pyw`.
 
 <table>
   <tr><th width="50%">Modern City</th><th width="50%">Medieval City</th></tr>
@@ -24,52 +28,33 @@
     <td><img src="docs/pics/ingame1.png" width="100%"></td>
     <td><img src="docs/pics/ingame3.png" width="100%"></td>
   </tr>
-  <tr>
-    <td><img src="docs/pics/ingame2.png" width="100%"></td>
-    <td><img src="docs/pics/ingame4.png" width="100%"></td>
-  </tr>
 </table>
 
-# Built-in Assets
+## Description
 
-## Modern Assets
+Mark a few buildings in your Minecraft world and get back a whole city made of them.
 
-<img src="docs/pics/assets_modern.png" alt="Modern built-in asset sheet" width="100%">
+- **Start right away.** Modern and medieval building sets are included.
+- **Use your own buildings.** Mark each one with three blocks.
+- **See it first.** Preview the roads and the layout before you build.
+- **Make it yours.** Five city sizes, road density, building mix and seeds.
+- **Play it.** Get a ready-to-play world, or a `.schem` for your own.
+- **Private.** Works offline. No account, no ads, no tracking.
+- **In eight languages:** English, 简体中文, Español, 日本語, Deutsch, Français, Português, Русский.
 
-## Medieval Assets
+## Mark your own buildings
 
-<img src="docs/pics/assets_medieval.png" alt="Medieval built-in asset sheet" width="100%">
+1. Build it facing **south**.
+2. Put a **gold block** and a **diamond block** at opposite corners.
+3. Put an **emerald block** beside the gold one, at ground level.
 
-# Tutorial - Marking Your Own Assets
+For a building that varies in height, stack three marked pieces: bottom, middle and top. A sign above the emerald, such
+as `stack: 3-7`, sets how many times the middle repeats. The [full rules](src/README.md#in-world-asset-conventions) have
+pictures, and cover roads too.
 
-### Your buildings must face south
+## License
 
-**MC CityGen** builds cities from structures you mark up inside your own MC world,
-using a handful of marker blocks.
+© 2026 [chengmarc](https://chengmarc.com/). Open source under the Apache License 2.0.
 
-For buildings, place: 
-- a **Gold block** and a **Diamond block** at two opposite corners of each region you want captured.
-- an **Emerald block** horizontally adjacent to the bottom gold block to mark the authored ground level. 
-
-## One-piece building & three-piece building
-- One gold/diamond pair creates a one-piece building.
-- Three vertically aligned pairs with the same footprint create a stackable building with bottom, middle, and top pieces. 
-- You can tune any three-piece building with a sign directive above its emerald: `stack: 3-7` — how many middle sections it may grow (min–max)
-
-<img src="docs/pics/type1.png" alt="One-layer build marker convention" width="100%">
-
-<img src="docs/pics/type2.png" alt="Three-layer build marker convention" width="100%">
-
-The exact rules for roads and buildings are in the
-[in-world asset conventions](src/README.md#in-world-asset-conventions).
-
-# Technical Details
-
-```bash
-python -m pip install -e .
-python -m pytest -q
-pythonw src/citygen/application.pyw
-```
-
-The source is one package, `src/citygen/`; its guide is [src/README.md](src/README.md). Releases follow the
-[release guide](docs/RELEASING.md).
+The website's fonts, Big Shoulders Display and Public Sans, are under the SIL Open Font License. Minecraft's textures
+belong to Mojang.
