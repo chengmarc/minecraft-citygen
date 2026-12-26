@@ -125,9 +125,12 @@ SETTINGS = str(Path(APP_DATA) / "citygen.json")
 
 
 def _migrate_legacy_data(root: Path, *, installed: bool) -> None:
-    """Move data from 1.3.0 and earlier into appdata/: root/artifacts/ and root/src/config/citygen.json.
+    """Move data from earlier versions to where it is now: from 1.3.0 and before, root/artifacts/ and
+    root/src/config/citygen.json into appdata/; and from 2.1.0 and before, the exported worlds in appdata/05_world/saves/
+    into appdata/worlds/.
 
-    Runs once per data root; a failed move leaves the old data where it was, for the user to copy.
+    A failed move leaves the old data where it was, for the user to copy; clearing appdata/ leaves it alone too
+    (:func:`citygen.gui.files.clear_pipeline_artifacts`).
     """
     old_data, new_data = root / "artifacts", root / "appdata"
     old_settings, new_settings = root / "src" / "config" / "citygen.json", new_data / "citygen.json"
@@ -142,6 +145,30 @@ def _migrate_legacy_data(root: Path, *, installed: bool) -> None:
                 (root / "src").rmdir()
     except OSError:
         pass
+    _move_worlds(new_data / "05_world" / "saves", new_data / "worlds")
+
+
+def _move_worlds(old: Path, new: Path) -> None:
+    """Move each world in ``old`` into ``new``, then ``old`` and its parent if that empties them. A world that can't be
+    moved, or whose name is taken there, stays."""
+    if not old.is_dir():
+        return
+    try:
+        new.mkdir(parents=True, exist_ok=True)
+        worlds = list(old.iterdir())
+    except OSError:
+        return
+    for world in worlds:
+        try:
+            if not (new / world.name).exists():
+                world.rename(new / world.name)
+        except OSError:
+            pass
+    try:
+        old.rmdir()
+        old.parent.rmdir()
+    except OSError:
+        pass
 
 
 _migrate_legacy_data(Path(ROOT), installed=getattr(sys, "frozen", False))
@@ -151,29 +178,35 @@ def _data_dir(*parts: str) -> str:
     return str(Path(APP_DATA).joinpath(*parts))
 
 
-EXTRACTION_STAMP = _data_dir("extraction.json")  # what the extracted pieces were made from (gui/extract_tab.py)
+# What each step makes, in a folder named after it, and the worlds the builds are exported as:
+#   extract/  roads/, buildings/ and their catalog, the source world's map, and what they were all made from
+#   build/    each city's schematic, render and scene
+#   worlds/   one world per city, which nothing here ever clears
+EXTRACTED = _data_dir("extract")
+EXTRACTION_STAMP = _data_dir("extract", "made_from.json")  # what the pieces were made from (gui/extract_tab.py)
 
 CONTACT_SHEET = "_contact_sheet.png"  # every asset folder's labelled thumbnail grid
 
-ROADS_SCHEM = _data_dir("01_roads", "schem")
-ROADS_RENDERS = _data_dir("01_roads", "renders")
+ROADS_SCHEM = _data_dir("extract", "roads", "schem")
+ROADS_RENDERS = _data_dir("extract", "roads", "renders")
 ROADS_CONTACT_SHEET = str(Path(ROADS_RENDERS) / CONTACT_SHEET)
 
-BUILDS_SCHEM = _data_dir("02_builds", "schem")
-BUILDS_RENDERS = _data_dir("02_builds", "renders")
+BUILDS_SCHEM = _data_dir("extract", "buildings", "schem")
+BUILDS_RENDERS = _data_dir("extract", "buildings", "renders")
 BUILDS_CONTACT_SHEET = str(Path(BUILDS_RENDERS) / CONTACT_SHEET)
-BUILD_CATALOG = _data_dir("02_builds", "buildings.json")
+BUILD_CATALOG = _data_dir("extract", "buildings", "catalog.json")
 
-CITY_SCHEM = _data_dir("04_city", "schem")
-CITY_RENDERS = _data_dir("04_city", "renders")
-CITY_SCENE = _data_dir("04_city", "scene")  # what the Build tab puts up while it runs: the pieces' pictures and the plan
+CITY_SCHEM = _data_dir("build", "schem")
+CITY_RENDERS = _data_dir("build", "renders")
+CITY_SCENE = _data_dir("build", "scene")  # what the Build tab puts up while it runs: the pieces' pictures and the plan
 
 # Standalone MC worlds exported from the final city (one folder per seed).
-SAVES = _data_dir("05_world", "saves")
+SAVES = _data_dir("worlds")
+LEGACY_SAVES = _data_dir("05_world")  # where they were until 2.1.0: only what couldn't be moved is still there
 EXPORTED_WORLD_NAME = f"{APP_NAME} World"
 
 # Cached top-down world renders for the GUI region selector.
-WORLD_PREVIEW_CACHE = _data_dir("world_preview")
+WORLD_PREVIEW_CACHE = _data_dir("extract", "map")
 
 COLOR_RENDER_CSV = str(Path(DATA) / "color_render.csv")
 

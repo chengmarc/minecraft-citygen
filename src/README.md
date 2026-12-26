@@ -124,7 +124,7 @@ vary height. A sign above the emerald may say `stack: n` or `stack: min-max` (de
 ![One-layer convention](../docs/pics/type1.png)
 ![Three-layer convention](../docs/pics/type2.png)
 
-`appdata/02_builds/buildings.json` is the catalog everything after extraction places from
+`appdata/extract/buildings/catalog.json` is the catalog everything after extraction places from
 ([tools/catalog.py](citygen/tools/catalog.py)). Keys are `"001"`, `"002"`, …; each entry has `type` (1 or 2), `size`
 (`[width, depth]`), `origin`, `ground_offset` (the emerald's height in the asset), `pieces` (each piece's height) and,
 stacked buildings only, `stack` (`[min, max]`).
@@ -136,7 +136,8 @@ world's own `DataVersion`, clamped up to MC 26.1.2 (`HARD_FLOOR_DATA_VERSION`): 
 newer world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab's target version
 only shows where the output can go; it changes nothing.
 
-**Where the data goes.** `appdata/` sits at the repo root in a checkout; beside the exe in a portable build when that's
+**Where the data goes.** `appdata/` has a folder for what each step makes, `extract/` and `build/`, and `worlds/`, the
+exported worlds, which nothing clears. It sits at the repo root in a checkout; beside the exe in a portable build when that's
 writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen` on Windows), or the package's real folder for
 the Store build. The bundled files are read from `src/` or PyInstaller's unpack folder (`paths.RESOURCE_ROOT`).
 

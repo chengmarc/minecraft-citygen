@@ -56,7 +56,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    - Build shows a city at once, and Preview another
    - Build completes: city `.schem`, isometric render, and exported world
    - generated files land in the expected `appdata/` folders; the exported
-     world appears under `appdata/05_world/saves/` and "Copy World" opens it
+     world appears under `appdata/worlds/` and Open world shows it
    - the exported world loads in MC with the player standing on the city
    - uninstall works cleanly
 8. Tag the release in git only after the installer has been verified.
@@ -190,8 +190,8 @@ No script makes `docs/pics/`; each picture was chosen and copied in by hand.
 
 | Pictures | Where they came from |
 |---|---|
-| `assets_*.png`, `assets_*.gif` | extraction: `appdata/02_builds/renders/_contact_sheet.png`, and `buildings.gif`, which the app no longer writes (below) |
-| `modern_iso.png`, `medieval_iso.png` | the build: `appdata/04_city/renders/seed_<n>.png` |
+| `assets_*.png`, `assets_*.gif` | extraction: `appdata/extract/buildings/renders/_contact_sheet.png`, and `buildings.gif`, which the app no longer writes (below) |
+| `modern_iso.png`, `medieval_iso.png` | the build: `appdata/build/renders/seed_<n>.png` |
 | `ingame*.png`, `base.png` | in-game screenshots |
 | `type1.png`, `type2.png` | in-game screenshots, annotated with the marker blocks |
 

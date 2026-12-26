@@ -12,50 +12,33 @@ from citygen.gui import files
 
 
 class ClearPipelineArtifactsTests(unittest.TestCase):
-    def test_wipes_pipeline_artifacts_but_keeps_saves_and_settings(self):
+    def clear(self, **options):
+        """What's left at the top of an appdata/ with a bit of everything in it, after clearing it."""
         with tempfile.TemporaryDirectory() as root:
-            saves = os.path.join(root, "05_world", "saves")
-            world = os.path.join(saves, "MC CityGen World 5")
-            os.makedirs(world)
-            open(os.path.join(world, "level.dat"), "wb").close()
-
-            os.makedirs(os.path.join(root, "01_roads", "schem"))
-            open(os.path.join(root, "01_roads", "schem", "a.schem"), "wb").close()
-            open(os.path.join(root, "loose.png"), "wb").close()
-            settings = os.path.join(root, "citygen.json")
-            open(settings, "w").close()
-
-            with (
-                mock.patch.object(files, "APP_DATA", root),
-                mock.patch.object(files, "SAVES", saves),
-                mock.patch.object(files, "SETTINGS", settings),
-            ):
-                files.clear_pipeline_artifacts()
-
-            self.assertTrue(os.path.exists(os.path.join(world, "level.dat")))  # saves kept
-            self.assertFalse(os.path.exists(os.path.join(root, "01_roads")))   # pipeline wiped
-            self.assertFalse(os.path.exists(os.path.join(root, "loose.png")))  # loose files wiped
-            self.assertTrue(os.path.exists(settings))                           # settings kept
-
-
-    def test_can_keep_the_extracted_pieces(self):
-        with tempfile.TemporaryDirectory() as root:
-            for name in ("01_roads/schem/a.schem", "02_builds/buildings.json", "04_city/scene/pieces.png", "extraction.json"):
+            for name in ("extract/roads/schem/a.schem", "build/scene/pieces.png", "worlds/MC CityGen World 5/level.dat",
+                         "05_world/saves/MC CityGen World 4/level.dat", "02_builds/buildings.json", "citygen.json", "loose.png"):
                 path = os.path.join(root, *name.split("/"))
                 os.makedirs(os.path.dirname(path), exist_ok=True)
                 open(path, "wb").close()
 
             with (
                 mock.patch.object(files, "APP_DATA", root),
-                mock.patch.object(files, "SAVES", os.path.join(root, "05_world", "saves")),
+                mock.patch.object(files, "SAVES", os.path.join(root, "worlds")),
+                mock.patch.object(files, "LEGACY_SAVES", os.path.join(root, "05_world")),
                 mock.patch.object(files, "SETTINGS", os.path.join(root, "citygen.json")),
-                mock.patch.object(files, "ROADS_SCHEM", os.path.join(root, "01_roads", "schem")),
-                mock.patch.object(files, "BUILDS_SCHEM", os.path.join(root, "02_builds", "schem")),
-                mock.patch.object(files, "EXTRACTION_STAMP", os.path.join(root, "extraction.json")),
+                mock.patch.object(files, "EXTRACTED", os.path.join(root, "extract")),
             ):
-                files.clear_pipeline_artifacts(keep_extraction=True)
+                files.clear_pipeline_artifacts(**options)
 
-            self.assertEqual(sorted(os.listdir(root)), ["01_roads", "02_builds", "extraction.json"])
+            self.assertTrue(os.path.exists(os.path.join(root, "worlds", "MC CityGen World 5", "level.dat")))
+            self.assertTrue(os.path.exists(os.path.join(root, "05_world", "saves", "MC CityGen World 4", "level.dat")))
+            return sorted(os.listdir(root))
+
+    def test_wipes_pipeline_artifacts_but_keeps_worlds_and_settings(self):
+        self.assertEqual(self.clear(), ["05_world", "citygen.json", "worlds"])
+
+    def test_can_keep_the_extracted_pieces(self):
+        self.assertEqual(self.clear(keep_extraction=True), ["05_world", "citygen.json", "extract", "worlds"])
 
 
 class ExtractedAssetsReadyTests(unittest.TestCase):

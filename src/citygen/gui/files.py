@@ -9,7 +9,7 @@ import subprocess
 import sys
 
 from citygen.paths import (
-    APP_DATA, BUILDS_CONTACT_SHEET, BUILDS_SCHEM, EXTRACTION_STAMP, ROADS_CONTACT_SHEET, ROADS_SCHEM, ROOT, SAVES, SETTINGS,
+    APP_DATA, BUILDS_CONTACT_SHEET, EXTRACTED, LEGACY_SAVES, ROADS_CONTACT_SHEET, ROOT, SAVES, SETTINGS,
 )
 
 STARTUP_ERROR_LOG = os.path.join(ROOT, "application_startup_error.log")
@@ -56,34 +56,21 @@ def _remove_file(path):
 
 
 def clear_pipeline_artifacts(*, keep_extraction=False):
-    """Wipe every pipeline artifact but keep exported worlds (05_world/saves/) and the saved settings.
+    """Wipe every pipeline artifact but keep the exported worlds and the saved settings.
 
     Shared by app launch and switching worlds so both start from the same clean
-    slate; only the standalone worlds under saves/ and the settings survive, and
-    with ``keep_extraction`` the extracted pieces.
+    slate; with ``keep_extraction`` the extracted pieces survive too.
     """
+    kept = {os.path.normpath(path) for path in (SAVES, LEGACY_SAVES, SETTINGS)}
+    if keep_extraction:
+        kept.add(os.path.normpath(EXTRACTED))
     if not os.path.isdir(APP_DATA):
         return
-    keep = os.path.normpath(SAVES)
-    kept = [keep, os.path.normpath(SETTINGS)]
-    if keep_extraction:
-        kept += [os.path.normpath(EXTRACTION_STAMP), *(os.path.dirname(os.path.normpath(path)) for path in (ROADS_SCHEM, BUILDS_SCHEM))]
     for entry in os.listdir(APP_DATA):
-        path = os.path.join(APP_DATA, entry)
-        normalized = os.path.normpath(path)
-        if normalized in kept:
+        path = os.path.normpath(os.path.join(APP_DATA, entry))
+        if path in kept:
             continue
         if os.path.isdir(path):
-            if keep.startswith(normalized + os.sep):
-                for child in os.listdir(path):
-                    child_path = os.path.join(path, child)
-                    if os.path.normpath(child_path) == keep:
-                        continue
-                    if os.path.isdir(child_path):
-                        shutil.rmtree(child_path, ignore_errors=True)
-                    else:
-                        _remove_file(child_path)
-            else:
-                shutil.rmtree(path, ignore_errors=True)
+            shutil.rmtree(path, ignore_errors=True)
         else:
             _remove_file(path)

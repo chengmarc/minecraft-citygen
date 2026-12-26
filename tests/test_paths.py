@@ -59,7 +59,8 @@ class LegacyDataMigrationTests(unittest.TestCase):
 
             paths._migrate_legacy_data(root, installed=True)
 
-            self.assertTrue((root / "appdata" / "05_world" / "saves" / "World 5").is_dir())
+            self.assertTrue((root / "appdata" / "worlds" / "World 5").is_dir())
+            self.assertFalse((root / "appdata" / "05_world").exists())
             self.assertTrue((root / "appdata" / "citygen.json").is_file())
             self.assertFalse((root / "artifacts").exists())
             self.assertFalse((root / "src").exists())  # an installed copy's src/ held only the settings
@@ -85,3 +86,60 @@ class LegacyDataMigrationTests(unittest.TestCase):
 
             self.assertTrue((root / "artifacts").is_dir())  # not merged into an existing appdata/
             self.assertEqual((root / "appdata" / "citygen.json").read_text(encoding="utf-8"), '{"new": true}')
+
+
+class MoveWorldsTests(unittest.TestCase):
+    """The worlds built with 2.1.0 and before, in appdata/05_world/saves/, are in appdata/worlds/ now."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.data = Path(temp.name) / "appdata"
+        self.old, self.new = self.data / "05_world" / "saves", self.data / "worlds"
+
+    def world(self, folder, name, content):
+        (folder / name).mkdir(parents=True)
+        (folder / name / "level.dat").write_text(content)
+
+    def move(self):
+        paths._migrate_legacy_data(self.data.parent, installed=False)
+
+    def test_they_all_move_beside_the_ones_there(self):
+        self.world(self.old, "World 1", "one")
+        self.world(self.old, "World 2", "two")
+        self.world(self.new, "World 3", "three")
+        self.move()
+
+        self.assertEqual({path.name: (path / "level.dat").read_text() for path in self.new.iterdir()},
+                         {"World 1": "one", "World 2": "two", "World 3": "three"})
+        self.assertFalse((self.data / "05_world").exists())
+
+    def test_a_world_of_the_same_name_is_never_overwritten(self):
+        self.world(self.old, "World 1", "old")
+        self.world(self.new, "World 1", "new")
+        self.move()
+
+        self.assertEqual((self.new / "World 1" / "level.dat").read_text(), "new")
+        self.assertEqual((self.old / "World 1" / "level.dat").read_text(), "old")
+
+    def test_one_that_cant_be_moved_stays_and_the_rest_go(self):
+        self.world(self.old, "World 1", "in use")
+        self.world(self.old, "World 2", "two")
+        rename = Path.rename
+
+        def in_use(path, target):
+            if path.name == "World 1":
+                raise PermissionError(path)
+            return rename(path, target)
+
+        with mock.patch.object(Path, "rename", in_use):
+            self.move()
+
+        self.assertEqual((self.old / "World 1" / "level.dat").read_text(), "in use")
+        self.assertEqual((self.new / "World 2" / "level.dat").read_text(), "two")
+
+    def test_nothing_is_made_where_there_were_none(self):
+        self.data.mkdir()
+        self.move()
+
+        self.assertEqual(list(self.data.iterdir()), [])

@@ -18,6 +18,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Changed
 
+- `appdata/` is named after the two steps: `extract/`, `build/`, and `worlds/` for the exported worlds, which were
+  in `05_world/saves/` and are moved
 - the extracted pieces are kept between launches while the world, its areas and the app are the same, and
   the app opens on their city; they were cleared at every launch
 - two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
