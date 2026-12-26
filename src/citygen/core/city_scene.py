@@ -224,7 +224,8 @@ def plan_scene(seed, network, placements, catalog, roads, places):
     """What the page puts up, from ``places`` (:func:`pack`):
 
     ``pictures``: ``[x, y, width, height]`` on the sheet, each once; ``width`` and ``height`` of the whole city's
-    picture, as its render is trimmed; ``items``, to draw in order: ``[when, land, parts]``, ``when`` being how much
+    picture, as its render is trimmed; ``land``, the ``[x, y, width, height]`` of its ground in that, without what stands
+    on it; ``items``, to draw in order: ``[when, land, parts]``, ``when`` being how much
     of the city stands before the item does (0 to 1, from the far corner to the near one), and the other two flat lists
     of ``picture, x, y``.
     """
@@ -254,5 +255,7 @@ def plan_scene(seed, network, placements, catalog, roads, places):
     def flat(parts):
         return [value for index, x, y in parts for value in (index, x - left, y - top)]
 
-    return {"width": right - left, "height": bottom - top, "pictures": pictures,
+    span = fine * CELL   # the ground is a diamond, twice as wide as it's high, down to the picture's foot
+    land = [-2 * span - left, -top, 4 * span, bottom - ISO_MARGIN]
+    return {"width": right - left, "height": bottom - top, "land": land, "pictures": pictures,
             "items": [[round(when, 4), flat(land), flat(parts)] for when, land, parts in placed]}

@@ -8,7 +8,9 @@ import shutil
 import subprocess
 import sys
 
-from citygen.paths import APP_DATA, BUILDS_CONTACT_SHEET, ROADS_CONTACT_SHEET, ROOT, SAVES, SETTINGS
+from citygen.paths import (
+    APP_DATA, BUILDS_CONTACT_SHEET, BUILDS_SCHEM, EXTRACTION_STAMP, ROADS_CONTACT_SHEET, ROADS_SCHEM, ROOT, SAVES, SETTINGS,
+)
 
 STARTUP_ERROR_LOG = os.path.join(ROOT, "application_startup_error.log")
 
@@ -34,12 +36,15 @@ def save_saved_gui_config(config):
         json.dump(config, fh, indent=2)
 
 
-def open_in_file_manager(path):
+def show_in_file_manager(path):
+    """Open the file manager on ``path``'s folder, with ``path`` picked out where it can be."""
     target = os.path.abspath(path)
+    if not path or not os.path.exists(target):
+        raise FileNotFoundError(target)
     if sys.platform.startswith("win"):
-        os.startfile(target)
+        subprocess.Popen(f'explorer /select,"{target}"')   # as one string: explorer reads its own quotes
         return
-    command = ["open", target] if sys.platform == "darwin" else ["xdg-open", target]
+    command = ["open", "-R", target] if sys.platform == "darwin" else ["xdg-open", os.path.dirname(target)]
     subprocess.Popen(command)
 
 
@@ -50,20 +55,23 @@ def _remove_file(path):
         pass
 
 
-def clear_pipeline_artifacts():
+def clear_pipeline_artifacts(*, keep_extraction=False):
     """Wipe every pipeline artifact but keep exported worlds (05_world/saves/) and the saved settings.
 
     Shared by app launch and switching worlds so both start from the same clean
-    slate; only the standalone worlds under saves/ and the settings survive.
+    slate; only the standalone worlds under saves/ and the settings survive, and
+    with ``keep_extraction`` the extracted pieces.
     """
     if not os.path.isdir(APP_DATA):
         return
     keep = os.path.normpath(SAVES)
-    settings = os.path.normpath(SETTINGS)
+    kept = [keep, os.path.normpath(SETTINGS)]
+    if keep_extraction:
+        kept += [os.path.normpath(EXTRACTION_STAMP), *(os.path.dirname(os.path.normpath(path)) for path in (ROADS_SCHEM, BUILDS_SCHEM))]
     for entry in os.listdir(APP_DATA):
         path = os.path.join(APP_DATA, entry)
         normalized = os.path.normpath(path)
-        if normalized in (keep, settings):
+        if normalized in kept:
             continue
         if os.path.isdir(path):
             if keep.startswith(normalized + os.sep):

@@ -104,6 +104,9 @@ function setUpTabs() {
   }
 }
 
+// The tutorial's folder on the website, where it isn't named as the app's language.
+const TUTORIAL = { en: "", zh: "zh-CN/", pt: "pt-BR/" };
+
 async function start() {
   const api = window.pywebview.api;
   const boot = await api.bootstrap();
@@ -130,7 +133,18 @@ async function start() {
   const targetVersion = $("#target-version");
   const regionMap = new RegionMap($("#region-dialog"), api);
 
+  // The sample world is ready as it is; a world of one's own opens the panel until it's ready too.
+  const ownWorld = $("#own-world");
+  const openOwnWorld = (open) => {
+    ownWorld.setAttribute("aria-expanded", String(open));
+    $("#own-world-panel").classList.toggle("open", open);
+    $("#own-world-panel").inert = !open;
+  };
+  ownWorld.addEventListener("click", () => openOwnWorld(ownWorld.getAttribute("aria-expanded") !== "true"));
+
   const showExtraction = ({ extraction, gates }) => {
+    const code = document.documentElement.lang;
+    $("#tutorial-link").href = `https://citygen.chengmarc.com/${TUTORIAL[code] ?? `${code}/`}tutorial/`;
     if (document.activeElement !== worldPath) worldPath.value = extraction.worldPath;
     sourceVersion.value = extraction.sourceVersion;
     targetVersion.replaceChildren(
@@ -148,6 +162,7 @@ async function start() {
     setGates(gates);
   };
   showExtraction(boot);
+  openOwnWorld(!boot.gates.extract);
 
   let worldTimer = null;
   worldPath.addEventListener("input", () => {
@@ -175,7 +190,10 @@ async function start() {
     showExtraction(answer);
   };
   $("#browse-button").addEventListener("click", async () => worldAnswer(await api.browse_world()));
-  $("#reset-world-button").addEventListener("click", async () => worldAnswer(await api.use_default_world()));
+  $("#reset-world-button").addEventListener("click", async () => {
+    worldAnswer(await api.use_default_world());
+    openOwnWorld(false);
+  });
 
   for (const card of $$(".area-card")) {
     const key = card.dataset.area;
@@ -199,17 +217,35 @@ async function start() {
   let shown = false;   // whether the city on show is the one of the pieces and settings there are
   let showTimer = null;
   let saveTimer = null;
+  /** Another city is on its way, or it's here: until then, neither the one on show nor the buttons can be used. */
+  const setBusy = (busy) => {
+    viewers["city-render"].setBusy(busy);
+    for (const button of $$(".btn.big", dock)) button.disabled = busy || !runs.build.ready || runs.build.running;
+  };
+  let built = false;   // whether the city on show has been built: then there's nothing to build, but a world to open
+  const setBuilt = (now) => {
+    built = now;
+    $(".icon", runs.build.button).className = `icon icon-${built ? "folder" : "render"}`;
+    $("span", runs.build.button).dataset.text = built ? "page.build.open" : "page.build.run";
+    translate(runs.build.button);
+    runs.build.refresh();
+    if (built) runs.build.button.title = TEXT.page.build.worldsTip;
+  };
   const showCity = async (fresh = false) => {
     clearTimeout(showTimer);
     if (!runs.build.ready || runs.build.running) return;
     shown = true;
+    setBusy(true);
     const answer = await api.show_city(form.state(), fresh);
-    if (answer.error) showError(describeError(answer.error, "build"));
-    else form.setState(answer.state);   // the seed
+    if (answer.error) {
+      setBusy(false);
+      showError(describeError(answer.error, "build"));
+    } else form.setState(answer.state);   // the seed
   };
   /** The city on show isn't what a build would make any more: show the one that is, if the tab's open. */
   function cityChanged(wait = 0) {
     shown = false;
+    setBuilt(false);
     clearTimeout(showTimer);
     steps.build.classList.remove("done");
     runs.build.ground.classList.remove("active");
@@ -246,16 +282,22 @@ async function start() {
     });
   }
 
-  runs.build.button.addEventListener("click", () => {
+  runs.build.button.addEventListener("click", async () => {
+    if (built) {
+      const answer = await api.show_world();
+      if (answer.error) showError(describeError(answer.error, "build"));
+      return;
+    }
     clearTimeout(showTimer);
     shown = true;
     const state = form.state();
     holdDock(true);
-    runs.build.run(() => api.run_build(state)).then((answer) => { if (answer.error) holdDock(false); });
-  });
-  $('#build [data-action="worlds"]').addEventListener("click", async () => {
-    const answer = await api.open_worlds_folder();
-    if (answer.error) showError(describeError(answer.error, "build"));
+    viewers["city-render"].setBusy(true);
+    runs.build.run(() => api.run_build(state)).then((answer) => {
+      if (!answer.error) return;
+      holdDock(false);
+      setBusy(false);
+    });
   });
 
   // --- What the runs report
@@ -272,6 +314,7 @@ async function start() {
     await useLanguage(language.value);
     Object.values(runs).forEach((run) => run.relabel());
     showExtraction(await api.set_language(language.value));
+    setBuilt(built);
   });
 
   Object.assign(citygen.handlers, {
@@ -286,27 +329,41 @@ async function start() {
     scene: (payload) => {
       const run = runs[payload.tab];
       const progress = payload.building ? () => (run.running ? run.progress.value / 100 : 1) : undefined;
-      shows[payload.tab][payload.viewer].startScene(payload, progress).catch((error) => console.warn(error));
+      shows[payload.tab][payload.viewer].startScene(payload, progress).catch((error) => console.warn(error)).finally(() => setBusy(false));
     },
     piece: (payload) => {
       if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
     },
     done: (payload) => {
-      for (const [name, image] of Object.entries(payload.images)) shows[payload.tab][name].load(image);
       runs[payload.tab].done();
+      if (payload.tab === "build") {
+        setBusy(false);
+        setBuilt(true);
+      }
+      for (const [name, image] of Object.entries(payload.images)) shows[payload.tab][name].load(image);
     },
     failed: (payload) => {
       Object.values(shows[payload.tab]).forEach((viewer) => viewer.stopScene());
+      if (payload.tab === "build") setBusy(false);
       runs[payload.tab].failed(payload);
     },
     finished: (payload) => {
       runs[payload.tab].finished();
       setGates(payload.gates);
-      if (payload.tab === "build") holdDock(false);
+      if (payload.tab === "build") {
+        holdDock(false);
+        setBuilt(built);   // its tip, over the run's
+      }
       if (payload.tab === "extract") cityChanged();
     },
     worldMap: (payload) => regionMap.receive(payload),
   });
+
+  // The last launch's pieces, if they're still what there is to extract: straight to the city.
+  if (boot.sheets) {
+    for (const [name, sheet] of Object.entries(boot.sheets)) shows.extract[name].load(sheet);
+    steps.build.click();
+  }
 
   document.body.classList.add("ready");
 }

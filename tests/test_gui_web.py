@@ -45,7 +45,10 @@ class _ApiTestCase(unittest.TestCase):
         self.saved = []
         self.events = []
         self.picked = None
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
         patches = [
+            mock.patch.object(extract_module, "EXTRACTION_STAMP", os.path.join(temp.name, "extraction.json")),
             mock.patch.object(files, "load_saved_gui_config", return_value=dict(self.saved_config)),
             mock.patch.object(files, "save_saved_gui_config", side_effect=lambda c: self.saved.append(dict(c))),
             mock.patch.object(files, "extracted_assets_ready", return_value=True),
@@ -202,6 +205,52 @@ class ExtractTests(_ApiTestCase):
         self.assertEqual(reports[-1], ("scan_builds", 1000, 1000))
 
 
+class KeptExtractionTests(unittest.TestCase):
+    """The pieces an extraction made are kept at the next launch only while extracting again would make the same."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.region = self.root / "world" / "region" / "r.0.0.mca"
+        self.region.parent.mkdir(parents=True)
+        self.region.write_bytes(b"as extracted")
+        self.saved = {**extract_module.default_extraction_tab_config(), "world_path": str(self.root / "world")}
+        for patch in (
+            mock.patch.object(extract_module, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
+            mock.patch.object(files, "extracted_assets_ready", return_value=True),
+            mock.patch.object(files, "load_saved_gui_config", side_effect=lambda: {"extraction": self.saved}),
+            mock.patch.object(files, "save_saved_gui_config"),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def extract(self, **run):
+        api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
+        with mock.patch.object(step1_extract, "run", **run):
+            self.assertEqual(api.run_extract(), {})
+
+    def test_the_same_world_and_areas_keep_them(self):
+        self.assertFalse(extract_module.extraction_is_current())   # nothing extracted yet
+        self.extract()
+        self.assertTrue(extract_module.extraction_is_current())
+
+    def test_a_world_built_in_since_doesnt(self):
+        self.extract()
+        self.region.write_bytes(b"one more house")
+        self.assertFalse(extract_module.extraction_is_current())
+
+    def test_another_area_doesnt(self):
+        self.extract()
+        self.saved = {**self.saved, "house": {"start": [0, 0, 0], "end": [15, 64, 15]}}
+        self.assertFalse(extract_module.extraction_is_current())
+
+    def test_an_extraction_that_failed_doesnt(self):
+        self.extract()
+        self.extract(side_effect=RuntimeError("disk full"))
+        self.assertFalse(extract_module.extraction_is_current())
+
+
 class ShowCityTests(_ApiTestCase):
     def show(self, state, fresh=False, **plan):
         """``show_city``'s answer, and the seeds and settings it planned, with the plan's own work stubbed out."""
@@ -286,6 +335,21 @@ class BuildTests(_ApiTestCase):
             reports[1], {"tab": "build", "step": "construct", "completed": 5, "total": 8, "detail": None},
         )
         self.assertEqual(self.event_names()[-2:], ["done", "finished"])
+
+
+    def test_the_built_world_is_shown_when_the_page_asks(self):
+        with mock.patch.object(step3_build, "run"):
+            self.api.run_build({**form_module.default_state(), "seed": "9"})
+        with mock.patch.object(files, "show_in_file_manager") as show:
+            self.assertEqual(self.api.show_world(), {})
+
+        self.assertEqual(Path(show.call_args.args[0]).name, "MC CityGen World 9")
+
+    def test_a_world_that_isnt_there_is_an_error_not_another_folder(self):
+        with mock.patch.object(files.subprocess, "Popen") as popen:
+            self.assertEqual(self.api.show_world()["error"]["code"], "worlds_folder")
+
+        popen.assert_not_called()
 
 
 class BuildSceneTests(_ApiTestCase):

@@ -42,6 +42,8 @@
       }
     },
     "world": {
+      "own": "用自己的存档",
+      "choose": "选择你的 MC 存档",
       "label": "MC 存档",
       "placeholder": "选择 MC 存档文件夹",
       "browse": "浏览",
@@ -66,6 +68,8 @@
         "name": "地标区域",
         "tip": "框选存放高楼或特色建筑的区域，这些建筑会成为城市的亮点。"
       },
+      "where": "告诉应用东西在哪里",
+      "how": "怎么标记我的建筑？",
       "choose": "在地图上选择"
     },
     "preview": {
@@ -75,8 +79,8 @@
     "build": {
       "streets": "路网",
       "city": "城市",
-      "fresh": "换一座",
       "reset": "重置",
+      "open": "打开存档",
       "worlds": "存档",
       "worldsTip": "打开导出的存档文件夹，复制到 MC 的 saves 目录即可游玩。",
       "run": "建造"

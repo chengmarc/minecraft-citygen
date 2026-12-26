@@ -305,10 +305,19 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 .btn.secondary:active:not(:disabled) { background: var(--surface-muted); }
 .btn.secondary:disabled { color: var(--muted); opacity: 0.55; box-shadow: none; }
 
-.btn.big { gap: 6px; height: 54px; min-width: 176px; padding: 0 24px; border-radius: var(--radius-md); font-size: 22px; font-weight: 700; }
+/* All one size, in every language: a word has to fit the button, not the button the word. */
+.btn.big { gap: 6px; width: 176px; height: 54px; padding: 0; border-radius: var(--radius-md); font-size: 20px; font-weight: 700; }
 .btn.big .icon { width: 30px; height: 30px; }
 
-/* --- Extract: one card per sample area. */
+/* --- Extract */
+
+/* A world of one's own, in two steps. */
+.own-world { flex-direction: column; gap: 18px; }
+.own-step h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font: 650 15px var(--font-display); }
+.own-step .step-num { width: 24px; height: 24px; font-size: 13px; background: var(--accent-soft); color: var(--accent-text); }
+.how { margin-left: auto; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
+
+/* One card per sample area. */
 .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 .area-card {

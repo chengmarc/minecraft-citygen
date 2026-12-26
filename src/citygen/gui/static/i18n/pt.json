@@ -22,11 +22,11 @@
     "viewers": {
       "roads": {
         "caption": "Peças de rua",
-        "message": "Extraia as peças para escanear a área de ruas selecionada e criar uma folha com as peças de rua."
+        "message": "Clique em Extrair, e as peças de rua aparecem aqui."
       },
       "builds": {
         "caption": "Peças de construção",
-        "message": "Extraia as peças para escanear as áreas de casas e de marcos selecionadas e criar uma folha com as construções."
+        "message": "Clique em Extrair, e as construções aparecem aqui."
       },
       "grid": {
         "caption": "Layout das ruas",
@@ -42,6 +42,8 @@
       }
     },
     "world": {
+      "own": "Usar meu próprio mundo",
+      "choose": "Escolha seu mundo de MC",
       "label": "Mundo de MC",
       "placeholder": "Selecione a pasta de um mundo de MC",
       "browse": "Procurar",
@@ -66,6 +68,8 @@
         "name": "Área de marcos",
         "tip": "Escolha uma área de exemplo com construções altas ou especiais que devem se destacar na cidade."
       },
+      "where": "Mostre onde está cada coisa",
+      "how": "Como marco minhas construções?",
       "choose": "No mapa"
     },
     "preview": {
@@ -75,8 +79,8 @@
     "build": {
       "streets": "Ruas",
       "city": "Cidade",
-      "fresh": "Outra cidade",
       "reset": "Redefinir",
+      "open": "Abrir mundo",
       "worlds": "Mundos",
       "worldsTip": "Abre a pasta dos mundos exportados, para você copiar um para a sua pasta saves do MC.",
       "run": "Construir"

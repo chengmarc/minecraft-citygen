@@ -14,6 +14,7 @@
   font-weight: 600;
   transition: background-color 140ms var(--ease);
 }
+.disclosure .icon { width: 18px; height: 18px; }
 .disclosure:hover { background: var(--accent-soft); }
 .chevron {
   width: 8px;

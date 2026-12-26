@@ -4,6 +4,9 @@
 
 from __future__ import annotations
 
+import json
+import os
+import sys
 from pathlib import Path
 
 from citygen import step1_extract
@@ -11,10 +14,13 @@ from citygen.tools import render_topdown
 from citygen.gui import files
 from citygen.gui.server import image
 from citygen.paths import (
-    BUILDS_CONTACT_SHEET, BUILDS_RENDERS, DEFAULT_WORLD, ROADS_CONTACT_SHEET, ROADS_RENDERS, WORLD_PREVIEW_CACHE,
+    BUILDS_CONTACT_SHEET, BUILDS_RENDERS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_CONTACT_SHEET, ROADS_RENDERS,
+    WORLD_PREVIEW_CACHE,
 )
 from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS
-from citygen.tools.world_reader import detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES
+from citygen.tools.world_reader import (
+    detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES, resolve_region_dir,
+)
 
 
 # --- Settings: source world, sample areas, and the version stamp
@@ -84,6 +90,36 @@ def _area_pair(area_state):
     return tuple(int(v) for v in start), tuple(int(v) for v in end)
 
 
+# --- Keeping the pieces between launches
+
+
+def _extraction_stamp(saved):
+    """Everything the extracted pieces depend on: the world and its region files as they are, the areas, and the app
+    that extracts them (another build of it may do it differently)."""
+    def as_it_is(path):
+        stat = os.stat(path)
+        return [os.path.basename(path), stat.st_size, stat.st_mtime_ns]
+
+    world = str(saved.get("world_path", ""))
+    regions = sorted(Path(resolve_region_dir(world)).glob("*.mca"))
+    return {
+        "app": as_it_is(sys.executable if getattr(sys, "frozen", False) else step1_extract.__file__),
+        "world": world,
+        "regions": [as_it_is(path) for path in regions],
+        "areas": {key: saved.get(key) for key in AREAS},
+    }
+
+
+def extraction_is_current():
+    """Whether the pieces in ``appdata/``, from an earlier launch, are what extracting again would make."""
+    saved = files.load_saved_gui_config().get("extraction") or default_extraction_tab_config()
+    try:
+        with open(EXTRACTION_STAMP, encoding="utf-8") as fh:
+            return files.extracted_assets_ready() and json.load(fh) == _extraction_stamp(saved)
+    except (OSError, ValueError):
+        return False
+
+
 class ExtractTab:
     """The Extract tab's calls. The saved ``extraction`` section is the tab's state.
 
@@ -136,6 +172,12 @@ class ExtractTab:
             "targetVersion": target,
             "areas": areas,
         }
+
+    def sheets(self):
+        """The contact sheets of the pieces there are already, kept from the last launch, or None."""
+        if not files.extracted_assets_ready():
+            return None
+        return {"roads": image(ROADS_CONTACT_SHEET), "builds": image(BUILDS_CONTACT_SHEET)}
 
     def set_world_path(self, path):
         self._save({**self._saved(), "world_path": str(path).strip()})
@@ -237,7 +279,12 @@ class ExtractTab:
                         self._runner.piece("extract", viewer, int(completed), image(piece))
                 coalesced(step, completed, total)
 
+            stamp = _extraction_stamp(saved)
+            Path(EXTRACTION_STAMP).unlink(missing_ok=True)
             step1_extract.run(save, road_box, build_types, on_progress)
+            os.makedirs(os.path.dirname(EXTRACTION_STAMP), exist_ok=True)
+            with open(EXTRACTION_STAMP, "w", encoding="utf-8") as fh:
+                json.dump(stamp, fh)
 
         self._runner.start("extract", job, on_success=lambda _result: {
             "images": {"roads": image(ROADS_CONTACT_SHEET), "builds": image(BUILDS_CONTACT_SHEET)},

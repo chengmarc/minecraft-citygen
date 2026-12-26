@@ -22,11 +22,11 @@
     "viewers": {
       "roads": {
         "caption": "Piezas de vías",
-        "message": "Extrae las piezas para escanear la zona de vías elegida y crear una lámina de vías."
+        "message": "Pulsa Extraer y las piezas de calle aparecerán aquí."
       },
       "builds": {
         "caption": "Piezas de edificios",
-        "message": "Extrae las piezas para escanear las zonas de casas y monumentos elegidas y crear una lámina de edificios."
+        "message": "Pulsa Extraer y los edificios aparecerán aquí."
       },
       "grid": {
         "caption": "Plano de vías",
@@ -42,6 +42,8 @@
       }
     },
     "world": {
+      "own": "Usar mi propio mundo",
+      "choose": "Elige tu mundo de MC",
       "label": "Mundo de MC",
       "placeholder": "Selecciona la carpeta de un mundo de MC",
       "browse": "Examinar",
@@ -66,6 +68,8 @@
         "name": "Zona de monumentos",
         "tip": "Elige una zona de ejemplo con edificios altos o especiales que deban destacar en la ciudad."
       },
+      "where": "Indica dónde está cada cosa",
+      "how": "¿Cómo marco mis edificios?",
       "choose": "En el mapa"
     },
     "preview": {
@@ -75,8 +79,8 @@
     "build": {
       "streets": "Calles",
       "city": "Ciudad",
-      "fresh": "Otra ciudad",
       "reset": "Restablecer",
+      "open": "Abrir mundo",
       "worlds": "Mundos",
       "worldsTip": "Abre la carpeta de mundos exportados, para copiar uno a tu carpeta saves de MC.",
       "run": "Construir"

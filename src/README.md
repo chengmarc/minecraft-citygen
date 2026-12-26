@@ -167,7 +167,7 @@ a font there too.
 matter relative to each other.
 
 **Refresh the block colours.** When MC gains blocks, run
-`python src/citygen/data/color_render_update.py [--version 26.1.2]`: it downloads the client JAR into `build/` and
+`python src/citygen/data/color_render_update.py [--version 26.4.1]`: it downloads the client JAR into `build/` and
 rewrites `color_render.csv` beside it. `--vivid-only` re-derives the saturated colours without downloading.
 
 Releases, the installer and the Store package are in the [release guide](../docs/RELEASING.md).

@@ -17,6 +17,7 @@ import webbrowser
 
 from citygen.gui import files, server
 from citygen.gui.bridge import Api
+from citygen.gui.extract_tab import extraction_is_current
 from citygen.paths import APP_ICON, APP_NAME
 
 # The window opens at its smallest size, and can only grow from there.
@@ -166,7 +167,7 @@ def main(argv: list[str] | None = None) -> int:
             webbrowser.open(WEBVIEW2_DOWNLOAD)
             return 1
 
-        files.clear_pipeline_artifacts()  # clean slate each launch; keeps exported worlds
+        files.clear_pipeline_artifacts(keep_extraction=extraction_is_current())  # else a clean slate each launch
         # The window behind the page, and the sky the title bar runs into.
         app_bg, sky, sky_text = page_colors("app-bg", "sky", "sky-text")
         window = None

@@ -1,8 +1,7 @@
-// A city, as a plan and as it's built. The plan is in black and white, and nothing in it moves: its streets or the
-// whole city, whichever the user is looking at (viewer.css). Built, it goes up in colour from an empty sky, as far
-// along as the build is: the land floats up from the far corner to the near one, and what stands on it comes down onto
-// it. The pieces and where each goes are the build's own (citygen.core.city_scene), at the scale and place of the
-// city's render, which takes over at the end unnoticed.
+// A city going up in colour from an empty sky, as far along as its build is: the land floats up from the far corner to
+// the near one, and what stands on it comes down onto it. The pieces and where each goes are the build's own
+// (citygen.core.city_scene), at the scale and place of the city's render, which takes over at the end unnoticed. Before
+// it's built, a city is a plan (plan.js).
 //
 // Two canvases share the picture's size: what has landed stays on one, and only what's moving is drawn again, on the
 // other, so a big city costs no more a frame than a small one.
@@ -18,18 +17,34 @@ const SCENE = {
   finish: 1100,                    // how long what's left takes once the build is done
 };
 
+/** The pieces' pictures at ``url``, as a bitmap the graphics card keeps. Made once for each extraction: drawn from the
+ *  image itself, a city would hold up the page for seconds. */
+let pieces = {};
+function loadPieces(url) {
+  if (pieces.url === url) return pieces.sheet;
+  const sheet = fetch(url).then((answer) => {
+    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+    return answer.blob();
+  }).then((blob) => createImageBitmap(blob));
+  pieces = { url, sheet };
+  sheet.catch(() => { pieces = {}; });
+  return sheet;
+}
+
+/** Give back the memory of the canvases under ``element`` now, not whenever the browser gets to it, and take it off the
+ *  page. A big city's are some 100 MB, and pressing Preview a few times would run out. */
+function discard(element) {
+  for (const canvas of $$("canvas", element)) canvas.width = canvas.height = 0;
+  element.remove();
+}
+
 class CityScene {
-  /** ``progress()`` is how far the build is, 0 to 1; without it, it's only a plan. */
-  constructor({ width, height, pictures, items }, sheet, progress = null) {
-    Object.assign(this, { width, height, pictures, items, sheet, progress });
+  /** ``progress()`` is how far the build is, 0 to 1. */
+  constructor({ width, height, land, pictures, items }, sheet, progress) {
+    Object.assign(this, { width, height, land, pictures, items, sheet, progress });
     this.element = document.createElement("div");
     this.element.className = "scene";
     this.finished = new Promise((resolve) => { this.resolve = resolve; });
-    if (!progress) {
-      this.element.append(this.plan("streets"), this.plan());
-      this.stop();
-      return;
-    }
     [this.landed, this.moving] = [0, 1].map(() => {
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -50,20 +65,6 @@ class CityScene {
     requestAnimationFrame((now) => this.frame(now));
   }
 
-  /** The ``city`` in black and white, or only its ``streets`` and land. It's drawn once and for all, so zooming and dragging it is light. */
-  plan(of = "city") {
-    const [colour, grey] = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: this.width, height: this.height }));
-    const context = colour.getContext("2d");
-    for (const [, land, parts] of this.items) {
-      for (const list of of === "city" ? [land, parts] : [land]) for (let i = 0; i < list.length; i += 3) this.put(context, list, i, 0);
-    }
-    const printed = grey.getContext("2d");
-    printed.filter = "grayscale(0.9) brightness(1.2)";
-    printed.drawImage(colour, 0, 0);
-    grey.className = `plan ${of}`;
-    return grey;
-  }
-
   /** The build is done: land what's left. Resolves once the whole city stands. */
   finish() {
     this.done = true;
@@ -74,6 +75,12 @@ class CityScene {
   stop() {
     this.stopped = true;
     this.resolve();
+  }
+
+  /** Off show for good. */
+  dispose() {
+    this.stop();
+    discard(this.element);
   }
 
   frame(now) {

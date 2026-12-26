@@ -42,6 +42,7 @@ class Api:
         return {
             "algo": self._algo.state(),
             "form": form_spec(),
+            "sheets": self._extract.sheets(),
             "language": (self._settings.get("language") or {}).get("code"),   # None: the page follows the system's
             **self._extraction(),
         }
@@ -64,8 +65,8 @@ class Api:
     def run_build(self, state):
         return self._algo.run_build(state)
 
-    def open_worlds_folder(self):
-        return self._algo.open_worlds_folder()
+    def show_world(self):
+        return self._algo.show_world()
 
     # Extract
 

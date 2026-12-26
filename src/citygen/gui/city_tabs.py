@@ -17,7 +17,7 @@ from citygen.gui import files
 from citygen.gui.form import build_algo, ConfigError, default_state, form_values
 from citygen.gui.server import file_url, image
 from citygen.paths import (
-    BUILD_CATALOG, BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, SAVES,
+    BUILD_CATALOG, BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path,
 )
 
 SEED_MAX = 2_147_483_647
@@ -40,6 +40,7 @@ class CityTabs:
         self._settings = settings
         self._runner = runner
         self._world_path = world_path
+        self._built = ""   # the folder of the last world built
         self._asked = 0   # how many times a city was asked for, so only the last one is worked out
         self._pictures = None   # the extracted pieces' pictures: (the extraction they're of, their places on the sheet)
 
@@ -100,6 +101,7 @@ class CityTabs:
 
         def job(report):
             step3_build.run(int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan))
+            self._built = exported_world_path(seed)
             return seed
 
         self._runner.start("build", job, on_success=lambda seed: {"images": {"city": image(city_render_path(seed))}})
@@ -128,11 +130,10 @@ class CityTabs:
                       separators=(",", ":"))
         self._runner.scene("build", "city", file_url(path), file_url(sheet), building=building)
 
-    def open_worlds_folder(self):
-        """Open the exported-worlds folder so the user can copy a world into saves/."""
-        os.makedirs(SAVES, exist_ok=True)
+    def show_world(self):
+        """Open the folder of the world just built, for the user to copy into saves/."""
         try:
-            files.open_in_file_manager(SAVES)
+            files.show_in_file_manager(self._built)
         except OSError as exc:
             return {"error": {"code": "worlds_folder", "detail": str(exc)}}
         return {}

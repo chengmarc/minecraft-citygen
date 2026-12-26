@@ -40,7 +40,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    changes:
 
    ```bash
-   python src/citygen/data/color_render_update.py --version 26.1.2
+   python src/citygen/data/color_render_update.py --version 26.4.1
    python promo/generator/render.py
    python promo/generator/landing_page.py
    git status --short

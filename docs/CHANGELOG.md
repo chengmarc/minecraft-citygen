@@ -8,6 +8,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Added
 
+- MC 26.3, 26.4 and 26.4.1 among the versions, and colours for the 143 blocks new since 26.1.2; beds are drawn
+  in their own colours
 - the city goes up on the Build tab while it's built: the land floats up, streets and all, and the
   buildings come down onto it, as far along as the build is, until the finished render takes its place
 - a square portfolio tile, `promo/out/portfolio.png`, for a job profile's portfolio
@@ -16,6 +18,12 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Changed
 
+- the extracted pieces are kept between launches while the world, its areas and the app are the same, and
+  the app opens on their city; they were cleared at every launch
+- two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
+  white, its streets or the whole of it, and another at the press of Preview; Build then builds that one,
+  and becomes Open world, where a Worlds button was
+- Extract starts with one thing to do, on the sample world; a world of your own and its three areas are in a panel, in two steps, with a link to the tutorial
 - the Build bar keeps up with the build: placing the buildings and writing the world, most of the time it
   takes, report as they go, where the bar stood still at two thirds and then jumped to the end
 - a shorter README, with Demo, Description, marking and License sections

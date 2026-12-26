@@ -81,6 +81,10 @@ def test_the_pieces_in_place_are_the_citys_render(tmp_path):
     render = trim_to_content(render_grid_visible_iso(grid, {index: state for state, index in palette.items()}))
 
     assert city.size == render.size
+    x, y, width, height = scene["land"]   # the ground's own corners are ground, and there's none beyond them
+    assert width == FINE * CELL * 4
+    assert city.getpixel((x + 2, y + FINE * CELL))[3] and not city.getpixel((x - 1, y + FINE * CELL))[3]
+    assert city.getchannel("A").getbbox()[3] == y + height
     differing = (np.array(city) != np.array(render)).any(axis=2).mean()
     assert differing < 0.01   # the buried edges of buildings at the city's own edge
 

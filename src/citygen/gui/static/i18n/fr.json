@@ -22,11 +22,11 @@
     "viewers": {
       "roads": {
         "caption": "Pièces de routes",
-        "message": "Extrayez les pièces pour analyser la zone de routes choisie et créer une planche des routes."
+        "message": "Cliquez sur Extraire, et les pièces de route apparaîtront ici."
       },
       "builds": {
         "caption": "Pièces de bâtiments",
-        "message": "Extrayez les pièces pour analyser les zones de maisons et de monuments choisies et créer une planche des bâtiments."
+        "message": "Cliquez sur Extraire, et les bâtiments apparaîtront ici."
       },
       "grid": {
         "caption": "Plan des routes",
@@ -42,6 +42,8 @@
       }
     },
     "world": {
+      "own": "Utiliser mon propre monde",
+      "choose": "Choisissez votre monde MC",
       "label": "Monde MC",
       "placeholder": "Sélectionnez le dossier d'un monde MC",
       "browse": "Parcourir",
@@ -66,6 +68,8 @@
         "name": "Zone de monuments",
         "tip": "Choisissez une zone d'exemple avec des bâtiments hauts ou spéciaux qui doivent se démarquer dans la ville."
       },
+      "where": "Indiquez où se trouve chaque chose",
+      "how": "Comment marquer mes bâtiments ?",
       "choose": "Sur la carte"
     },
     "preview": {
@@ -75,8 +79,8 @@
     "build": {
       "streets": "Rues",
       "city": "Ville",
-      "fresh": "Autre ville",
       "reset": "Réinitialiser",
+      "open": "Ouvrir",
       "worlds": "Mondes",
       "worldsTip": "Ouvre le dossier des mondes exportés, pour en copier un dans votre dossier saves de MC.",
       "run": "Construire"

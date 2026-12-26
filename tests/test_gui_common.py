@@ -38,6 +38,26 @@ class ClearPipelineArtifactsTests(unittest.TestCase):
             self.assertTrue(os.path.exists(settings))                           # settings kept
 
 
+    def test_can_keep_the_extracted_pieces(self):
+        with tempfile.TemporaryDirectory() as root:
+            for name in ("01_roads/schem/a.schem", "02_builds/buildings.json", "04_city/scene/pieces.png", "extraction.json"):
+                path = os.path.join(root, *name.split("/"))
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                open(path, "wb").close()
+
+            with (
+                mock.patch.object(files, "APP_DATA", root),
+                mock.patch.object(files, "SAVES", os.path.join(root, "05_world", "saves")),
+                mock.patch.object(files, "SETTINGS", os.path.join(root, "citygen.json")),
+                mock.patch.object(files, "ROADS_SCHEM", os.path.join(root, "01_roads", "schem")),
+                mock.patch.object(files, "BUILDS_SCHEM", os.path.join(root, "02_builds", "schem")),
+                mock.patch.object(files, "EXTRACTION_STAMP", os.path.join(root, "extraction.json")),
+            ):
+                files.clear_pipeline_artifacts(keep_extraction=True)
+
+            self.assertEqual(sorted(os.listdir(root)), ["01_roads", "02_builds", "extraction.json"])
+
+
 class ExtractedAssetsReadyTests(unittest.TestCase):
     def test_requires_only_road_and_build_contact_sheets(self):
         with tempfile.TemporaryDirectory() as root:

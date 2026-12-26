@@ -151,6 +151,8 @@ def _data_dir(*parts: str) -> str:
     return str(Path(APP_DATA).joinpath(*parts))
 
 
+EXTRACTION_STAMP = _data_dir("extraction.json")  # what the extracted pieces were made from (gui/extract_tab.py)
+
 CONTACT_SHEET = "_contact_sheet.png"  # every asset folder's labelled thumbnail grid
 
 ROADS_SCHEM = _data_dir("01_roads", "schem")

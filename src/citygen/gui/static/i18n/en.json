@@ -22,11 +22,11 @@
     "viewers": {
       "roads": {
         "caption": "Road pieces",
-        "message": "Extract assets to scan the selected road sample area and build a road contact sheet."
+        "message": "Press Extract, and the street pieces show up here."
       },
       "builds": {
         "caption": "Building pieces",
-        "message": "Extract assets to scan the selected house and landmark areas and build a building contact sheet."
+        "message": "Press Extract, and the buildings show up here."
       },
       "grid": {
         "caption": "Road layout",
@@ -42,6 +42,8 @@
       }
     },
     "world": {
+      "own": "Use my own world",
+      "choose": "Choose your MC world",
       "label": "MC world",
       "placeholder": "Select an MC world folder",
       "browse": "Browse",
@@ -66,6 +68,8 @@
         "name": "Landmark area",
         "tip": "Choose a sample area with taller or special buildings that should stand out in the city."
       },
+      "where": "Show where things are in it",
+      "how": "How do I mark my buildings?",
       "choose": "Choose on map"
     },
     "preview": {
@@ -75,8 +79,8 @@
     "build": {
       "streets": "Streets",
       "city": "City",
-      "fresh": "New city",
       "reset": "Reset",
+      "open": "Open world",
       "worlds": "Worlds",
       "worldsTip": "Open the folder of exported worlds, to copy one into your MC saves.",
       "run": "Build"

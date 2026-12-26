@@ -4,6 +4,10 @@
 "use strict";
 
 const ZOOM_STEP = 1.12;   // each notch of the wheel
+// A city is fitted by its land, so one size of city is always as big, however tall it is: this share of the viewer is
+// left above it for what stands on it, and this many pixels around the rest.
+const CITY_SKY = 0.17;
+const CITY_EDGE = 12;
 
 class ImageViewer {
   constructor(root) {
@@ -44,6 +48,7 @@ class ImageViewer {
     root.addEventListener("pointerdown", (event) => this.onPointerDown(event));
     root.addEventListener("dblclick", () => this.fit());
     new ResizeObserver(() => {
+      if (!this.root.clientWidth) return;   // its tab is hidden: it has no size to fit to until it's back
       if (this.fitted) this.fit();
       else if (this.hasImage()) this.apply();   // bounded, it's held inside the new size
     }).observe(root);
@@ -94,7 +99,7 @@ class ImageViewer {
     this.img.src = payload.src;
     await this.img.decode().catch(() => {});   // decoded already: ready to paint at once
     this.clearScene();
-    this.size = size;
+    this.size = { ...size, land: keepView ? this.size.land : undefined };
     if (keepView) return true;
     this.placeholder.hidden = true;
     this.layer.hidden = false;
@@ -105,28 +110,45 @@ class ImageViewer {
   }
 
   /** Put a city up: ``{plan, sheet}`` are its files' addresses, and ``progress()`` how far its build is, 0 to 1, if
-   *  it's being built. If it can't, what's on show stays. The city that's on show already keeps its zoom and pan. */
+   *  it's being built. If it can't, what's on show stays. */
   async startScene({ plan, sheet }, progress) {
     const asked = this.asked = {};
-    const pictures = new Image();
-    pictures.src = sheet;
-    const [answer] = await Promise.all([fetch(plan), pictures.decode()]);
-    if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
-    const city = await answer.json();
-    if (asked !== this.asked) return;   // another was asked for since
-    const keepView = Boolean(progress) && this.hasImage() && city.width === this.size.width && city.height === this.size.height;
-    const scene = new CityScene(city, pictures, progress);
+    let scene;
+    if (progress) {
+      const [answer, pictures] = await Promise.all([fetch(plan), loadPieces(sheet)]);
+      if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
+      scene = new CityScene(await answer.json(), pictures, progress);
+    } else {
+      scene = await CityPlan.load(plan, sheet, this.root.classList.contains("show-streets") ? "streets" : "city");
+    }
+    if (asked !== this.asked) {   // another was asked for since
+      scene.dispose();
+      return;
+    }
+    // A city as big as the one on show keeps the zoom and the pan, over the same part of its land.
+    const before = this.hasImage() && !this.fitted && this.size.land;
+    const [landX, landY, landWidth] = scene.land;
     this.clearGallery();
     this.clearScene();
     this.scene = scene;
     this.root.classList.toggle("planned", !progress);
     this.img.hidden = true;
     this.layer.prepend(scene.element);
-    this.size = { width: scene.width, height: scene.height };
+    this.size = { width: scene.width, height: scene.height, land: scene.land };
     this.placeholder.hidden = true;
     this.layer.hidden = false;
     this.root.classList.add("has-image");
-    if (!keepView) this.fit();
+    if (before && before[2] === landWidth) {
+      this.x += (before[0] - landX) * this.scale;
+      this.y += (before[1] - landY) * this.scale;
+      this.apply();
+    } else this.fit();
+  }
+
+  /** While another city is on its way, the one on show fades and stays put: it can't be zoomed or dragged. */
+  setBusy(busy) {
+    this.busy = busy;
+    this.root.classList.toggle("busy", busy);
   }
 
   /** The build failed: the city stays as far as it got. */
@@ -135,8 +157,7 @@ class ImageViewer {
   }
 
   clearScene() {
-    this.scene?.stop();
-    this.scene?.element.remove();
+    this.scene?.dispose();
     this.scene = null;
     this.root.classList.remove("planned");
     this.img.hidden = false;
@@ -185,7 +206,11 @@ class ImageViewer {
    *    in than the viewer's where it's bigger. */
   limits() {
     const { clientWidth: w, clientHeight: h } = this.root;
-    const { width: iw, height: ih } = this.imageSize();
+    const { width: iw, height: ih, land } = this.imageSize();
+    if (land) {
+      const base = Math.min((w - 2 * CITY_EDGE) / land[2], (h * (1 - CITY_SKY) - CITY_EDGE) / land[3]);
+      return { base, min: Math.min(base, 0.9 * w / iw, 0.9 * h / ih), max: base * ZOOM_STEP ** 40, hold: false };
+    }
     const base = { width: w / iw, height: h / ih }[this.bounded] ?? Math.min(w / iw, h / ih);
     return {
       base,
@@ -197,10 +222,16 @@ class ImageViewer {
 
   /** The view brought within its limits. */
   constrain() {
+    if (!this.root.clientWidth) return;   // hidden: held to nothing, it would lose its place
     const { min, max, hold } = this.limits();
     this.scale = Math.min(Math.max(this.scale, min), max);
-    if (!hold) return;
     const { clientWidth: w, clientHeight: h } = this.root;
+    if (this.size.land) {   // the middle of the land stays in view
+      const [x, y, width, height] = this.size.land.map((value) => value * this.scale);
+      this.x = Math.min(Math.max(this.x, -x - width / 2), w - x - width / 2);
+      this.y = Math.min(Math.max(this.y, -y - height / 2), h - y - height / 2);
+    }
+    if (!hold) return;
     const iw = this.size.width * this.scale;
     const ih = this.size.height * this.scale;
     this.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, this.x));
@@ -217,6 +248,11 @@ class ImageViewer {
     this.scale = this.limits().base;
     this.x = (w - iw * this.scale) / 2;
     this.y = this.bounded === "width" ? 0 : (h - ih * this.scale) / 2;
+    if (this.size.land) {   // its middle in the middle, its foot near the viewer's
+      const [x, y, width, height] = this.size.land;
+      this.x = w / 2 - (x + width / 2) * this.scale;
+      this.y = h - CITY_EDGE - (y + height) * this.scale;
+    }
     this.apply();
   }
 
@@ -248,14 +284,14 @@ class ImageViewer {
   // A notch of the wheel at a time, about the cursor.
   onWheel(event) {
     event.preventDefault();
-    if (!this.hasImage() || event.deltaY === 0) return;
+    if (this.busy || !this.hasImage() || event.deltaY === 0) return;
     const rect = this.root.getBoundingClientRect();
     this.zoomBy(-event.deltaY / 100, event.clientX - rect.left, event.clientY - rect.top);
   }
 
   /** Zoom by ``notches`` about a point of the viewer (its centre by default), within limits(). */
   zoomBy(notches, mx = this.root.clientWidth / 2, my = this.root.clientHeight / 2) {
-    if (!this.hasImage()) return;
+    if (this.busy || !this.hasImage()) return;
     const { min, max } = this.limits();
     const scale = Math.min(Math.max(this.scale * ZOOM_STEP ** notches, min), max);
     if (scale === this.scale) return;
@@ -268,7 +304,7 @@ class ImageViewer {
   }
 
   onPointerDown(event) {
-    if (event.button !== 0 || !this.hasImage()) return;
+    if (this.busy || event.button !== 0 || !this.hasImage()) return;
     if (this.interceptPointer && this.interceptPointer(event)) return;
     const startX = event.clientX - this.x;
     const startY = event.clientY - this.y;
