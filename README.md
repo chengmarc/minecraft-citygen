@@ -45,12 +45,12 @@ Mark a few buildings in your Minecraft world and get back a whole city made of t
 ## Mark your own buildings
 
 1. Build it facing **south**.
-2. Put a **gold block** and a **diamond block** at opposite corners.
+2. Put a **gold block** at the bottom south-east corner and a **diamond block** at the top north-west one.
 3. Put an **emerald block** beside the gold one, at ground level.
 
 For a building that varies in height, stack three marked pieces: bottom, middle and top. A sign above the emerald, such
-as `stack: 3-7`, sets how many times the middle repeats. The [full rules](src/README.md#in-world-asset-conventions) have
-pictures, and cover roads too.
+as `stack: 3-7`, sets how many times the middle repeats. The [tutorial](https://citygen.chengmarc.com/tutorial/)
+has pictures, and covers roads too.
 
 ## License
 

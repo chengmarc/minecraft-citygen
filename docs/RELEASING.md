@@ -146,10 +146,11 @@ and `docs/app-icon.png`, in a few seconds, without the app's window.
 ### Update the landing page
 
 [citygen.chengmarc.com](https://citygen.chengmarc.com/) is [`src/index.html`](../src/index.html),
+[`src/tutorial.html`](../src/tutorial.html),
 [`src/site/`](../src/site), [`src/shared/`](../src/shared) and `src/app-icon.svg`, built into `dist/site/` by
-[`packaging/build_site.py`](../packaging/build_site.py): the page once in English and once in each of the app's other
-languages (`/zh-CN/`, `/es/`, `/ja/`, `/de/`, `/fr/`, `/pt-BR/`, `/ru/`), with a sitemap. The English is the page's own;
-the other languages' words are in `src/site/i18n.json`, by the keys the page names (`data-i18n` and the like). After
+[`packaging/build_site.py`](../packaging/build_site.py): both pages once in English and once in each of the app's other
+languages (`/zh-CN/`, `/es/`, `/ja/`, `/de/`, `/fr/`, `/pt-BR/`, `/ru/`), with a sitemap. The English is the pages' own;
+the other languages' words are in `src/site/i18n.json` and, the tutorial's, `i18n-tutorial.json`, by the keys the page names (`data-i18n` and the like). After
 changing any words on the page, change them there too: the build stops if a language lacks one. With the repo connected
 to Workers Builds, a push to main builds and publishes it ([`wrangler.jsonc`](../wrangler.jsonc)). To see it first,
 build it and serve it, since a page opened as a file can't load its script:
@@ -162,7 +163,8 @@ python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/
 | File | What it is |
 |---|---|
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
-| `src/site/i18n.json` | the page's words in the app's other languages |
+| `src/site/tutorial.css`, `langs.js` | the tutorial's look, over `site.css`; the language menu on both pages |
+| `src/site/i18n.json`, `i18n-tutorial.json` | the pages' words in the app's other languages |
 | `src/site/og.jpg` | the link preview: `docs/screenshots/screenshot-1-promo.png` at 1200 px wide |
 | `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
@@ -176,7 +178,7 @@ the lot fill in `assemble.py`. After changing how the app plans a city, change i
 `tests/test_site_planner.py` compares the two over many seeds, and needs Node.js.
 
 **The pieces are the app's.** After changing the sample world, the block colours, the isometric renderer or
-`docs/pics/ingame*.png`, make them again, with the app closed, and commit what changed:
+`docs/pics/ingame*.png` or `type*.png`, make them again, with the app closed, and commit what changed:
 
 ```bash
 python promo/generator/landing_page.py   # about a minute; it clears appdata/, like replay_scenes.py

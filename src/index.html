@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="shared/tokens.css">
 <link rel="stylesheet" href="site/site.css">
 <script type="module" src="site/site.js"></script>
+<script type="module" src="site/langs.js"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -92,7 +93,7 @@
 
   <div class="top">
     <div class="id"><a class="brand" href="#"><img src="app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></small></div>
-    <nav aria-label="Site" data-i18n-aria="nav.label"><a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe" data-i18n="nav.download">Download</a><a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
+    <nav aria-label="Site" data-i18n-aria="nav.label"><a href="./" aria-current="page" data-i18n="nav.home">Home</a><a href="tutorial/" data-i18n="nav.tutorial">Tutorial</a><a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe" data-i18n="nav.download">Download</a><a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7">Microsoft Store</a><a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a><a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a></nav>
     <!-- packaging/build_site.py fills the language menu in. -->
     <details class="langs"><summary aria-label="Language" data-i18n-aria="nav.language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><!-- languages --></summary></details>
   </div>
@@ -126,73 +127,29 @@
 </div>
 
 <main class="under">
-  <section class="dirt">
-    <h2 data-i18n="start.title">Start from what you have already built.</h2>
-    <ol class="steps">
-      <li><b data-i18n="step.extract">Extract</b><span data-i18n="step.extract.text">Pull every road and building you marked out of your own world.</span></li>
-      <li><b data-i18n="step.preview">Preview</b><span data-i18n="step.preview.text">Roll new city layouts from those pieces until you like one.</span></li>
-      <li><b data-i18n="step.build">Build</b><span data-i18n-html="step.build.text">Get a world you can play, a picture and a <code>.schem</code>.</span></li>
-    </ol>
-
-    <div class="window">
-      <div class="bar">
-        <svg class="still" style="right:190px;top:12px" aria-hidden="true"><use href="#cloud"/></svg><svg class="still" style="right:40px;top:26px;transform:scale(.7)" aria-hidden="true"><use href="#cloud"/></svg>
-        <span class="brand"><img src="app-icon.svg" alt="" width="30" height="30">MC CityGen</span>
-        <div class="tabs" role="tablist" aria-label="Steps" data-i18n-aria="tabs.label">
-          <button class="tab" role="tab" id="t1" aria-controls="p1" aria-selected="true"><span class="num">1</span><span><b data-i18n="step.extract">Extract</b><small data-i18n="tab.extract">Pieces from your world</small></span></button>
-          <button class="tab" role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><span class="num">2</span><span><b data-i18n="step.preview">Preview</b><small data-i18n="tab.preview">Try city layouts</small></span></button>
-          <button class="tab" role="tab" id="t3" aria-controls="p3" aria-selected="false" tabindex="-1"><span class="num">3</span><span><b data-i18n="step.build">Build</b><small data-i18n="tab.build">The city and its world</small></span></button>
-        </div>
-      </div>
-      <div class="pane" id="p1" role="tabpanel" aria-labelledby="t1">
-        <div class="stage">
-          <div class="viewer sheet" tabindex="0" aria-label="Road pieces" data-i18n-aria="cap.roadPieces"><span class="cap" data-i18n="cap.roadPieces">Road pieces</span><div class="pieces" data-from="28" data-count="17"></div></div>
-          <div class="viewer sheet" tabindex="0" aria-label="Building pieces" data-i18n-aria="cap.buildingPieces"><span class="cap" data-i18n="cap.buildingPieces">Building pieces</span><div class="pieces" data-from="0" data-count="28"></div></div>
-        </div>
-      </div>
-      <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
-        <div class="stage">
-          <div class="viewer"><span class="cap" data-i18n="cap.roadLayout">Road layout</span><img src="site/rendered/town-roads.webp" alt="Plan of the town’s avenues and streets" data-i18n-alt="alt.roads"></div>
-          <div class="viewer"><span class="cap" data-i18n="cap.cityLayout">City layout</span><img src="site/rendered/town-layout.webp" alt="Plan of the town with every building in its lot" data-i18n-alt="alt.layout"></div>
-        </div>
-      </div>
-      <div class="pane" id="p3" role="tabpanel" aria-labelledby="t3" hidden>
-        <div class="stage one">
-          <div class="viewer"><span class="cap" data-i18n="cap.finalCity">Final city</span><img src="site/rendered/town.webp" alt="The finished medieval town, rendered from above at an angle" data-i18n-alt="alt.town"></div>
-        </div>
+  <section class="dirt" id="your-own">
+    <div class="pitch">
+      <h2 data-i18n="one.title">Make one building. Get a whole city.</h2>
+      <div>
+        <p class="lede" data-i18n="one.lede">Mark it with three blocks in your world. The app does the rest.</p>
+        <a class="btn primary big" href="tutorial/" data-i18n="one.more">Read the tutorial</a>
       </div>
     </div>
-
-    <div class="walk">
-      <h2 data-i18n="walk.title">Then go for a walk in it.</h2>
-      <p class="lede" data-i18n="walk.lede">These four were taken in the game, in cities the app built.</p>
-      <div class="shots">
-        <figure><img loading="lazy" src="site/photos/ingame1.webp" alt="A football stadium with towers and apartment blocks behind it" data-i18n-alt="alt.shot1"></figure>
-        <figure><img loading="lazy" src="site/photos/ingame2.webp" alt="Two towers rising through the clouds at sunset" data-i18n-alt="alt.shot2"></figure>
-        <figure><img loading="lazy" src="site/photos/ingame3.webp" alt="A castle with banners on its walls beside a paved road" data-i18n-alt="alt.shot3"></figure>
-        <figure><img loading="lazy" src="site/photos/ingame4.webp" alt="A fountain at a crossroads between timber houses" data-i18n-alt="alt.shot4"></figure>
-      </div>
+    <div class="scene">
+      <canvas id="scene" role="img" aria-label="One building, then a city made of it spreading out around it" data-i18n-aria="one.label"></canvas>
+      <div class="picks" role="group" aria-label="Building" data-i18n-aria="picks.label"><button type="button" data-id="048" aria-pressed="true" data-i18n="pick.villa">Villa</button><button type="button" data-id="013" aria-pressed="false" data-i18n="pick.brick">Brick block</button><button type="button" data-id="022" aria-pressed="false" data-i18n="pick.townhouse">Townhouse</button><button type="button" data-id="009" aria-pressed="false" data-i18n="pick.apartments">Apartments</button></div>
     </div>
   </section>
   <div class="seam" aria-hidden="true"></div>
 
-  <section class="stone" id="your-own">
-    <div class="mark">
-      <div>
-        <h2 data-i18n="mark.title">Mark up your own buildings.</h2>
-        <p class="lede" data-i18n="mark.lede">Build anything in your world, then show the app where it is with three blocks.</p>
-        <dl class="ores">
-          <div class="south"><dt data-i18n="ore.south">Facing south</dt><dd data-i18n="ore.south.text">Turn the front of every building south. Press F3 in the game to see which way you face.</dd></div>
-          <div class="gold"><dt data-i18n="ore.gold">Gold block</dt><dd data-i18n="ore.gold.text">At one bottom corner, where the building starts.</dd></div>
-          <div class="diamond"><dt data-i18n="ore.diamond">Diamond block</dt><dd data-i18n="ore.diamond.text">At the opposite corner, up top, where it ends.</dd></div>
-          <div class="emerald"><dt data-i18n="ore.emerald">Emerald block</dt><dd data-i18n="ore.emerald.text">Beside the gold one, level with the ground.</dd></div>
-        </dl>
-      </div>
-      <div class="stack">
-        <div class="viewer"><canvas id="stack" width="920" height="620" role="img" aria-label="A building marked as three pieces, and the same building with its middle piece repeated" data-i18n-aria="stack.label"></canvas></div>
-        <div class="picks" role="group" aria-label="Building" data-i18n-aria="picks.label"><button type="button" data-id="013" aria-pressed="true" data-i18n="pick.brick">Brick block</button><button type="button" data-id="039" aria-pressed="false" data-i18n="pick.offices">Offices</button><button type="button" data-id="009" aria-pressed="false" data-i18n="pick.apartments">Apartments</button></div>
-        <p data-i18n-html="stack.text">Mark a building as three stacked pieces and the app repeats the middle one. A sign that says <code>stack: 2-5</code> lets every copy pick its own height.</p>
-      </div>
+  <section class="stone walk">
+    <h2 data-i18n="walk.title">Then go for a walk in it.</h2>
+    <p class="lede" data-i18n="walk.lede">These four were taken in the game, in cities the app built.</p>
+    <div class="shots">
+      <figure><img loading="lazy" src="site/photos/ingame1.webp" alt="A football stadium with towers and apartment blocks behind it" data-i18n-alt="alt.shot1"></figure>
+      <figure><img loading="lazy" src="site/photos/ingame2.webp" alt="Two towers rising through the clouds at sunset" data-i18n-alt="alt.shot2"></figure>
+      <figure><img loading="lazy" src="site/photos/ingame3.webp" alt="A castle with banners on its walls beside a paved road" data-i18n-alt="alt.shot3"></figure>
+      <figure><img loading="lazy" src="site/photos/ingame4.webp" alt="A fountain at a crossroads between timber houses" data-i18n-alt="alt.shot4"></figure>
     </div>
   </section>
   <div class="seam deep" aria-hidden="true"></div>

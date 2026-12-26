@@ -1,0 +1,51 @@
+/* The tutorial (src/tutorial.html), on top of site.css: the same column of the world, with a shorter sky. */
+.tutorial { scroll-padding-top: 24px; }
+.tutorial .sky { min-height: 0; }
+.intro { position: relative; z-index: 2; padding: clamp(16px, 5vh, 56px) var(--edge) 56px; color: var(--sky-ink); }
+.intro h1 { max-width: 13em; }
+.intro p { margin-top: 18px; max-width: 30em; font-size: 19px; color: #2a4a68; }
+.toc { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: toc; }
+.toc a { counter-increment: toc; display: block; padding: 9px 14px; border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; box-shadow: var(--lift), 0 0 0 1px rgba(29,58,87,.1), 0 3px 0 rgba(29,58,87,.16); }
+.toc a::before { content: counter(toc) ". "; color: var(--accent-text); }
+.toc a:hover { color: var(--accent-text); }
+
+.tutorial h3 { margin: 0; font: 700 22px/1.3 var(--voice); }
+.under p a, .under dd a { color: inherit; text-underline-offset: .2em; }
+.under code { background: rgba(253,246,236,.16); color: inherit; overflow-wrap: anywhere; }
+.under .lede + p { margin-top: 16px; max-width: 38em; }
+.part { margin-top: 112px; }
+
+.stone .mark { margin-top: 36px; }
+.photo { overflow: hidden; border-radius: var(--r); box-shadow: 0 0 0 1px rgba(0,0,0,.35), var(--drop); }
+.photo img { display: block; width: 100%; height: auto; }
+.tutorial .mark { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.tutorial .mark .ores { margin-top: 0; }
+.note { margin: 40px 0 44px; max-width: 44em; padding: 14px 18px; border-left: 4px solid var(--accent-top); background: rgba(0,0,0,.24); }
+.plain { margin: 16px 0 0; padding-left: 1.4em; max-width: 42em; }
+.plain li { padding-left: .3em; margin-top: 10px; }
+.plain ul { margin-top: 4px; padding-left: 1.1em; }
+.plain ul li { margin-top: 4px; }
+.mark .plain { margin-top: 0; }
+.plain code { white-space: nowrap; }
+.dirt .plain { margin-top: 28px; font-size: 19px; }
+
+.names { width: 100%; max-width: 860px; margin-top: 24px; border-collapse: collapse; border-radius: var(--r); overflow: hidden; background: rgba(0,0,0,.26); font-size: 16.5px; line-height: 1.45; }
+.names th, .names td { padding: 12px 16px; text-align: left; vertical-align: top; }
+.names th { background: rgba(0,0,0,.26); font-size: 15px; }
+.names tr + tr td { border-top: 1px solid rgba(255,255,255,.12); }
+.names td:last-child { white-space: nowrap; }
+
+.fixes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; margin-top: 36px; }
+.fixes dt { font-weight: 700; font-size: 19px; line-height: 1.35; }
+.fixes dd { margin-top: 6px; color: #cfcdd0; font-size: 16.5px; }
+.more { margin: 40px 0 56px; }
+
+@media (max-width: 1000px) {
+  .tutorial .mark { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+}
+@media (max-width: 640px) {
+  .fixes { grid-template-columns: minmax(0, 1fr); }
+  .part { margin-top: 80px; }
+  .names th, .names td { padding: 10px; }
+  .names td:last-child { white-space: normal; }
+}

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to Turn Your Minecraft Builds Into a City | MC CityGen</title>
+<meta name="description" content="Make a whole Minecraft city from your own buildings: generate your first city, mark a building with three blocks, make towers of different heights, and use your own roads.">
+<meta name="author" content="Marc Cheng">
+<meta name="theme-color" content="#cfe4f8">
+<link rel="canonical" href="https://citygen.chengmarc.com/tutorial/">
+<link rel="icon" type="image/svg+xml" href="app-icon.svg">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MC CityGen">
+<meta property="og:title" content="How to Turn Your Minecraft Builds Into a City">
+<meta property="og:description" content="Generate your first city, then mark your own buildings with three blocks.">
+<meta property="og:url" content="https://citygen.chengmarc.com/tutorial/">
+<meta property="og:image" content="https://citygen.chengmarc.com/site/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="shared/tokens.css">
+<link rel="stylesheet" href="site/site.css">
+<link rel="stylesheet" href="site/tutorial.css">
+<script type="module" src="site/langs.js"></script>
+</head>
+<body class="tutorial">
+<header class="sky">
+  <div class="top">
+    <div class="id"><a class="brand" href="./"><img src="app-icon.svg" alt="" width="36" height="36">MC CityGen</a><small>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></small></div>
+    <!-- nav: packaging/build_site.py puts the landing page's here -->
+    <details class="langs"><summary aria-label="Language" data-i18n-aria="nav.language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/></svg><!-- languages --></summary></details>
+  </div>
+  <div class="intro">
+    <h1 data-i18n-html="t.h1">How to turn your Minecraft builds into a city</h1>
+    <p data-i18n-html="t.intro">Make your first city with the buildings that come with the app, then swap in your own.</p>
+    <ol class="toc">
+      <li><a href="#first-city" data-i18n-html="t.s1">Make your first city</a></li>
+      <li><a href="#mark" data-i18n-html="t.s2">Mark your own building</a></li>
+      <li><a href="#taller" data-i18n-html="t.s3">Make towers of different heights</a></li>
+      <li><a href="#roads" data-i18n-html="t.s4">Change the roads</a></li>
+      <li><a href="#help" data-i18n-html="t.s5">If something is missing</a></li>
+    </ol>
+  </div>
+</header>
+<div class="ground"><div class="grass"></div></div>
+
+<main class="under">
+  <section class="dirt" id="first-city">
+    <h2>1. <span data-i18n-html="t.s1">Make your first city</span></h2>
+    <p class="lede" data-i18n-html="t.s1.lede">You don’t need to build anything yet. The app opens with a sample world already chosen.</p>
+    <ol class="plain">
+      <li data-i18n-html="t.s1.1">Press <b>Extract</b>. The app collects every marked road and building from the sample world.</li>
+      <li data-i18n-html="t.s1.2">Choose a city size and road density, then press <b>Preview</b>. Change the seed for another layout, until you like one.</li>
+      <li data-i18n-html="t.s1.3">Press <b>Build</b>. You get a world you can play, a picture of the city, and a <code>.schem</code> file to paste into another world.</li>
+      <li data-i18n-html="t.s1.4">To play it, press <b>Worlds</b> and copy the city’s folder into your Minecraft saves, <code>%APPDATA%\.minecraft\saves</code>.</li>
+    </ol>
+  </section>
+  <div class="seam" aria-hidden="true"></div>
+
+  <section class="stone">
+    <div id="mark">
+      <h2>2. <span data-i18n-html="t.s2">Mark your own building</span></h2>
+      <p class="lede" data-i18n-html="t.s2.lede">Start from a copy of the sample world, so you already have a full set of roads. <a href="site/sample-world.zip">Download the sample world</a>, unzip it into your Minecraft saves, and build in there.</p>
+      <div class="mark">
+        <figure class="photo"><img loading="lazy" src="site/photos/mark-one.webp" width="1400" height="788" data-i18n-alt="t.alt1" alt="A small modern house with a gold block at its bottom front right corner, an emerald block beside the gold, and a diamond block at the top back left corner"></figure>
+        <dl class="ores">
+          <div class="south"><dt data-i18n-html="t.south">Face it south</dt><dd data-i18n-html="t.south.d">The front of the building must face south. Press F3 in the game to see which way you are looking.</dd></div>
+          <div class="gold"><dt data-i18n-html="t.gold">Gold: bottom, south-east</dt><dd data-i18n-html="t.gold.d">Stand in front of the building, looking at it. Gold goes at the bottom, front right.</dd></div>
+          <div class="diamond"><dt data-i18n-html="t.diamond">Diamond: top, north-west</dt><dd data-i18n-html="t.diamond.d">The opposite corner: top, back left. Everything between the two is your building.</dd></div>
+          <div class="emerald"><dt data-i18n-html="t.emerald">Emerald: ground level</dt><dd data-i18n-html="t.emerald.d">Right beside the gold, outside the building, at the height where the street should be.</dd></div>
+        </dl>
+      </div>
+      <p class="note" data-i18n-html="t.note">The app removes the marker blocks from the finished city, along with any other gold, diamond or emerald block inside the building. Decorate with something else.</p>
+      <h3 data-i18n-html="t.tell">Tell the app where it is</h3>
+      <ol class="plain">
+        <li data-i18n-html="t.tell.1">Save and close the world in Minecraft.</li>
+        <li data-i18n-html="t.tell.2">On the <b>Extract</b> tab, press <b>Browse</b> and choose the world’s folder.</li>
+        <li><span data-i18n-html="t.tell.3">Under each of the three areas, press <b>Choose on map</b> and drag over it:</span>
+          <ul>
+            <li data-i18n-html="t.road"><b>Road area:</b> the road pieces.</li>
+            <li data-i18n-html="t.house"><b>House area:</b> ordinary buildings. The city repeats these.</li>
+            <li data-i18n-html="t.landmark"><b>Landmark area:</b> special buildings. Each appears at most once in a city.</li>
+          </ul>
+        </li>
+        <li data-i18n-html="t.tell.4">Press <b>Extract</b> and look for your building among the pieces.</li>
+      </ol>
+    </div>
+
+    <div id="taller" class="part">
+      <h2>3. <span data-i18n-html="t.s3">Make towers of different heights</span></h2>
+      <p class="lede" data-i18n-html="t.s3.lede">Split a tower into three pieces, and the app repeats the middle one.</p>
+      <div class="mark">
+        <figure class="photo"><img loading="lazy" src="site/photos/mark-three.webp" width="1400" height="788" data-i18n-alt="t.alt2" alt="An apartment building split into a bottom, a middle and a top piece, floating one above the other, each with its own gold and diamond block"></figure>
+        <ol class="plain">
+          <li data-i18n-html="t.s3.1">Build a <b>bottom</b>, a <b>middle</b> and a <b>top</b>, one straight above the other. Gaps between them are fine.</li>
+          <li data-i18n-html="t.s3.2">Give each piece its own gold and diamond block, in line with the ones below, so all three cover the same ground.</li>
+          <li data-i18n-html="t.s3.3">Put one emerald beside the lowest gold.</li>
+          <li data-i18n-html="t.s3.4">Put a sign on top of the emerald that says how many middles to use: <code>stack: 3-7</code> for anything from three to seven, or <code>stack: 4</code> for always four. Without a sign, you get one.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div id="roads" class="part">
+      <h2>4. <span data-i18n-html="t.s4">Change the roads</span></h2>
+      <p class="lede" data-i18n-html="t.s4.lede">The easy way is to keep the sample’s road pieces and swap their blocks for yours. Leave their size, direction and signs as they are.</p>
+      <p data-i18n-html="t.s4.p">Each piece is marked like a building, with a sign on the emerald that names it. The app reads the first two digits of the name:</p>
+      <table class="names">
+        <thead><tr><th scope="col" data-i18n-html="t.th1">Sign starts with</th><th scope="col" data-i18n-html="t.th2">Piece</th><th scope="col" data-i18n-html="t.th3">Size in blocks</th></tr></thead>
+        <tbody>
+          <tr><td><code>01</code>–<code>05</code></td><td data-i18n-html="t.r1">Avenues: dead end, straight, turn, T-junction, crossing</td><td>18 × 18</td></tr>
+          <tr><td><code>06</code>–<code>10</code></td><td data-i18n-html="t.r2">Streets: the same five</td><td>9 × 9</td></tr>
+          <tr><td><code>11</code>–<code>14</code></td><td data-i18n-html="t.r3">Where a street meets an avenue</td><td>18 × 9, 9 × 18</td></tr>
+          <tr><td><code>18</code></td><td data-i18n-html="t.r4">The ground in empty lots. The city can’t be built without it.</td><td>1 × 1</td></tr>
+          <tr><td data-i18n-html="t.r5n">Any other number, with <code>fill</code> in the name</td><td data-i18n-html="t.r5">Trees and other things for empty lots</td><td>9 × 9</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <div class="seam deep" aria-hidden="true"></div>
+
+  <section class="bedrock" id="help">
+    <h2>5. <span data-i18n-html="t.s5">If something is missing</span></h2>
+    <dl class="fixes">
+      <div><dt data-i18n-html="t.f1">My building isn’t among the pieces</dt><dd data-i18n-html="t.f1.d">The app skips a building it can’t read. Check that gold is at the bottom south-east and diamond at the top north-west, that an emerald is beside the lowest gold, that the building is inside the area you chose, and that its markers are between heights 60 and 230.</dd></div>
+      <div><dt data-i18n-html="t.f2">My tower is missing</dt><dd data-i18n-html="t.f2.d">It needs exactly three pieces, or just one. Two won’t work. All three must cover the same ground.</dd></div>
+      <div><dt data-i18n-html="t.f3">My tower is always the same height</dt><dd data-i18n-html="t.f3.d">Check that the sign is directly on top of the emerald, and that there is a colon after <code>stack</code>.</dd></div>
+      <div><dt data-i18n-html="t.f4">My building sits too high or too low</dt><dd data-i18n-html="t.f4.d">Move the emerald up or down. Its height is where the street will be.</dd></div>
+      <div><dt data-i18n-html="t.f5">My building faces away from the street</dt><dd data-i18n-html="t.f5.d">Turn it so its front faces south, then extract again.</dd></div>
+      <div><dt data-i18n-html="t.f6">“Road extraction found no pieces in the road area”</dt><dd data-i18n-html="t.f6.d">The road area doesn’t cover any marked road pieces. Choose it again on the map.</dd></div>
+    </dl>
+    <p class="more" data-i18n-html="t.more">Still stuck? <a href="https://github.com/chengmarc/minecraft-citygen/issues">Ask on GitHub</a>.</p>
+    <footer>
+      <a href="./" data-i18n-html="nav.home">Home</a>
+      <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md" data-i18n-html="footer.privacy">Privacy policy</a>
+      <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n-html="rights">Apache 2.0 license.</span></p>
+      <p class="legal" data-i18n-html="t.legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+    </footer>
+  </section>
+</main>
+</body>
+</html>

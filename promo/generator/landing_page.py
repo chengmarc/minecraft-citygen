@@ -2,15 +2,15 @@
 
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
-    pieces.webp, town*.webp               the medieval town going through the app's tabs
     ground-*.png                          the earth under the page
 
 and, in folders a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
-facing-south.png; and src/site/photos/: ingame*.webp, the pictures in docs/pics/, smaller.
+facing-south.png; and src/site/photos/: ingame*.webp and the tutorial's mark-*.webp, the pictures
+in docs/pics/, smaller.
 
 They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
-after changing the sample world, the block colours, the isometric renderer or docs/pics/ingame*.png:
+after changing the sample world, the block colours, the isometric renderer, or docs/pics/ingame*.png or type*.png:
 
     python promo/generator/landing_page.py
 
@@ -165,36 +165,13 @@ def make_set(name):
 # --- The pictures
 
 
-def make_pieces():
-    """Every building of the set, then its first 17 road pieces, 7 to a row, as index.html's data-from and data-count."""
-    def renders(folder, pattern):
-        return sorted(Path(folder).glob(pattern))
-
-    buildings, road_pieces = renders(paths.BUILDS_RENDERS, "0*.png"), renders(paths.ROADS_RENDERS, "[01]*.png")[:17]
-    if (len(buildings), len(road_pieces)) != (28, 17):
-        raise SystemExit(f"{len(buildings)} buildings and {len(road_pieces)} road pieces: index.html expects 28 and 17.")
-    cell, across = 200, 7
-    pieces = buildings + road_pieces
-    sheet = Image.new("RGBA", (across * cell, -(-len(pieces) // across) * cell))
-    for index, path in enumerate(pieces):
-        image = Image.open(path).convert("RGBA")
-        image = image.crop(image.getchannel("A").getbbox())
-        scale = min(184 / image.width, 184 / image.height, 1.6)
-        image = image.resize((round(image.width * scale), round(image.height * scale)), Image.LANCZOS)
-        left, top = index % across * cell, index // across * cell
-        sheet.paste(image, (left + cell // 2 - image.width // 2, top + 192 - image.height), image)
-    save_webp(sheet, "pieces.webp", quality=88)
-
-
-def make_town(scene_pictures):
-    for picture, name in (("grid", "town-roads"), ("city-preview", "town-layout"), ("city-render", "town")):
-        save_webp(Image.open(scene_pictures / f"{picture}.png"), f"{name}.webp", lossless=True)
-
-
 def make_photos():
     for number in range(1, 5):
         photo = Image.open(ROOT / "docs" / "pics" / f"ingame{number}.png").convert("RGB")
         save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
+    for name, picture in (("mark-one", "type1"), ("mark-three", "type2")):
+        photo = Image.open(ROOT / "docs" / "pics" / f"{picture}.png").convert("RGB")
+        save_webp(photo.resize((1400, round(1400 * photo.height / photo.width)), Image.LANCZOS), f"{name}.webp", PHOTOS, quality=80)
 
 
 # --- The ground: 16-pixel blocks, in the app icon's colours
@@ -316,11 +293,8 @@ def main():
     shutil.rmtree(RENDERED, ignore_errors=True)
     RENDERED.mkdir(parents=True)
     for name, scene in SETS.items():
-        pictures = replay_scenes.replay(scene, scenes[scene])
+        replay_scenes.replay(scene, scenes[scene])
         make_set(name)
-        if name == "medieval":
-            make_pieces()
-            make_town(pictures)
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
     PHOTOS.mkdir(exist_ok=True)

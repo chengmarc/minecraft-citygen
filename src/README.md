@@ -105,8 +105,8 @@ from extraction to export, its position turning with its tile.
 
 ## In-world asset conventions
 
-Each asset is a cuboid between a **gold** and a **diamond** block at opposite corners, with an **emerald** beside the
-gold at ground level. An asset with malformed markers is skipped, not repaired.
+Each asset is a cuboid between a **gold** block at its bottom south-east corner and a **diamond** at its top north-west
+one, with an **emerald** beside the gold at ground level. An asset with malformed markers is skipped, not repaired.
 
 **Roads and fill props**, inside the road area: one cuboid each, named by the sign one block above the emerald (e.g.
 `02_big_2x2_I`). The first two characters decide what it is:
