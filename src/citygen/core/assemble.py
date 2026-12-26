@@ -129,7 +129,8 @@ def assemble_city(seed, roads, placements, catalog_meta, road_pieces, builds_dir
     pieces in ``builds_dir``, and every empty lot cell filled from ``road_pieces``' fill props and ground fill, all
     seated on one ground plane.
 
-    ``stage(n)`` as each of its three stages starts: the buildings, the grid, the lot fill. Returns ``(grid, palette,
+    ``stage(n)`` as each of its three stages starts: the buildings (a fraction more after each one, as they take the
+    longest), the grid, the lot fill. Returns ``(grid, palette,
     ground, block_entities)``, ``ground`` being the plane's height in the grid.
     """
     ground = _city_ground_y(placements, catalog_meta)
@@ -139,7 +140,7 @@ def assemble_city(seed, roads, placements, catalog_meta, road_pieces, builds_dir
     road_y0 = _seat_y(ground_y, roads.ground_offset)
 
     stage(0)
-    instances, building_top = _assemble_instances(seed, placements, catalog_meta, ground_y, builds_dir)
+    instances, building_top = _assemble_instances(seed, placements, catalog_meta, ground_y, builds_dir, stage)
 
     stage(1)
     fillers, ground_fill_tile = road_pieces.fill_props, road_pieces.ground_fill
@@ -161,11 +162,14 @@ def _seat_y(ground_y, ground_offset):
     return ground_y - ground_offset
 
 
-def _assemble_instances(seed, placements, catalog_meta, ground_y, builds_dir):
-    """Rotate and position each placed building; return (instances, tallest building top)."""
+def _assemble_instances(seed, placements, catalog_meta, ground_y, builds_dir, stage):
+    """Rotate and position each placed building; return (instances, tallest building top). ``stage(done)`` as it goes,
+    ``done`` being the share of their blocks, 0 to 1."""
     height_rng = stack_height_rng(seed)
     instances = []
     building_top = 0
+    blocks = reported = 0
+    total = sum(p.building.width * p.building.depth * sum(catalog_meta[p.building.num]["pieces"].values()) for p in placements)
     for placement in placements:
         building = placement.building
         entry = catalog_meta[building.num]
@@ -177,6 +181,10 @@ def _assemble_instances(seed, placements, catalog_meta, ground_y, builds_dir):
         y0 = _seat_y(ground_y, int(entry.get("ground_offset", _CITY_GROUND_Y)))
         instances.append((tile, px, pz, y0))
         building_top = max(building_top, y0 + tile.height)
+        blocks += building.width * building.depth * sum(entry["pieces"].values())
+        if blocks - reported >= total / 100:
+            reported = blocks
+            stage(min(blocks / total, 0.999))   # short of 1, which is the next stage
     return instances, building_top
 
 

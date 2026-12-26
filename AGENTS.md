@@ -32,8 +32,7 @@ under the same number.
 
 In this order; the first two are the big ones.
 
-1. **The layering animation in the app.** Apply the landing page's layering animation (index.html, `src/site/`) to
-   the app's window (`src/citygen/gui/static/`).
+1. **The layering animation in the app.** Done on 2026-12-26: the city goes up on the Build tab as it's built.
 2. **A visual revamp.** The site currently looks like AI slop. Use real, non-AI images as backgrounds, such as
    in-game screenshots.
 3. **Links.** Update the Minecraft Forum and Planet Minecraft pages, and make citygen.chengmarc.com the website

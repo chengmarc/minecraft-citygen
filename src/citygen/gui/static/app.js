@@ -236,12 +236,21 @@ async function start() {
   });
 
   Object.assign(citygen.handlers, {
-    progress: (payload) => runs[payload.tab].progressEvent(payload),
+    progress: (payload) => {
+      if (payload.tab === "build" && !("step" in payload)) viewers["city-render"].clear();   // for the new city
+      runs[payload.tab].progressEvent(payload);
+    },
     // What a run has so far: images ready early, and Extract's pieces as each one is rendered.
     partial: (payload) => {
       for (const [name, image] of Object.entries(payload.images)) {
         if (image.src) shows[payload.tab][name].load(image);
       }
+    },
+    // Build's city, to put up as the run goes.
+    scene: (payload) => {
+      const run = runs[payload.tab];
+      shows[payload.tab][payload.viewer].startScene(payload, () => (run.running ? run.progress.value / 100 : 1))
+        .catch((error) => console.warn(error));   // the build goes on without it
     },
     piece: (payload) => {
       if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
@@ -250,7 +259,10 @@ async function start() {
       for (const [name, image] of Object.entries(payload.images)) shows[payload.tab][name].load(image);
       runs[payload.tab].done();
     },
-    failed: (payload) => runs[payload.tab].failed(payload),
+    failed: (payload) => {
+      Object.values(shows[payload.tab]).forEach((viewer) => viewer.stopScene());
+      runs[payload.tab].failed(payload);
+    },
     finished: (payload) => {
       runs[payload.tab].finished();
       setGates(payload.gates);

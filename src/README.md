@@ -33,6 +33,7 @@ file formats and renderers they use in `tools/`.
 | [markers.py](citygen/core/markers.py)                                                                                                                              | Finding assets in a world by their marker blocks, and copying them out                                                               |
 | [road_pieces.py](citygen/core/road_pieces.py)                                                                                                                      | The extracted road pieces by kind: network tiles, fill props, the ground fill (`18`)                                                 |
 | [assemble.py](citygen/core/assemble.py)                                                                                                                            | The city as one voxel grid: the road grid, seated buildings, lot fill                                                                |
+| [core/city_scene.py](citygen/core/city_scene.py) | The city as pictures of its pieces and where each goes, which the Build tab puts up while it builds ([viewer/scene.js](citygen/gui/static/viewer/scene.js)) |
 | **tools/**                                                                                                                                                         |                                                                                                                                      |
 | [schem.py](citygen/tools/schem.py)                                                                                                                                 | Sponge v3 `.schem` read/write, tile rotation, the voxel grids tiles are stamped into                                                 |
 | [catalog.py](citygen/tools/catalog.py)                                                                                                                             | The building catalog (`buildings.json`), its pieces, and a building assembled from them                                              |
@@ -67,7 +68,7 @@ language files name the bar's segments by the same codes (`TEXT.segments`).
 |---|---|---|
 | Extract | `step1_extract.run(save, road_box, build_types, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, `scan_builds`, `build_pieces`, `build_sheet` |
 | Preview | `step2_preview.run(seed, algo, progress)` | `road_pieces`, `build_pieces`, `road_layout`, `city_layout` |
-| Build | `step3_build.run(seed, algo, save, progress)` | `construct` (eight steps, `step3_build.CONSTRUCT_STEPS`), `render`, `world` |
+| Build | `step3_build.run(seed, algo, save, progress, planned)` | `construct` (eight steps, `step3_build.CONSTRUCT_STEPS`), `render`, `world` |
 
 Every run reads and writes `appdata/`, so runs go one at a time. Preview and Build stay disabled until extraction's two
 contact sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and

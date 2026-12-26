@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import re
 import tempfile
 import unittest
@@ -252,7 +253,7 @@ class BuildTests(_ApiTestCase):
     def test_build_run_exports_city_using_the_selected_source_world(self):
         calls = []
 
-        def fake_build(seed, algo, save, on_progress):
+        def fake_build(seed, algo, save, on_progress, planned):
             calls.append((seed, algo, save))
             on_progress("construct", 5, 8)
             on_progress("world", 1, 1)
@@ -270,28 +271,40 @@ class BuildTests(_ApiTestCase):
         self.assertEqual(self.event_names()[-2:], ["done", "finished"])
 
 
-class BuildBlueprintTests(_ApiTestCase):
-    def test_the_previewed_city_stands_in_until_the_render(self):
-        state = {**form_module.default_state(), "seed": "9"}
+class BuildSceneTests(_ApiTestCase):
+    def build(self, **patches):
+        """A build that gets as far as its plan, with the scene's own work stubbed out."""
+        def fake_build(seed, algo, save, on_progress, planned):
+            planned("network", "placements", "catalog", "road pieces")
+
         with (
-            mock.patch.object(step3_build, "run"),
-            mock.patch.object(city_tabs_module, "image", return_value={"src": "/files/03_preview/city/seed_9.png?v=1"}),
+            tempfile.TemporaryDirectory() as folder,
+            mock.patch.object(step3_build, "run", side_effect=fake_build),
+            mock.patch.multiple(
+                city_tabs_module, CITY_SCENE=folder, BUILD_CATALOG=__file__,
+                city_scene_path=lambda seed: os.path.join(folder, f"seed_{seed}.json"),
+                file_url=lambda path: f"/files/{os.path.basename(path)}",
+                piece_pictures=mock.Mock(), pack=mock.Mock(return_value=(mock.Mock(), {})),
+                **{"plan_scene": mock.Mock(return_value={"items": []}), **patches},
+            ),
         ):
-            self.api.run_build(state)
+            self.api.run_build({**form_module.default_state(), "seed": "9"})
 
-        partial = self.last("partial")
-        self.assertEqual(partial["tab"], "build")
-        self.assertTrue(partial["images"]["city"]["blueprint"])
+    def test_the_city_goes_up_from_the_builds_own_plan(self):
+        plan_scene = mock.Mock(return_value={"items": []})
+        self.build(plan_scene=plan_scene)
 
-    def test_no_blueprint_without_a_preview_of_this_seed(self):
-        state = {**form_module.default_state(), "seed": "9"}
-        with (
-            mock.patch.object(step3_build, "run"),
-            mock.patch.object(city_tabs_module, "image", return_value={"missing": "seed_9.png"}),
-        ):
-            self.api.run_build(state)
+        plan_scene.assert_called_once_with(9, "network", "placements", "catalog", "road pieces", {})
+        self.assertEqual(self.last("scene"), {
+            "tab": "build", "viewer": "city", "plan": "/files/seed_9.json", "sheet": "/files/pieces.png",
+        })
 
-        self.assertNotIn("partial", self.event_names())
+    def test_a_build_goes_on_without_it(self):
+        with mock.patch("traceback.print_exc"):
+            self.build(plan_scene=mock.Mock(side_effect=RuntimeError("no scene")))
+
+        self.assertNotIn("scene", self.event_names())
+        self.assertEqual(self.event_names()[-2:], ["done", "finished"])
 
 
 class WarmUpTests(unittest.TestCase):
@@ -416,8 +429,11 @@ class PageMirrorTests(unittest.TestCase):
         self.assertEqual(sorted(linked), sorted(present + shared))
 
     def test_construction_has_a_weight_per_step(self):
+        # A build's shares of the bar are percents of its time, so they add up to 100.
         weights = re.search(r"const CONSTRUCT_WEIGHTS = \[([^\]]*)\];", self.read("progress/steps.js")).group(1)
         self.assertEqual(len(weights.split(",")), step3_build.CONSTRUCT_STEPS)
+        rest = re.search(r"render: (\d+), world: (\d+),", self.read("progress/steps.js")).groups()
+        self.assertEqual(sum(map(int, [*weights.split(","), *rest])), 100)
 
     def test_the_language_files_word_every_construction_step(self):
         self.assertEqual(len(_language("en")["stepDetails"]["build"]["construct"]), step3_build.CONSTRUCT_STEPS)

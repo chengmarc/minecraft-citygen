@@ -123,7 +123,7 @@ def test_preview_writes_the_road_layout_before_the_city_layout(monkeypatch, tmp_
 def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(monkeypatch, tmp_path):
     calls = []
 
-    def fake_construct(seed, algo, data_version, step):
+    def fake_construct(seed, algo, data_version, step, planned):
         calls.append(("construct", seed, data_version))
         step(0)
         step(step3_build.CONSTRUCT_STEPS)

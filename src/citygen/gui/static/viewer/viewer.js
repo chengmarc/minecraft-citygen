@@ -51,7 +51,7 @@ class ImageViewer {
 
   setMessage(message) {
     this.clearGallery();
-    this.root.classList.remove("blueprint");
+    this.clearScene();
     this.size = null;
     this.layer.hidden = true;
     this.img.removeAttribute("src");
@@ -69,8 +69,13 @@ class ImageViewer {
     translate(this.placeholder);
   }
 
-  /** Show ``{src}``, or say it's ``{missing}``; resolves once it's on screen. A ``blueprint`` image is a faded
-   *  stand-in, a scan sweeping over it, until the real one replaces it.
+  /** Nothing but sky. */
+  clear() {
+    this.setMessage("");
+    this.placeholder.hidden = true;
+  }
+
+  /** Show ``{src}``, or say it's ``{missing}``; resolves once it's on screen.
    *
    *  A picture the size of the one showing (the next preview, the same layout drawn again) swaps in where it is,
    *  keeping the zoom and the pan; another size is fitted to the viewer and fades in. */
@@ -88,12 +93,13 @@ class ImageViewer {
       return false;
     }
     const size = { width: next.naturalWidth, height: next.naturalHeight };
+    await this.scene?.finish();   // a city going up is let land first; its render then takes its place
     const keepView = this.hasImage() && size.width === this.size.width && size.height === this.size.height;
     this.clearGallery();
-    this.root.classList.toggle("blueprint", Boolean(payload.blueprint));
     if (!keepView) this.layer.classList.add("loading");
     this.img.src = payload.src;
     await this.img.decode().catch(() => {});   // decoded already: ready to paint at once
+    this.clearScene();
     this.size = size;
     if (keepView) return true;
     this.placeholder.hidden = true;
@@ -102,6 +108,38 @@ class ImageViewer {
     this.fit();
     requestAnimationFrame(() => this.layer.classList.remove("loading"));   // fade the new image in
     return true;
+  }
+
+  /** Put a city up as its build goes: ``{plan, sheet}`` are its files' addresses, ``progress()`` how far the build is,
+   *  0 to 1. If it can't, what's on show stays. */
+  async startScene({ plan, sheet }, progress) {
+    const pictures = new Image();
+    pictures.src = sheet;
+    const [answer] = await Promise.all([fetch(plan), pictures.decode()]);
+    if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
+    const scene = new CityScene(await answer.json(), pictures, progress);
+    this.clearGallery();
+    this.clearScene();
+    this.scene = scene;
+    this.img.hidden = true;
+    this.layer.prepend(scene.element);
+    this.size = { width: scene.width, height: scene.height };
+    this.placeholder.hidden = true;
+    this.layer.hidden = false;
+    this.root.classList.add("has-image");
+    this.fit();
+  }
+
+  /** The build failed: the city stays as far as it got. */
+  stopScene() {
+    this.scene?.stop();
+  }
+
+  clearScene() {
+    this.scene?.stop();
+    this.scene?.element.remove();
+    this.scene = null;
+    this.img.hidden = false;
   }
 
   /** The ``index``-th (from 1) piece a run has rendered, added to a gallery that grows while it renders the rest.
@@ -114,7 +152,7 @@ class ImageViewer {
       this.root.insertBefore(this.gallery, $(".viewer-caption", this.root));
       this.layer.hidden = true;
       this.placeholder.hidden = true;
-      this.root.classList.remove("has-image", "blueprint");
+      this.root.classList.remove("has-image");
     }
     const tile = document.createElement("img");
     tile.alt = "";

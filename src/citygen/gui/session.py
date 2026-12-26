@@ -11,8 +11,9 @@ word them):
 - ``finished``: after either, with every tab's gate.
 
 On the way, a run can show what it has so far: ``partial`` swaps in images that are
-ready early (Preview's road layout, Build's blueprint), and ``piece`` adds one
-rendered piece to a viewer's growing gallery (Extract).
+ready early (Preview's road layout), ``piece`` adds one
+rendered piece to a viewer's growing gallery (Extract), and ``scene`` puts a city
+up as its build goes.
 """
 
 from __future__ import annotations
@@ -53,12 +54,16 @@ class Runner:
         return tab in self._running
 
     def show(self, tab, images):
-        """Images a run has ready before it's done: ``{viewer: image}``, an image marked ``blueprint`` as a stand-in."""
+        """Images a run has ready before it's done: ``{viewer: image}``."""
         self._emit("partial", {"tab": tab, "images": images})
 
     def piece(self, tab, viewer, index, image):
         """The ``index``-th (from 1) piece a run has rendered, for ``viewer``'s gallery; the first starts it afresh."""
         self._emit("piece", {"tab": tab, "viewer": viewer, "index": index, **image})
+
+    def scene(self, tab, viewer, plan, sheet):
+        """A city for ``viewer`` to put up as the run goes: the addresses of its plan and its pieces' pictures."""
+        self._emit("scene", {"tab": tab, "viewer": viewer, "plan": plan, "sheet": sheet})
 
     def start(self, tab, job, *, on_success):
         """Run ``job(report)``; ``report(step, completed, total, detail=None)`` is the run's progress, by step code.

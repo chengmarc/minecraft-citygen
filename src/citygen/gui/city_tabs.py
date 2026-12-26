@@ -6,14 +6,19 @@ the one you build.
 
 from __future__ import annotations
 
+import json
 import os
 import random
+import traceback
 
 from citygen import step2_preview, step3_build
+from citygen.core.city_scene import pack, piece_pictures, plan_scene
 from citygen.gui import files
 from citygen.gui.form import build_algo, ConfigError, default_state, form_values
-from citygen.gui.server import image
-from citygen.paths import city_preview_path, city_render_path, grid_preview_path, SAVES
+from citygen.gui.server import file_url, image
+from citygen.paths import (
+    BUILD_CATALOG, BUILDS_SCHEM, city_preview_path, city_render_path, CITY_SCENE, city_scene_path, grid_preview_path, SAVES,
+)
 
 SEED_MAX = 2_147_483_647
 
@@ -35,6 +40,7 @@ class CityTabs:
         self._settings = settings
         self._runner = runner
         self._world_path = world_path
+        self._pictures = None   # the extracted pieces' pictures: (the extraction they're of, their places on the sheet)
 
     def state(self):
         saved = self._settings.get("algo") or default_state()
@@ -95,15 +101,30 @@ class CityTabs:
         save = self._world_path()
 
         def job(report):
-            step3_build.run(int(seed), algo, save, report)
+            step3_build.run(int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan))
             return seed
 
         self._runner.start("build", job, on_success=lambda seed: {"images": {"city": image(city_render_path(seed))}})
-        # The city as previewed, standing in until it's rendered (if this seed's preview is still there).
-        blueprint = image(city_preview_path(seed))
-        if "src" in blueprint:
-            self._runner.show("build", {"city": {**blueprint, "blueprint": True}})
         return {}
+
+    def _show_scene(self, seed, network, placements, catalog, road_pieces):
+        """Have the page put the city up while the build runs. It's only to watch: whatever goes wrong, the build goes
+        on, and shows its render at the end."""
+        try:
+            os.makedirs(CITY_SCENE, exist_ok=True)
+            extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
+            sheet = os.path.join(CITY_SCENE, "pieces.png")
+            if self._pictures is None or self._pictures[0] != extraction or not os.path.exists(sheet):
+                picture, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
+                picture.save(sheet, compress_level=1)
+                self._pictures = extraction, places
+            plan = city_scene_path(seed)
+            with open(plan, "w", encoding="utf-8") as fh:
+                json.dump(plan_scene(seed, network, placements, catalog, road_pieces, self._pictures[1]), fh,
+                          separators=(",", ":"))
+            self._runner.scene("build", "city", file_url(plan), file_url(sheet))
+        except Exception:
+            traceback.print_exc()
 
     def open_worlds_folder(self):
         """Open the exported-worlds folder so the user can copy a world into saves/."""

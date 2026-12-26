@@ -24,28 +24,20 @@ import random
 import shutil
 from pathlib import Path
 
-import numpy as np
 from PIL import Image
 
 import replay_scenes   # it also puts src/ on sys.path
 from citygen import paths
-from citygen.core.assemble import _schem_offsets
+from citygen.core.city_scene import pack, piece_pictures
 from citygen.core.road_pieces import load_road_pieces
 from citygen.gui import files
-from citygen.settings import CELL
-from citygen.tools import blocks
-from citygen.tools.catalog import piece, read_catalog
-from citygen.tools.render_isometric import (
-    cells_to_grid, ISO_MARGIN, render_grid_visible_iso,
-)
-from citygen.tools.schem import rot_tile, Tile
+from citygen.tools.catalog import read_catalog
 
 ROOT = Path(__file__).resolve().parents[2]
 RENDERED = ROOT / "src" / "site" / "rendered"
 BLOCKS = ROOT / "src" / "site" / "blocks"
 PHOTOS = ROOT / "src" / "site" / "photos"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
-ATLAS_WIDTH = 2400
 
 
 def save_webp(image, name, folder=RENDERED, **options):
@@ -54,100 +46,11 @@ def save_webp(image, name, folder=RENDERED, **options):
 
 # --- The building sets
 
-_RIM = "site:rim"   # a stand-in block around a building's buried rows, erased from its sprite
-_RIM_SHADES = (255, 214, 183)   # its colour's red and blue on the renderer's three faces
-blocks.COLORS[_RIM] = (255, 0, 255)
-
-
-def sprite(tile, buried=0):
-    """``tile`` at the scale the app renders a city in, as (image, dx, dy) from its back corner at its foot.
-
-    The lowest ``buried`` rows are under the ground, so what would show of their two near sides is left out. None if
-    the tile is all air.
-    """
-    width, height, length, states, grid = cells_to_grid(tile.cells)
-    if not grid.any():
-        return None
-    if buried:
-        rim = max(states) + 1
-        states[rim] = _RIM
-        rimmed = np.zeros((height, length + 1, width + 1), np.int32)
-        rimmed[:, :length, :width] = grid
-        rimmed[:buried, length, :] = rim
-        rimmed[:buried, :, width] = rim
-        grid, length = rimmed, length + 1
-    image = render_grid_visible_iso(grid, states)
-    if buried:
-        pixels = np.array(image)
-        red, green, blue = (pixels[..., channel] for channel in range(3))
-        pixels[(green == 0) & (red == blue) & np.isin(red, _RIM_SHADES)] = 0
-        image = Image.fromarray(pixels)
-    box = image.getchannel("A").getbbox()
-    return image.crop(box), box[0] - (ISO_MARGIN + length * 2), box[1] - (ISO_MARGIN + height * 3)
-
-
-def set_sprites(roads, catalog):
-    """Every sprite of the extracted set, by the key planner.js asks for it with."""
-    sprites = {}
-
-    def add(key, tile, buried=0):
-        made = sprite(tile, buried)
-        if made:
-            sprites[key] = made
-
-    def add_turns(key, tile, buried=0):
-        for turn in range(4):
-            add(f"{key}/{turn}", rot_tile(tile, turn), buried)
-
-    offsets = _schem_offsets(roads.tiles)
-    for prefix, tile in roads.tiles.items():   # one sprite per cell, so a crossing can cover part of an avenue
-        for turn in range(4):
-            turned = rot_tile(tile, (turn - offsets[prefix]) % 4)
-            for z in range(turned.length // CELL):
-                for x in range(turned.width // CELL):
-                    cells = [[row[x * CELL:(x + 1) * CELL] for row in layer[z * CELL:(z + 1) * CELL]]
-                             for layer in turned.cells]
-                    add(f"r{prefix}/{turn}/{x}{z}", Tile(CELL, turned.height, CELL, cells))
-    for index, prop in enumerate(roads.fill_props):
-        add_turns(f"f{index}", prop)
-    ground = roads.ground_fill   # a small pattern, repeated over the cell
-    add("g", Tile(CELL, ground.height, CELL, [
-        [[layer[z % ground.length][x % ground.width] for x in range(CELL)] for z in range(CELL)]
-        for layer in ground.cells
-    ]))
-    for number, entry in catalog.items():
-        for part in entry["pieces"]:
-            buried = min(entry["ground_offset"] + 1, entry["pieces"][part]) if part in ("whole", "bottom") else 0
-            add_turns(f"b{number}{part[0]}", piece(paths.BUILDS_SCHEM, number, part), buried)
-    return sprites
-
-
-def pack(sprites):
-    """The sprites on one sheet, each picture once, and {key: [x, y, width, height, dx, dy]}."""
-    index_of, pictures, which = {}, [], {}
-    for key, (image, dx, dy) in sprites.items():
-        index = index_of.setdefault((image.size, image.tobytes()), len(pictures))
-        if index == len(pictures):
-            pictures.append(image)
-        which[key] = index, dx, dy
-    corners = {}
-    x = y = row = 0
-    for index in sorted(range(len(pictures)), key=lambda i: -pictures[i].height):
-        width, height = pictures[index].size
-        if x + width + 1 > ATLAS_WIDTH:
-            x, y, row = 0, y + row + 1, 0
-        corners[index] = x, y
-        x, row = x + width + 1, max(row, height)
-    sheet = Image.new("RGBA", (ATLAS_WIDTH, y + row))
-    for index, corner in corners.items():
-        sheet.paste(pictures[index], corner)
-    return sheet, {key: [*corners[index], *pictures[index].size, dx, dy] for key, (index, dx, dy) in which.items()}
-
 
 def make_set(name):
     """The set just extracted into appdata/, as the page's planner and drawing need it."""
     roads, catalog = load_road_pieces(paths.ROADS_SCHEM), read_catalog(paths.BUILD_CATALOG)
-    sheet, places = pack(set_sprites(roads, catalog))
+    sheet, places = pack(piece_pictures(roads, catalog, paths.BUILDS_SCHEM))
     save_webp(sheet, f"sprites-{name}.webp", lossless=True, quality=100)
     data = {
         "road_off": next(iter(roads.tiles.values())).ground_offset,

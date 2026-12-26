@@ -167,6 +167,7 @@ PREVIEW_CITY = _data_dir("03_preview", "city")
 
 CITY_SCHEM = _data_dir("04_city", "schem")
 CITY_RENDERS = _data_dir("04_city", "renders")
+CITY_SCENE = _data_dir("04_city", "scene")  # what the Build tab puts up while it runs: the pieces' pictures and the plan
 
 # Standalone MC worlds exported from the final city (one folder per seed).
 SAVES = _data_dir("05_world", "saves")
@@ -189,6 +190,10 @@ def city_preview_path(seed) -> str:
 
 def city_schem_path(seed) -> str:
     return str(Path(CITY_SCHEM) / f"seed_{seed}.schem")
+
+
+def city_scene_path(seed) -> str:
+    return str(Path(CITY_SCENE) / f"seed_{seed}.json")
 
 
 def city_render_path(seed) -> str:

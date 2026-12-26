@@ -8,12 +8,16 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Added
 
+- the city goes up on the Build tab while it's built: the land floats up, streets and all, and the
+  buildings come down onto it, as far along as the build is, until the finished render takes its place
 - a square portfolio tile, `promo/out/portfolio.png`, for a job profile's portfolio
 - `promo/generator/render.py --no-store` draws just the social preview, the portfolio tile and
   `docs/app-icon.png`, in a few seconds, without the app's window
 
 ### Changed
 
+- the Build bar keeps up with the build: placing the buildings and writing the world, most of the time it
+  takes, report as they go, where the bar stood still at two thirds and then jumped to the end
 - a shorter README, with Demo, Description, marking and License sections
 - the Store listing and every designed image are in `promo/`, was `store-listing/`: the pages and
   `render.py` that draw them in `promo/generator/`, the listing's text, `SUBMISSION.md` and

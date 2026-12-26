@@ -39,8 +39,10 @@ TARGET_GROUND_Y = 64  # world Y the city ground plane is seated at
 
 WORLD_ICON_SIZE = 64  # icon.png edge MC shows in the save list
 
-# Coarse progress steps a world export reports (read, compose, encode, level, done).
-WORLD_WRITE_STEPS = 4
+# What a world export reports is a share of its time, in percent: reading the schematic, composing the chunks (most of
+# it, chunk by chunk), encoding the regions, then level.dat.
+WORLD_WRITE_STEPS = 100
+_COMPOSING, _ENCODING, _LEVEL = 23, 91, 99
 
 
 def _noop(*_args, **_kwargs):
@@ -226,7 +228,7 @@ def write_world(
     Returns a small summary.
     """
     progress = progress or _noop
-    progress(1, WORLD_WRITE_STEPS, "Composing chunks")
+    progress(_COMPOSING, WORLD_WRITE_STEPS, "Composing chunks")
     air_idx = np.array([i for i, s in inv.items() if is_air(s)], dtype=grid.dtype)
     mask = ~np.isin(grid, air_idx) if air_idx.size else np.ones(grid.shape, bool)
     ys, zs, xs = np.nonzero(mask)
@@ -260,7 +262,12 @@ def write_world(
     starts = list(np.nonzero(chunk_break)[0]) + [n]
 
     regions = {}
+    reported = _COMPOSING
     for i in range(len(starts) - 1):
+        percent = _COMPOSING + (_ENCODING - _COMPOSING) * i // (len(starts) - 1)
+        if percent > reported:
+            reported = percent
+            progress(percent, WORLD_WRITE_STEPS, "Composing chunks")
         s, e = starts[i], starts[i + 1]
         ccx, ccz = int(cx_o[s]), int(cz_o[s])
 
@@ -282,12 +289,12 @@ def write_world(
         compound = _chunk_nbt(ccx, ccz, sy_lo, sy_hi, sections_by_sy, heights, be_list, data_version)
         regions.setdefault((ccx >> 5, ccz >> 5), {})[(ccx, ccz)] = compound
 
-    progress(2, WORLD_WRITE_STEPS, "Encoding regions")
+    progress(_ENCODING, WORLD_WRITE_STEPS, "Encoding regions")
     region_dir = region_dir or os.path.join(out_dir, "region")
     for (rx, rz), chunks in regions.items():
         _write_region(os.path.join(region_dir, f"r.{rx}.{rz}.mca"), chunks)
 
-    progress(3, WORLD_WRITE_STEPS, "Writing level.dat")
+    progress(_LEVEL, WORLD_WRITE_STEPS, "Writing level.dat")
     spawn = (anchor_x + origin[0], anchor_top + base_y + 1, anchor_z + origin[1])
     _write_level_dat(out_dir, data_version, spawn, source_world, world_name)
     if icon_path:

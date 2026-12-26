@@ -1,5 +1,5 @@
 /* The image viewer (viewer.js): a sky that stays put under a zoomed, dragged picture, with its placeholder, caption,
-   zoom tools, the gallery of a run's pieces, the blueprint stand-in, and the region map's chunks popping in. */
+   zoom tools, the gallery of a run's pieces, a city going up, and the region map's chunks popping in. */
 
 /* --- Viewers: a sky that stays put while the image is zoomed or dragged across it. */
 .viewer {
@@ -73,18 +73,6 @@
 }
 @keyframes piece-in { from { opacity: 0; transform: translateY(8px) scale(0.85); } }
 
-/* A blueprint: the city as previewed, faded, with a scan sweeping down it, while the real one is built. */
-.viewer.blueprint .viewer-layer img { filter: saturate(0.3) opacity(0.55); }
-.viewer.blueprint::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent, rgba(255, 255, 255, 0.55) 50%, transparent) no-repeat 0 -40% / 100% 40%;
-  pointer-events: none;
-  animation: scan 2.6s ease-in-out infinite;
-}
-@keyframes scan { to { background-position: 0 140%; } }
-
 /* Empty: what this viewer will show, and what makes it. */
 .viewer-placeholder {
   position: absolute;
@@ -131,3 +119,7 @@
 }
 .viewer-tools button:hover { background: rgba(47, 82, 116, 0.1); }
 .viewer-tools output { min-width: 46px; color: var(--sky-text); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* A city going up as it's built (scene.js): what has landed, and over it what's moving. */
+.scene canvas { display: block; }
+.scene canvas + canvas { position: absolute; top: 0; left: 0; }

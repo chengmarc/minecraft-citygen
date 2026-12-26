@@ -7,13 +7,16 @@
 
 "use strict";
 
-// Construction reports each of its eight steps (citygen.step3_build.CONSTRUCT_STEPS) by index as it starts it;
+// Construction reports each of its eight steps (citygen.step3_build.CONSTRUCT_STEPS) by index as it starts it,
+// and a fraction more on the way to the next;
 // the language files word each one (TEXT.stepDetails.build.construct).
-const CONSTRUCT_WEIGHTS = [1, 1, 1, 1, 22, 4, 4, 16];
+const CONSTRUCT_WEIGHTS = [1, 1, 1, 1, 23, 5, 4, 17];
 
 // Between reports the bar creeps toward the next milestone: up to ``headroom`` of the way there, moving every ``tickMs``
 // by this share of what's left.
+// A long stretch with nothing to report is crept over more slowly, so the bar doesn't get there early and stand still.
 const CREEP_RATE = 0.10;
+const CREEP_SHARE = 0.4;   // percent of the run a tick, at most
 
 const RUN_STEPS = {
   extract: {
@@ -28,7 +31,7 @@ const RUN_STEPS = {
   },
   build: {
     weights: {
-      ...Object.fromEntries(CONSTRUCT_WEIGHTS.map((weight, n) => [`construct.${n}`, weight])), render: 5, world: 45,
+      ...Object.fromEntries(CONSTRUCT_WEIGHTS.map((weight, n) => [`construct.${n}`, weight])), render: 7, world: 40,
     },
     // Construction's eight steps grouped: road network and grid; catalog and placements; assembly, voxels and trees;
     // the schematic. Then the render and the world export.
@@ -71,16 +74,23 @@ function stepPosition(run, index, completed, total) {
 }
 
 /** A run's report on tab ``tab``, as the bar's milestone: ``{value, softTarget, tickMs, creepRate, detail}``.
- *  Construction reports ``completed`` as the index of the step it's starting, out of eight. */
+ *  Construction reports ``completed`` as the index of the step it's in, out of eight, and how far through it. */
 function runReport(tab, { step, completed, total }) {
   const run = RUN_STEPS[tab];
   const steps = Object.keys(run.weights);
   const creep = { tickMs: run.tickMs, creepRate: CREEP_RATE };
+  const moving = (position) => {
+    const ahead = (position.softTarget ?? position.value) - position.value;
+    return { ...position, ...creep, creepRate: Math.min(CREEP_RATE, CREEP_SHARE / Math.max(ahead, 1)) };
+  };
   if (step === "construct") {
     const done = completed >= CONSTRUCT_WEIGHTS.length;
-    const index = steps.indexOf(`construct.${Math.min(completed, CONSTRUCT_WEIGHTS.length - 1)}`);
-    return { ...stepPosition(run, index, done ? 1 : 0, 1), ...creep, detail: done ? null : TEXT.stepDetails.build.construct[completed] };
+    const current = Math.min(Math.floor(completed), CONSTRUCT_WEIGHTS.length - 1);
+    const index = steps.indexOf(`construct.${current}`);
+    const position = stepPosition(run, index, done ? 1 : completed - current, 1);
+    if (completed > current) position.softTarget = null;   // it's being told how far it is
+    return { ...moving(position), detail: done ? null : TEXT.stepDetails.build.construct[current] };
   }
   const shown = tab === "preview" ? TEXT.stepDetails.preview[step] : null;
-  return { ...stepPosition(run, steps.indexOf(step), completed, total), ...creep, detail: shown };
+  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail: shown };
 }

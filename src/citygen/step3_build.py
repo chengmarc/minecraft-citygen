@@ -25,14 +25,15 @@ from citygen.tools.world_writer import schem_to_world
 CONSTRUCT_STEPS = 8
 
 
-def run(seed, algo, save, progress):
+def run(seed, algo, save, progress, planned=None):
     """Build the city of ``seed`` under ``algo``, render it, and write it into a copy of the ``save`` world.
 
     The city is stamped with the source world's version (see ``source_data_version``). ``progress(step, completed,
-    total)`` reports ``construct`` (whose ``completed`` is the index of the step it's starting), ``render``, then
-    ``world``.
+    total)`` reports ``construct`` (whose ``completed`` is the index of the step it's starting,
+    or on its way to the next, a fraction more), ``render``, then
+    ``world``. ``planned`` is :func:`construct`'s.
     """
-    construct(seed, algo, source_data_version(save), lambda n: progress("construct", n, CONSTRUCT_STEPS))
+    construct(seed, algo, source_data_version(save), lambda n: progress("construct", n, CONSTRUCT_STEPS), planned)
     progress("render", 0, 1)
     render(seed)
     progress("render", 1, 1)
@@ -50,11 +51,13 @@ def render(seed):
     image.save(out)
 
 
-def construct(seed, algo, data_version, step):
-    """Compose the city's voxel grid and write it as ``city_schem_path(seed)``; ``step(n)`` as step ``n`` starts.
+def construct(seed, algo, data_version, step, planned=None):
+    """Compose the city's voxel grid and write it as ``city_schem_path(seed)``; ``step(n)`` as step ``n`` starts,
+    and ``step(n + share)`` along the longest, the buildings.
 
     The steps: the road network, the road grid, the building catalog, the placements, then (in ``assemble_city``) the
-    buildings, the voxel grid and the lot fill, and last the schematic.
+    buildings, the voxel grid and the lot fill, and last the schematic. ``planned(network, placements, catalog, road
+    pieces)`` is called once it's known what goes where, before the long part.
     """
     step(0)
     network = gen_networks(seed, make_size(algo.fine), algo)
@@ -68,6 +71,8 @@ def construct(seed, algo, data_version, step):
 
     step(3)
     _lots, placements = plan_city(seed, network, catalog_meta, algo)
+    if planned:
+        planned(network, placements, catalog_meta, road_pieces)
 
     grid, palette, ground, block_entities = assemble_city(
         seed, roads, placements, catalog_meta, road_pieces, BUILDS_SCHEM, lambda n: step(4 + n),

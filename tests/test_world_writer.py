@@ -305,3 +305,16 @@ class SchemToWorldTests(unittest.TestCase):
                 with self.subTest(source_world=source_world, out=out):
                     with self.assertRaisesRegex(ValueError, message):
                         world_writer.schem_to_world(schem, out, source_world=source_world, world_name=WORLD_NAME)
+
+
+def test_an_export_reports_its_share_of_the_way_as_it_goes(tmp_path, monkeypatch):
+    monkeypatch.setattr(world_writer, "_write_level_dat", lambda *args: None)
+    grid = np.ones((2, 80, 80), dtype=np.int16)   # five chunks a side
+    reports = []
+    world_writer.write_world(
+        grid, {0: "minecraft:air", 1: "minecraft:stone"}, [], str(tmp_path), 4903, 64, source_world="", world_name="",
+        region_dir=str(tmp_path), progress=lambda completed, total, _detail: reports.append(completed / total),
+    )
+
+    assert reports == sorted(reports) and reports[-1] == 1
+    assert max(after - before for before, after in zip(reports, reports[1:])) < 0.1
