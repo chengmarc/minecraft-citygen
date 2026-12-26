@@ -120,10 +120,10 @@ STAND_IN = """
     citygen.receive("scene", {
       tab: "build", viewer: "city", plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
     });
-    while (!document.querySelector(".scene .plan.city")) await fetch("/tick");
+    while (!document.querySelector(".city-scene .plan.city")) await fetch("/tick");
     if ("%(tab)s" === "build") {
       finish("build", { city: PICTURE("city-render") });
-      while (document.querySelector(".scene")) await fetch("/tick");
+      while (document.querySelector(".city-scene")) await fetch("/tick");
     }
     settle(1);
   }

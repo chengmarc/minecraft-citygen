@@ -32,7 +32,7 @@ file formats and renderers they use in `tools/`.
 | [markers.py](citygen/core/markers.py)                                                                                                                              | Finding assets in a world by their marker blocks, and copying them out                                                               |
 | [road_pieces.py](citygen/core/road_pieces.py)                                                                                                                      | The extracted road pieces by kind: network tiles, fill props, the ground fill (`18`)                                                 |
 | [assemble.py](citygen/core/assemble.py)                                                                                                                            | The city as one voxel grid: the road grid, seated buildings, lot fill                                                                |
-| [core/city_scene.py](citygen/core/city_scene.py) | The city as pictures of its pieces and where each goes, which the Build tab puts up while it builds ([viewer/scene.js](citygen/gui/static/viewer/scene.js)) |
+| [core/city_scene.py](citygen/core/city_scene.py) | The city as pictures of its pieces and where each goes, which the Build tab puts up while it builds ([shared/city.js](shared/city.js)) |
 | **tools/**                                                                                                                                                         |                                                                                                                                      |
 | [schem.py](citygen/tools/schem.py)                                                                                                                                 | Sponge v3 `.schem` read/write, tile rotation, the voxel grids tiles are stamped into                                                 |
 | [catalog.py](citygen/tools/catalog.py)                                                                                                                             | The building catalog (`buildings.json`), its pieces, and a building assembled from them                                              |
@@ -44,7 +44,7 @@ file formats and renderers they use in `tools/`.
 
 `src/` holds three things. The app: the `citygen` package, with `citygen/application.pyw`, its way in. The landing page,
 not part of the app: `index.html` and `site/`. And what both use: `app-icon.svg` and `shared/` (`tokens.css`, the
-colours; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
+colours, and `city.js`, how a city goes up piece by piece; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
 the page and what it shares go on the web (`.assetsignore`); `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py`

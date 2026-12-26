@@ -120,11 +120,11 @@
 .viewer-tools button:hover { background: rgba(47, 82, 116, 0.1); }
 .viewer-tools output { min-width: 46px; color: var(--sky-text); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
 
-/* A city: its plan, pale (plan.js); or while it's built, what has landed, and over it what's moving (scene.js). */
-.scene { position: relative; }
-.scene canvas { display: block; }
-.scene canvas + canvas { position: absolute; top: 0; left: 0; }
-.scene .plan { opacity: 0.35; }
+/* A city: its plan, pale (plan.js); or while it's built, what has landed, and over it what's moving (../shared/city.js). */
+.city-scene { position: relative; }
+.city-scene canvas { display: block; }
+.city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
+.city-scene .plan { opacity: 0.35; }
 /* A plan is its streets or the whole city, as its switch says; the other waits unseen, so switching is instant. */
 .viewer.planned .plan { transition: opacity 140ms; }
 .viewer.planned .streets, .viewer.planned.show-streets .city { opacity: 0; }
@@ -154,7 +154,7 @@
 .plan-switch button:hover { background: rgba(255, 255, 255, 0.8); }
 .plan-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* A city here casts no shadow: it would be worked out again at every step of a zoom or a drag, or of its going up. */
-.viewer:has(.scene) .viewer-canvas { filter: none; }
+.viewer:has(.city-scene) .viewer-canvas { filter: none; }
 /* Another city is on its way: this one can't be used, and if it takes more than a moment, says so. */
 .viewer.busy { cursor: progress; }
 .viewer-canvas { transition: opacity 160ms; }

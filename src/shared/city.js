@@ -1,49 +1,70 @@
-// A city going up in colour from an empty sky, as far along as its build is: the land floats up from the far corner to
-// the near one, and what stands on it comes down onto it. The pieces and where each goes are the build's own
-// (citygen.core.city_scene), at the scale and place of the city's render, which takes over at the end unnoticed. Before
-// it's built, a city is a plan (plan.js).
+// A city going up: the land floats up from below, and what stands on it comes down onto it. The app's Build tab and the
+// landing page both put their cities up with this. It's a plain script, not a module, so both can load it as it is.
 //
-// Two canvases share the picture's size: what has landed stays on one, and only what's moving is drawn again, on the
-// other, so a big city costs no more a frame than a small one.
+// A city here is ``{width, height, pictures, items}``, in pixels: ``pictures``, each piece's ``[x, y, width, height]`` on
+// the sheet, and ``items`` in drawing order, ``[when, land, parts]``: how much of the city stands before it does, 0 to 1,
+// and two flat lists of ``picture, x, y``, its land and what stands on it from the bottom up.
 
 "use strict";
 
-const SCENE = {
-  rise: 620, deep: 70,             // the land: how long it takes to float up (ms), and from how far below (px)
+/** How an item lands, in ms and pixels. */
+const LANDING = {
+  rise: 620, deep: 70,             // the land: how long it takes to float up, and from how far below
   late: 200, fall: 520, high: 260, // what stands on it: how long after, its fall, and from how high
   storey: 55,                      // each storey of a building lands this long after the one under it
-  follow: 900,                     // how smoothly the city follows the build: about how long it takes to catch up
-  early: 0.05,                     // it aims to stand this much of the build early, as it's always a little behind
-  finish: 1100,                    // how long what's left takes once the build is done
 };
 
-/** The pieces' pictures at ``url``, as a bitmap the graphics card keeps. Made once for each extraction: drawn from the
- *  image itself, a city would hold up the page for seconds. */
-let pieces = {};
-function loadPieces(url) {
-  if (pieces.url === url) return pieces.sheet;
+/** How a city follows its build. */
+const FOLLOWING = {
+  follow: 900,    // how smoothly: about how long it takes to catch up (ms); 0 to be exactly as far along
+  early: 0.05,    // it aims to stand this much of the build early, as it's always a little behind
+  finish: 1100,   // how long what's left takes once the build is done
+};
+
+/** Draw an item ``t`` ms after it started to land: ``draw(list, i, down, alpha)`` for each picture there is to see, at
+ *  ``i`` in its land or its parts, ``down`` pixels below its place. */
+function drawLanding([, land, parts], t, landing, draw) {
+  const up = Math.min(1, t / landing.rise);
+  for (let i = 0; i < land.length; i += 3) draw(land, i, landing.deep * (1 - up) ** 2.4, Math.min(1, up * 2.5));
+  for (let i = 0; i < parts.length; i += 3) {
+    const down = Math.min(1, (t - landing.late - i / 3 * landing.storey) / landing.fall);
+    if (down <= 0) break;
+    draw(parts, i, -landing.high * (1 - down) ** 2.4, Math.min(1, down * 4));
+  }
+}
+
+/** The sheet of pictures at ``url``, as a bitmap the graphics card keeps: drawn from the image itself, a city holds up
+ *  the page. The last two asked for are kept. */
+const sheets = new Map();
+function loadSheet(url) {
+  if (sheets.has(url)) return sheets.get(url);
   const sheet = fetch(url).then((answer) => {
     if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
     return answer.blob();
   }).then((blob) => createImageBitmap(blob));
-  pieces = { url, sheet };
-  sheet.catch(() => { pieces = {}; });
+  sheets.set(url, sheet);
+  if (sheets.size > 2) sheets.delete(sheets.keys().next().value);
+  sheet.catch(() => sheets.delete(url));
   return sheet;
 }
 
-/** Give back the memory of the canvases under ``element`` now, not whenever the browser gets to it, and take it off the
- *  page. A big city's are some 100 MB, and pressing Preview a few times would run out. */
+/** Take ``element`` off the page and give back the memory of its canvases now, not whenever the browser gets to it. A
+ *  big city's are some 100 MB. */
 function discard(element) {
-  for (const canvas of $$("canvas", element)) canvas.width = canvas.height = 0;
+  for (const canvas of element.querySelectorAll("canvas")) canvas.width = canvas.height = 0;
   element.remove();
 }
 
+/** A city going up as far along as ``progress()`` is, 0 to 1, in ``element``. Two canvases share the picture's size:
+ *  what has landed stays on one, and only what's moving is drawn again, on the other, so a big city costs no more a
+ *  frame than a small one. */
 class CityScene {
-  /** ``progress()`` is how far the build is, 0 to 1. */
-  constructor({ width, height, land, pictures, items }, sheet, progress) {
+  constructor({ width, height, land, pictures, items }, sheet, progress, options = {}) {
     Object.assign(this, { width, height, land, pictures, items, sheet, progress });
+    this.landing = options.landing ?? LANDING;
+    this.following = { ...FOLLOWING, ...options.following };
     this.element = document.createElement("div");
-    this.element.className = "scene";
+    this.element.className = "city-scene";
     this.finished = new Promise((resolve) => { this.resolve = resolve; });
     [this.landed, this.moving] = [0, 1].map(() => {
       const canvas = document.createElement("canvas");
@@ -56,8 +77,8 @@ class CityScene {
     this.begun = new Array(items.length).fill(null);   // when each started to land
     this.turn = 0;      // how many have started, in byTurn
     this.settled = 0;   // how many are on the landed canvas, in drawing order
-    this.shown = 0;     // how far along the city is, 0 to 1, following the build
-    this.from = progress();
+    this.shown = 0;     // how far along the city is, 0 to 1
+    this.from = options.from ?? progress();
     this.dirty = null;
     this.last = null;
     this.stopped = false;
@@ -85,12 +106,13 @@ class CityScene {
 
   frame(now) {
     if (this.stopped) return;
+    const { follow, early, finish } = this.following;
     const dt = Math.min(100, now - (this.last ?? now));   // a hidden window's long gap isn't one big step
     this.last = now;
-    if (this.done) this.shown = Math.min(1, this.shown + Math.max(dt / SCENE.finish, (1 - this.shown) * dt / 400));
+    if (this.done) this.shown = Math.min(1, this.shown + Math.max(dt / finish, (1 - this.shown) * dt / 400));
     else {
-      const target = Math.min(1, Math.max(0, (this.progress() - this.from) / Math.max(0.01, 1 - SCENE.early - this.from)));
-      this.shown += Math.max(0, target - this.shown) * Math.min(1, dt / SCENE.follow);
+      const target = Math.min(1, Math.max(0, (this.progress() - this.from) / Math.max(0.01, 1 - early - this.from)));
+      this.shown += Math.max(0, target - this.shown) * (follow ? Math.min(1, dt / follow) : 1);
     }
     while (this.turn < this.byTurn.length && this.items[this.byTurn[this.turn]][0] <= this.shown) {
       this.begun[this.byTurn[this.turn++]] = now;
@@ -102,7 +124,8 @@ class CityScene {
 
   /** How long an item takes to land, from the start of its land to the last of its storeys. */
   time([, , parts]) {
-    return this.still ? 0 : Math.max(SCENE.rise, parts.length ? SCENE.late + SCENE.fall + parts.length / 3 * SCENE.storey : 0);
+    const { rise, late, fall, storey } = this.landing;
+    return this.still ? 0 : Math.max(rise, parts.length ? late + fall + parts.length / 3 * storey : 0);
   }
 
   draw(now) {
@@ -114,20 +137,14 @@ class CityScene {
     }
     if (this.dirty) this.moving.clearRect(...this.dirty);
     this.box = null;
+    const put = (list, i, down, alpha) => {
+      this.moving.globalAlpha = alpha;
+      this.put(this.moving, list, i, down);
+    };
     for (let index = this.settled, left = this.turn - this.settled; index < items.length && left > 0; index++) {
       if (begun[index] === null) continue;
       left--;
-      const [, land, parts] = items[index];
-      const t = now - begun[index];
-      const up = this.still ? 1 : Math.min(1, t / SCENE.rise);
-      this.moving.globalAlpha = Math.min(1, up * 2.5);
-      for (let i = 0; i < land.length; i += 3) this.put(this.moving, land, i, SCENE.deep * (1 - up) ** 2.4);
-      for (let i = 0; i < parts.length; i += 3) {
-        const down = (t - SCENE.late - i / 3 * SCENE.storey) / SCENE.fall;
-        if (down <= 0) break;
-        this.moving.globalAlpha = Math.min(1, down * 4);
-        this.put(this.moving, parts, i, down < 1 ? -SCENE.high * (1 - down) ** 2.4 : 0);
-      }
+      drawLanding(items[index], this.still ? Infinity : now - begun[index], this.landing, put);
     }
     this.moving.globalAlpha = 1;
     this.dirty = this.box && [this.box[0], this.box[1], this.box[2] - this.box[0], this.box[3] - this.box[1]];

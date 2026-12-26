@@ -123,25 +123,23 @@ function roadNetwork(seed, fine, gapMixed) {
 }
 
 const DIRS = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
-/* Each road tile's connections as it was built; "N S" turned a quarter clockwise is "E W". Upper case is an avenue. */
-const ROAD_TILES = {
-  big: ["02 NS", "05 NSEW", "04 SEW", "03 NE", "01 S"],
-  small: ["07 ns", "09 sew", "10 nsew", "06 s", "08 ne"],
-  mixed: ["13 sEW", "12 Sew", "14 NSew", "11 Ne"],
-};
-const ROAD_LOOKUP = {};
-for (const layer in ROAD_TILES) {
-  ROAD_LOOKUP[layer] = {};
-  for (const tile of ROAD_TILES[layer]) for (let k = 0; k < 4; k++) {
-    const [name, ports] = tile.split(" ");
-    const turned = [...ports].map(p => { const up = "NESW", low = "nesw"; return up.includes(p) ? up[(up.indexOf(p) + k) % 4] : low[(low.indexOf(p) + k) % 4]; });
-    ROAD_LOOKUP[layer][turned.sort().join("")] ??= [name, k];
+/* Each road tile by its connections, in any of its turns: {layer: {connections: [tile, quarter turns clockwise]}}. A
+   set's `tiles` has them as they were built, from the app's own table; upper case is an avenue. */
+function roadLookup(tiles) {
+  const lookup = {};
+  for (const layer in tiles) {
+    lookup[layer] = {};
+    for (const [name, ports] of tiles[layer]) for (let k = 0; k < 4; k++) {
+      const turned = [...ports].map(p => { const up = "NESW", low = "nesw"; return up.includes(p) ? up[(up.indexOf(p) + k) % 4] : low[(low.indexOf(p) + k) % 4]; });
+      lookup[layer][turned.sort().join("")] ??= [name, k];
+    }
   }
+  return lookup;
 }
 
-function roadTiles(net) {
-  const { fine, coarse, big, bigFine, small } = net, out = [];
-  const put = (layer, ports, x, y, w, h) => { const t = ROAD_LOOKUP[layer][ports.sort().join("")]; if (t) out.push({ key: `r${t[0]}/${t[1]}`, x, y, w, h, layer }); };
+function roadTiles(net, tiles) {
+  const lookup = roadLookup(tiles), { fine, coarse, big, bigFine, small } = net, out = [];
+  const put = (layer, ports, x, y, w, h) => { const t = lookup[layer][ports.sort().join("")]; if (t) out.push({ key: `r${t[0]}/${t[1]}`, x, y, w, h, layer }); };
   const bigPorts = (x, y) => Object.keys(DIRS).filter(d => big(x + DIRS[d][0], y + DIRS[d][1]));
   for (let y = 0; y < coarse; y++) for (let x = 0; x < coarse; x++) if (big(x, y)) put("big", bigPorts(x, y), 2*x, 2*y, 2, 2);
   for (let y = 0; y < fine; y++) for (let x = 0; x < fine; x++) if (small(x, y) && !bigFine(x, y))
@@ -253,7 +251,7 @@ export function planCity(seed, fine, gapMixed, set) {
     for (let z = bz / CELL | 0; z * CELL < bz + d; z++) for (let x = bx / CELL | 0; x * CELL < bx + w; x++) taken[z * n + x] = 1;
   }
   const roads = new Map();   // by cell: a crossing's tile replaces the avenue's under it
-  for (const t of roadTiles(net)) for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) {
+  for (const t of roadTiles(net, set.tiles)) for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) {
     const x = t.x + i, y = t.y + j;
     roads.set(y * n + x, { kind: "road", x, y, w: 1, h: 1, bx: x * CELL, bz: y * CELL, parts: [[`${t.key}/${i}${j}`, -set.road_off]] });
   }
@@ -264,4 +262,20 @@ export function planCity(seed, fine, gapMixed, set) {
     items.push({ kind: "tree", x, y, w: 1, h: 1, bx: x * CELL, bz: y * CELL, parts: [[`f${f}/${k}`, -set.fill_off[f]]] });
   }
   return { n, items, placed, taken };
+}
+
+/* What has to be drawn before what: an item goes after everything in the cells behind it. */
+export function backToFront(city) {
+  const { n, items, taken } = city, owner = new Array(n * n), out = [];
+  for (const it of items) for (let z = it.y; z < it.y + it.h; z++) for (let x = it.x; x < it.x + it.w; x++) owner[z * n + x] = it;
+  for (let i = 0; i < n * n; i++) owner[i] ??= { kind: "bare", x: i % n, y: i / n | 0, w: 1, h: 1, parts: [] };
+  const visit = it => {
+    if (it.done) return;
+    it.done = true;
+    if (it.x) for (let z = it.y; z < it.y + it.h; z++) visit(owner[z * n + it.x - 1]);
+    if (it.y) for (let x = it.x; x < it.x + it.w; x++) visit(owner[(it.y - 1) * n + x]);
+    out.push(it);
+  };
+  for (let sum = 0; sum < 2 * n; sum++) for (let x = Math.max(0, sum - n + 1); x <= Math.min(sum, n - 1); x++) visit(owner[(sum - x) * n + x]);
+  return out;
 }

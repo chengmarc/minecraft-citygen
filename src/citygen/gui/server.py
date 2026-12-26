@@ -15,7 +15,7 @@ from urllib.parse import quote, unquote
 from citygen.paths import APP_DATA, RESOURCE_ROOT
 
 STATIC = Path(__file__).resolve().parent / "static"
-# What the app and the landing page both use (src/shared/): the colour tokens.
+# What the app and the landing page both use (src/shared/): the colour tokens, and how a city goes up.
 SHARED = Path(RESOURCE_ROOT) / "shared"
 ROUTES = {
     "/files/": Path(APP_DATA),

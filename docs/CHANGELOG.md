@@ -45,6 +45,8 @@ The format is based on Keep a Changelog, and versions should match the release v
   (`index.html`, `site/`), and what both use (`app-icon.svg`, `shared/`). The colour tokens are
   `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them
   instead of keeping a copy; the app's fonts and sizes moved to the top of its `app.css`
+- how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had
+  their own; the landing page's road tiles come from the app's table, was a second copy in `planner.js`
 
 ## [2.1.0] - 2026-10-31
 

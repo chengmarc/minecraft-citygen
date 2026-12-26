@@ -167,7 +167,8 @@ python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/
 | `src/site/i18n.json`, `i18n-tutorial.json` | the pages' words in the app's other languages |
 | `src/site/og.jpg` | the link preview: `docs/screenshots/screenshot-1-promo.png` at 1200 px wide |
 | `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
-| `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city |
+| `src/shared/city.js` | how a city goes up, the app's own too: the Build tab and both of the page's animations draw with it |
+| `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city. The road tiles come from the app's table, in each set's `rendered/city-*.json` |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
 | `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |
 | `src/site/photos/` | the in-game pictures from `docs/pics/`, made smaller by the same script |

@@ -89,7 +89,10 @@ h1 { font-size: clamp(46px, min(5.2vw, 8.4svh), 80px); line-height: .92; letter-
 
 /* The city: the canvas is the app's own render scale, shown at whatever width --city gives the diamond of ground. */
 .city { --city: min(72vw, 1180px, 112svh); position: absolute; z-index: 1; bottom: clamp(28px, 5svh, 56px); left: 68%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
-.city canvas { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(47,82,116,.28)); }
+#city { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(47,82,116,.28)); }
+.city-scene { position: relative; }
+.city-scene canvas { display: block; width: 100%; height: auto; }
+.city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
 
 .dock { position: relative; z-index: 2; flex: none; margin: auto 0 clamp(40px, 10svh, 120px) var(--edge); width: 392px; padding: 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--lift), 0 0 0 1px rgba(29,58,87,.1), var(--drop-sky); }
 .dock p { font-size: 15px; line-height: 1.4; color: var(--text-soft); }

@@ -29,6 +29,7 @@ from PIL import Image
 import replay_scenes   # it also puts src/ on sys.path
 from citygen import paths
 from citygen.core.city_scene import pack, piece_pictures
+from citygen.core.road_network import iter_tile_catalogue
 from citygen.core.road_pieces import load_road_pieces
 from citygen.gui import files
 from citygen.tools.catalog import read_catalog
@@ -47,6 +48,15 @@ def save_webp(image, name, folder=RENDERED, **options):
 # --- The building sets
 
 
+def road_tiles():
+    """The app's road tiles by layer, for the page's planner: ``[prefix, connections]``, an avenue's in upper case."""
+    layers = {}
+    for layer, ports, name in iter_tile_catalogue():
+        connections = [direction if size == "b" else direction.lower() for direction, size in ports]
+        layers.setdefault(layer, []).append([name[:2], "".join(sorted(connections))])
+    return layers
+
+
 def make_set(name):
     """The set just extracted into appdata/, as the page's planner and drawing need it."""
     roads, catalog = load_road_pieces(paths.ROADS_SCHEM), read_catalog(paths.BUILD_CATALOG)
@@ -56,6 +66,7 @@ def make_set(name):
         "road_off": next(iter(roads.tiles.values())).ground_offset,
         "fill_off": [prop.ground_offset for prop in roads.fill_props],
         "g_off": roads.ground_fill.ground_offset,
+        "tiles": road_tiles(),
         # id: [type, width, depth, ground offset, the pieces' heights, the range of middle pieces]
         "cat": {number: [entry["type"], *entry["size"], entry["ground_offset"], list(entry["pieces"].values()),
                          entry.get("stack")] for number, entry in catalog.items()},

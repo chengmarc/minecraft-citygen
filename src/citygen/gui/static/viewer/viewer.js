@@ -115,7 +115,7 @@ class ImageViewer {
     const asked = this.asked = {};
     let scene;
     if (progress) {
-      const [answer, pictures] = await Promise.all([fetch(plan), loadPieces(sheet)]);
+      const [answer, pictures] = await Promise.all([fetch(plan), loadSheet(sheet)]);
       if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
       scene = new CityScene(await answer.json(), pictures, progress);
     } else {

@@ -95,7 +95,7 @@ class CityPlan {
 
   constructor() {
     this.element = document.createElement("div");
-    this.element.className = "scene";
+    this.element.className = "city-scene";
   }
 
   add({ view, width, height, land, picture }) {

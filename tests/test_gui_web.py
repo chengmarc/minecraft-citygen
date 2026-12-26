@@ -507,7 +507,9 @@ class PageMirrorTests(unittest.TestCase):
         present = sorted(
             path.relative_to(server.STATIC).as_posix() for path in server.STATIC.rglob("*") if path.suffix in (".js", ".css")
         )
-        shared = sorted(f"/shared/{path.relative_to(server.SHARED).as_posix()}" for path in server.SHARED.rglob("*.css"))
+        shared = sorted(
+            f"/shared/{path.relative_to(server.SHARED).as_posix()}" for path in server.SHARED.rglob("*") if path.suffix in (".js", ".css")
+        )
         self.assertEqual(sorted(linked), sorted(present + shared))
 
     def test_construction_has_a_weight_per_step(self):

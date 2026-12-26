@@ -12,7 +12,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from citygen.core.city_layout import filler_rng, plan_city, seat, stack_height_rng
-from citygen.core.road_network import gen_networks, iter_placements, make_size, tile_footprint
+from citygen.core.road_network import gen_networks, iter_placements, iter_tile_catalogue, make_size, tile_footprint
 from citygen.settings import Algo, CELL
 from citygen.tools.catalog import middle_count, STACK_PARTS, WHOLE
 
@@ -112,6 +112,16 @@ class SitePlannerTests(unittest.TestCase):
 
 
 class SiteFilesTests(unittest.TestCase):
+    def test_each_sets_road_tiles_are_the_apps(self):
+        # landing_page.py writes them; a change to the app's table needs the sets made again.
+        app = {}
+        for layer, ports, name in iter_tile_catalogue():
+            connections = {direction if size == "b" else direction.lower() for direction, size in ports}
+            app.setdefault(layer, []).append((name[:2], connections))
+        for name in ("modern", "medieval"):
+            tiles = {layer: [(tile, set(ports)) for tile, ports in rows] for layer, rows in load_set(name)["tiles"].items()}
+            self.assertEqual(tiles, app, name)
+
     def test_everything_the_page_names_is_there(self):
         page = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
         css = (SITE / "site.css").read_text(encoding="utf-8")
