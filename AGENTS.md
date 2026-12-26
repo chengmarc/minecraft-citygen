@@ -2,14 +2,31 @@
 
 ## Release status
 
-- **`2.1.1` is unreleased.** `version` in `pyproject.toml` is bumped, but there is no `v2.1.1` tag, GitHub release
-  or Microsoft Store submission yet; `v2.1.0` is the version people have. What it will hold is under `[Unreleased]`
-  in `docs/CHANGELOG.md`.
-- When `2.1.1` is released ([docs/RELEASING.md](docs/RELEASING.md)), date its CHANGELOG section, add
-  `docs/release-notes/RELEASE_NOTES_2.1.1.md`, and update or remove this note so the next agent doesn't carry stale
-  status forward.
+A version moves from left to right. Checked on 2026-12-26; update the table at every step.
+
+| Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
+|---|---|---|---|
+| GitHub release | 2.1.1, unreleased | 2.1.0 | 2.1.0 |
+| Microsoft Store | 2.1.1, unreleased | 2.1.0 | 2.1.0 |
+
+- What 2.1.1 holds is under `[Unreleased]` in `docs/CHANGELOG.md`. No 2.1.1 package is built in `dist/` yet.
+- To release it, follow [docs/RELEASING.md](docs/RELEASING.md): date its CHANGELOG section and add
+  `docs/release-notes/RELEASE_NOTES_2.1.1.md`.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs
   `python3 packaging/build_site.py` and deploys `dist/site/`.
+
+## When the release package changes
+
+If a change alters what ships in `dist/` (the installer and the Store package) and the current version has already been
+released or submitted to a store:
+
+1. Bump the version, in `pyproject.toml`.
+2. Mark the new version as unreleased, in the table above, with the change under `[Unreleased]` in
+   `docs/CHANGELOG.md`.
+
+If the current version is already marked unreleased, don't bump again; add the change to its notes. `dist/site/` is the
+website, not a release: a change only there needs no bump. Never rebuild a released version's package from changed code
+under the same number.
 
 ## To do
 
