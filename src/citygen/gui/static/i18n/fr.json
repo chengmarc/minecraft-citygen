@@ -6,7 +6,7 @@
       "extract": {
         "name": "Extraire",
         "sub": "Les pièces de votre monde",
-        "tip": "Étape 1 sur 3 : choisissez un monde MC et extrayez les pièces de routes, de maisons et de monuments."
+        "tip": "Étape 1 sur 2 : choisissez un monde MC et extrayez les pièces de routes, de maisons et de monuments."
       },
       "preview": {
         "name": "Aperçu",
@@ -16,7 +16,7 @@
       "build": {
         "name": "Construire",
         "sub": "La ville et son monde",
-        "tip": "Étape 3 sur 3 : construisez la ville, faites-en le rendu et exportez le monde MC."
+        "tip": "Étape 2 sur 2 : choisissez une ville, puis construisez-la avec son monde MC."
       }
     },
     "viewers": {
@@ -38,7 +38,7 @@
       },
       "cityRender": {
         "caption": "Ville finale",
-        "message": "Construisez la ville pour créer le schematic, le rendu et le monde MC exporté."
+        "message": "Extrayez d’abord vos pièces, et votre ville apparaîtra ici."
       }
     },
     "world": {
@@ -73,6 +73,10 @@
       "run": "Aperçu"
     },
     "build": {
+      "streets": "Rues",
+      "city": "Ville",
+      "fresh": "Autre ville",
+      "reset": "Réinitialiser",
       "worlds": "Mondes",
       "worldsTip": "Ouvre le dossier des mondes exportés, pour en copier un dans votre dossier saves de MC.",
       "run": "Construire"

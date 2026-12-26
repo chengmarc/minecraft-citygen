@@ -1,4 +1,4 @@
-"""The algorithm form Preview and Build share: which knobs show, and how the form's values become an ``Algo``.
+"""The Build tab's form: which knobs show, and how the form's values become an ``Algo``.
 
 Each knob names one :class:`citygen.settings.Algo` field, upper-cased. Its value is text, as the page sends it. The form's
 words -- each knob's label and tip, the groups' names, the selectors' option names -- are in the page's language files,
@@ -100,7 +100,7 @@ def build_algo(values):
 
 
 def default_state():
-    """The Preview and Build tabs' saved state as a fresh install has it."""
+    """The Build tab's saved state as a fresh install has it."""
     return {"seed": str(DEFAULT_SEED), "algo": form_values()}
 
 

@@ -1,7 +1,7 @@
-"""The Preview and Build tabs: each runs its job (citygen.step2_preview, citygen.step3_build) with the form's settings.
+"""The Build tab: the city its settings make, shown at once, and the build that writes it into a world.
 
-Both tabs edit the same saved ``algo`` section through the form (:mod:`citygen.gui.form`), so the city you preview is
-the one you build.
+Showing a city only works out what goes where; the build works out the same from the same seed and settings, so the city
+on show is the one that's built.
 """
 
 from __future__ import annotations
@@ -11,13 +11,13 @@ import os
 import random
 import traceback
 
-from citygen import step2_preview, step3_build
+from citygen import step3_build
 from citygen.core.city_scene import pack, piece_pictures, plan_scene
 from citygen.gui import files
 from citygen.gui.form import build_algo, ConfigError, default_state, form_values
 from citygen.gui.server import file_url, image
 from citygen.paths import (
-    BUILD_CATALOG, BUILDS_SCHEM, city_preview_path, city_render_path, CITY_SCENE, city_scene_path, grid_preview_path, SAVES,
+    BUILD_CATALOG, BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, SAVES,
 )
 
 SEED_MAX = 2_147_483_647
@@ -31,7 +31,7 @@ def _new_seed(current_seed):
 
 
 class CityTabs:
-    """The Preview and Build tabs' calls. An error is ``{"error": {"code", "detail"}}``, which the page words.
+    """The Build tab's calls. An error is ``{"error": {"code", "detail"}}``, which the page words.
 
     ``world_path()`` is the source world chosen on Extract, which the build writes the city into.
     """
@@ -40,6 +40,7 @@ class CityTabs:
         self._settings = settings
         self._runner = runner
         self._world_path = world_path
+        self._asked = 0   # how many times a city was asked for, so only the last one is worked out
         self._pictures = None   # the extracted pieces' pictures: (the extraction they're of, their places on the sheet)
 
     def state(self):
@@ -60,33 +61,30 @@ class CityTabs:
         except ConfigError as exc:
             return None, {"code": "invalid_config", "detail": str(exc)}
 
-    def run_preview(self, state):
-        """Pick a fresh seed and start the preview; returns the saved state, or the error to show."""
-        if self._runner.is_running("preview"):
+    def show_city(self, state, fresh):
+        """Show the city of these settings, with a ``fresh`` seed or the one it has; returns the saved state, or the
+        error to show. The page hears back by a ``scene`` event."""
+        if self._runner.is_running("build"):
             return {"error": {"code": "running"}}
-        state = {**state, "seed": _new_seed(str(state.get("seed", "")).strip())}
+        seed = str(state.get("seed", "")).strip()
+        if fresh or not seed.isdigit():
+            state = {**state, "seed": _new_seed(seed)}
         self.save(state)
         algo, error = self._algo(state)
         if error:
             return {"error": error}
-        seed = state["seed"]
+        self._asked += 1
+        asked, seed = self._asked, int(state["seed"])
 
-        def job(report):
-            def on_progress(step, completed, total):
-                report(step, completed, total)
-                if step == "road_layout" and completed >= total:   # ready well before the city
-                    self._runner.show("preview", {"grid": image(grid_preview_path(seed))})
+        def job():
+            if asked == self._asked:   # not overtaken while it waited
+                self._send_scene(seed, step3_build.plan(seed, algo), building=False)
 
-            step2_preview.run(int(seed), algo, on_progress)
-            return seed
-
-        self._runner.start("preview", job, on_success=lambda seed: {
-            "images": {"grid": image(grid_preview_path(seed)), "city": image(city_preview_path(seed))},
-        })
+        self._runner.aside("build", job)
         return {"state": state}
 
     def run_build(self, state):
-        """Start the build with the previewed seed, into a copy of the source world chosen on Extract."""
+        """Start the build of the city on show, into a copy of the source world chosen on Extract."""
         if self._runner.is_running("build"):
             return {"error": {"code": "running"}}
         self.save(state)
@@ -107,24 +105,28 @@ class CityTabs:
         self._runner.start("build", job, on_success=lambda seed: {"images": {"city": image(city_render_path(seed))}})
         return {}
 
-    def _show_scene(self, seed, network, placements, catalog, road_pieces):
+    def _show_scene(self, seed, *plan):
         """Have the page put the city up while the build runs. It's only to watch: whatever goes wrong, the build goes
         on, and shows its render at the end."""
         try:
-            os.makedirs(CITY_SCENE, exist_ok=True)
-            extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
-            sheet = os.path.join(CITY_SCENE, "pieces.png")
-            if self._pictures is None or self._pictures[0] != extraction or not os.path.exists(sheet):
-                picture, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
-                picture.save(sheet, compress_level=1)
-                self._pictures = extraction, places
-            plan = city_scene_path(seed)
-            with open(plan, "w", encoding="utf-8") as fh:
-                json.dump(plan_scene(seed, network, placements, catalog, road_pieces, self._pictures[1]), fh,
-                          separators=(",", ":"))
-            self._runner.scene("build", "city", file_url(plan), file_url(sheet))
+            self._send_scene(seed, plan, building=True)
         except Exception:
             traceback.print_exc()
+
+    def _send_scene(self, seed, plan, *, building):
+        network, placements, catalog, road_pieces = plan
+        os.makedirs(CITY_SCENE, exist_ok=True)
+        extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
+        sheet = os.path.join(CITY_SCENE, "pieces.png")
+        if self._pictures is None or self._pictures[0] != extraction or not os.path.exists(sheet):
+            picture, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
+            picture.save(sheet, compress_level=1)
+            self._pictures = extraction, places
+        path = city_scene_path(seed)
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(plan_scene(seed, network, placements, catalog, road_pieces, self._pictures[1]), fh,
+                      separators=(",", ":"))
+        self._runner.scene("build", "city", file_url(path), file_url(sheet), building=building)
 
     def open_worlds_folder(self):
         """Open the exported-worlds folder so the user can copy a world into saves/."""

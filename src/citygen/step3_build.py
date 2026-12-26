@@ -25,6 +25,14 @@ from citygen.tools.world_writer import schem_to_world
 CONSTRUCT_STEPS = 8
 
 
+def plan(seed, algo):
+    """What goes where in the city of ``seed`` under ``algo``, without building any of it: ``(network, placements,
+    catalog, road pieces)``, as :func:`construct` hands to its ``planned``. It takes a moment."""
+    network, catalog = gen_networks(seed, make_size(algo.fine), algo), read_catalog(BUILD_CATALOG)
+    _lots, placements = plan_city(seed, network, catalog, algo)
+    return network, placements, catalog, load_road_pieces(ROADS_SCHEM)
+
+
 def run(seed, algo, save, progress, planned=None):
     """Build the city of ``seed`` under ``algo``, render it, and write it into a copy of the ``save`` world.
 

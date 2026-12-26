@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="progress/progress.css">
 </head>
 <body>
-  <!-- The sky: the brand, and the three steps of the pipeline as tabs. -->
+  <!-- The sky: the brand, and the two steps of the pipeline as tabs. -->
   <header class="sky">
     <div class="clouds" aria-hidden="true"><i class="cloud cloud-a"></i><i class="cloud cloud-b"></i><i class="cloud cloud-c"></i><i class="cloud cloud-d"></i><i class="cloud cloud-e"></i><i class="cloud cloud-f"></i><i class="cloud cloud-g"></i><i class="cloud cloud-h"></i></div>
     <div class="brand"><img src="/app-icon.svg" alt="" width="30" height="30"><span>MC CityGen</span></div>
@@ -20,11 +20,8 @@
       <button class="step" role="tab" data-tab="extract" aria-selected="true" data-text-title="page.steps.extract.tip">
         <span class="step-num">1</span><span class="step-text"><b data-text="page.steps.extract.name"></b><small data-text="page.steps.extract.sub"></small></span>
       </button>
-      <button class="step" role="tab" data-tab="preview" data-text-title="page.steps.preview.tip">
-        <span class="step-num">2</span><span class="step-text"><b data-text="page.steps.preview.name"></b><small data-text="page.steps.preview.sub"></small></span>
-      </button>
       <button class="step" role="tab" data-tab="build" data-text-title="page.steps.build.tip">
-        <span class="step-num">3</span><span class="step-text"><b data-text="page.steps.build.name"></b><small data-text="page.steps.build.sub"></small></span>
+        <span class="step-num">2</span><span class="step-text"><b data-text="page.steps.build.name"></b><small data-text="page.steps.build.sub"></small></span>
       </button>
     </nav>
     <div class="language" data-text-title="page.language"><i class="icon icon-language"></i><select id="language" data-text-label="page.language"></select></div>
@@ -82,41 +79,26 @@
     </section>
   </main>
 
-  <!-- Preview: Stage 3 -->
-  <main class="page" id="preview" role="tabpanel" hidden>
-    <section class="stage">
-      <div class="viewer" id="viewer-grid" data-caption="page.viewers.grid.caption" data-icon="refresh" data-bounded="height"
-           data-message="page.viewers.grid.message"></div>
-      <div class="viewer" id="viewer-city-preview" data-caption="page.viewers.cityPreview.caption" data-icon="refresh" data-bounded="height"
-           data-message="page.viewers.cityPreview.message"></div>
-    </section>
-
-    <section class="dock algo-controls">
-      <div class="dock-row">
-        <span class="selectors"></span>
-        <button type="button" class="disclosure" aria-expanded="false"><span></span><i class="chevron"></i></button>
-        <span class="spacer"></span>
-        <button type="button" class="btn primary big" data-action="reset"><i class="icon icon-reset"></i><span data-text="page.preview.reset"></span></button>
-        <button type="button" class="btn primary big" data-action="run" disabled><i class="icon icon-refresh"></i><span data-text="page.preview.run"></span></button>
-      </div>
-      <div class="advanced"><div class="advanced-inner"></div></div>
-    </section>
-  </main>
-
-  <!-- Build: Stages 4 and 5 -->
+  <!-- Build: the city, shown as soon as it's asked for, then built -->
   <main class="page" id="build" role="tabpanel" hidden>
     <section class="stage">
       <div class="viewer" id="viewer-city-render" data-caption="page.viewers.cityRender.caption" data-icon="render" data-bounded="height"
            data-message="page.viewers.cityRender.message"></div>
+      <div class="plan-switch" role="group" data-text-label="page.viewers.cityRender.caption">
+        <button type="button" data-view="streets" aria-pressed="false" data-text="page.build.streets"></button>
+        <button type="button" data-view="city" aria-pressed="true" data-text="page.build.city"></button>
+      </div>
     </section>
 
     <section class="dock algo-controls">
       <div class="dock-row">
         <span class="selectors"></span>
         <button type="button" class="disclosure" aria-expanded="false"><span></span><i class="chevron"></i></button>
+        <button type="button" class="disclosure" data-action="reset"><span data-text="page.build.reset"></span></button>
         <span class="spacer"></span>
-        <button type="button" class="btn primary big" data-action="worlds"
+        <button type="button" class="btn secondary big" data-action="worlds"
                 data-text-title="page.build.worldsTip"><i class="icon icon-folder"></i><span data-text="page.build.worlds"></span></button>
+        <button type="button" class="btn secondary big" data-action="fresh" disabled><i class="icon icon-refresh"></i><span data-text="page.build.fresh"></span></button>
         <button type="button" class="btn primary big" data-action="run" disabled><i class="icon icon-render"></i><span data-text="page.build.run"></span></button>
       </div>
       <div class="advanced"><div class="advanced-inner"></div></div>
@@ -126,7 +108,6 @@
   <!-- The ground the window stands on, and the run of the tab that's showing, step by step: grass growing over dirt. -->
   <footer class="ground">
     <div class="ground-run current" data-tab="extract"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
-    <div class="ground-run" data-tab="preview"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
     <div class="ground-run" data-tab="build"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
   </footer>
 

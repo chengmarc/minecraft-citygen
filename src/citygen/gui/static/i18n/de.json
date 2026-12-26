@@ -6,7 +6,7 @@
       "extract": {
         "name": "Extrahieren",
         "sub": "Teile aus deiner Welt",
-        "tip": "Schritt 1 von 3: Wähle eine MC-Welt und extrahiere Straßen-, Haus- und Wahrzeichen-Teile."
+        "tip": "Schritt 1 von 2: Wähle eine MC-Welt und extrahiere Straßen-, Haus- und Wahrzeichen-Teile."
       },
       "preview": {
         "name": "Vorschau",
@@ -16,7 +16,7 @@
       "build": {
         "name": "Bauen",
         "sub": "Die Stadt und ihre Welt",
-        "tip": "Schritt 3 von 3: Baue die Stadt, rendere sie und exportiere die MC-Welt."
+        "tip": "Schritt 2 von 2: Such dir eine Stadt aus und bau sie samt MC-Welt."
       }
     },
     "viewers": {
@@ -38,7 +38,7 @@
       },
       "cityRender": {
         "caption": "Fertige Stadt",
-        "message": "Baue die Stadt, um die Schematic, das Rendering und die exportierte MC-Welt zu erstellen."
+        "message": "Extrahiere zuerst deine Teile, dann erscheint hier deine Stadt."
       }
     },
     "world": {
@@ -73,6 +73,10 @@
       "run": "Vorschau"
     },
     "build": {
+      "streets": "Straßen",
+      "city": "Stadt",
+      "fresh": "Neue Stadt",
+      "reset": "Zurücksetzen",
       "worlds": "Welten",
       "worldsTip": "Öffnet den Ordner der exportierten Welten, damit du eine in deinen MC-Ordner „saves“ kopieren kannst.",
       "run": "Bauen"

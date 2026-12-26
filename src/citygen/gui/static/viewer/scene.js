@@ -1,6 +1,8 @@
-// The city going up while it's built: the land floats up from the far corner to the near one, and what stands on it
-// comes down onto it, as far along as the build is. The pieces and where each goes are the build's own
-// (citygen.core.city_scene), at the scale and place of the city's render, which takes over at the end unnoticed.
+// A city, as a plan and as it's built. The plan is in black and white, and nothing in it moves: its streets or the
+// whole city, whichever the user is looking at (viewer.css). Built, it goes up in colour from an empty sky, as far
+// along as the build is: the land floats up from the far corner to the near one, and what stands on it comes down onto
+// it. The pieces and where each goes are the build's own (citygen.core.city_scene), at the scale and place of the
+// city's render, which takes over at the end unnoticed.
 //
 // Two canvases share the picture's size: what has landed stays on one, and only what's moving is drawn again, on the
 // other, so a big city costs no more a frame than a small one.
@@ -17,11 +19,17 @@ const SCENE = {
 };
 
 class CityScene {
-  /** ``progress()`` is how far the build is, 0 to 1. */
-  constructor({ width, height, pictures, items }, sheet, progress) {
+  /** ``progress()`` is how far the build is, 0 to 1; without it, it's only a plan. */
+  constructor({ width, height, pictures, items }, sheet, progress = null) {
     Object.assign(this, { width, height, pictures, items, sheet, progress });
     this.element = document.createElement("div");
     this.element.className = "scene";
+    this.finished = new Promise((resolve) => { this.resolve = resolve; });
+    if (!progress) {
+      this.element.append(this.plan("streets"), this.plan());
+      this.stop();
+      return;
+    }
     [this.landed, this.moving] = [0, 1].map(() => {
       const canvas = document.createElement("canvas");
       canvas.width = width;
@@ -38,9 +46,22 @@ class CityScene {
     this.dirty = null;
     this.last = null;
     this.stopped = false;
-    this.finished = new Promise((resolve) => { this.resolve = resolve; });
     this.still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     requestAnimationFrame((now) => this.frame(now));
+  }
+
+  /** The ``city`` in black and white, or only its ``streets`` and land. It's drawn once and for all, so zooming and dragging it is light. */
+  plan(of = "city") {
+    const [colour, grey] = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: this.width, height: this.height }));
+    const context = colour.getContext("2d");
+    for (const [, land, parts] of this.items) {
+      for (const list of of === "city" ? [land, parts] : [land]) for (let i = 0; i < list.length; i += 3) this.put(context, list, i, 0);
+    }
+    const printed = grey.getContext("2d");
+    printed.filter = "grayscale(0.9) brightness(1.2)";
+    printed.drawImage(colour, 0, 0);
+    grey.className = `plan ${of}`;
+    return grey;
   }
 
   /** The build is done: land what's left. Resolves once the whole city stands. */

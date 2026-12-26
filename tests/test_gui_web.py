@@ -14,7 +14,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from citygen import step1_extract, step2_preview, step3_build
+from citygen import step1_extract, step3_build
 from citygen.errors import RunFailure
 from citygen.tools import render_topdown
 from citygen.gui import app as app_module
@@ -23,6 +23,7 @@ from citygen.gui import extract_tab as extract_module
 from citygen.gui import files, server
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
+from citygen.gui.city_tabs import CityTabs
 from citygen.settings import ALGO, BlockRegion, CHUNK_SIZE
 
 
@@ -66,11 +67,11 @@ class _ApiTestCase(unittest.TestCase):
 
 
 class LaunchGatingTests(_ApiTestCase):
-    def test_first_launch_requires_extracted_assets_before_preview_or_build(self):
+    def test_first_launch_requires_extracted_assets_before_a_build(self):
         with mock.patch.object(files, "extracted_assets_ready", return_value=False):
             gates = self.api.bootstrap()["gates"]
 
-        self.assertEqual(gates, {"extract": True, "preview": False, "build": False})  # the bundled world and areas
+        self.assertEqual(gates, {"extract": True, "build": False})  # the bundled world and areas
 
     def test_a_city_size_saved_as_its_old_label_falls_back_to_the_default(self):
         values = form_module.form_values({"FINE": "Small", "GAP_MIXED": "3"})
@@ -201,50 +202,66 @@ class ExtractTests(_ApiTestCase):
         self.assertEqual(reports[-1], ("scan_builds", 1000, 1000))
 
 
-class PreviewTests(_ApiTestCase):
-    def test_preview_run_passes_a_fresh_seed_and_the_algo(self):
-        calls = {}
+class ShowCityTests(_ApiTestCase):
+    def show(self, state, fresh=False, **plan):
+        """``show_city``'s answer, and the seeds and settings it planned, with the plan's own work stubbed out."""
+        planned = []
+        with (
+            mock.patch.object(step3_build, "plan", **(plan or {"side_effect": lambda *args: planned.append(args) or ()})),
+            mock.patch.object(CityTabs, "_send_scene") as send,
+        ):
+            answer = self.api.show_city(state, fresh)
+        return answer, planned, send
 
-        def fake_preview(seed, algo, on_progress):
-            calls.update(seed=seed, algo=algo)
-            on_progress("city_layout", 2, 2)
+    def test_it_shows_the_city_of_the_seed_and_settings_there_are(self):
+        answer, planned, send = self.show({**form_module.default_state(), "seed": "9"})
 
-        state = form_module.default_state()
-        with mock.patch.object(step2_preview, "run", side_effect=fake_preview):
-            answer = self.api.run_preview(state)
+        self.assertEqual(answer["state"]["seed"], "9")
+        self.assertEqual(planned, [(9, ALGO)])
+        send.assert_called_once_with(9, (), building=False)
+        self.assertEqual(self.saved[-1]["algo"]["seed"], "9")
 
-        self.assertEqual(calls["algo"], ALGO)
-        self.assertNotEqual(str(calls["seed"]), state["seed"])
-        self.assertEqual(answer["state"]["seed"], str(calls["seed"]))
-        self.assertEqual(self.saved[-1]["algo"]["seed"], str(calls["seed"]))
+    def test_a_new_city_is_a_new_seed(self):
+        answer, planned, _send = self.show({**form_module.default_state(), "seed": "9"}, fresh=True)
 
-    def test_the_road_layout_shows_as_soon_as_its_step_is_done(self):
-        def fake_preview(_seed, _algo, on_progress):
-            on_progress("road_layout", 1, 1)
-            on_progress("city_layout", 2, 2)
+        self.assertNotEqual(answer["state"]["seed"], "9")
+        self.assertEqual(planned[0][0], int(answer["state"]["seed"]))
 
-        with mock.patch.object(step2_preview, "run", side_effect=fake_preview):
-            self.api.run_preview(form_module.default_state())
+    def test_a_missing_seed_gets_one(self):
+        answer, planned, _send = self.show({**form_module.default_state(), "seed": ""})
 
-        self.assertEqual(self.event_names(), ["progress", "progress", "partial", "progress", "done", "finished"])
-        self.assertEqual(list(self.last("partial")["images"]), ["grid"])
+        self.assertEqual(planned, [(int(answer["state"]["seed"]), ALGO)])
 
-    def test_invalid_config_returns_the_error_without_running(self):
+    def test_invalid_config_returns_the_error_without_planning(self):
         state = form_module.default_state()
         state["algo"]["GAP_BIG"] = "lots"
-        with mock.patch.object(step2_preview, "run") as run:
-            answer = self.api.run_preview(state)
+        answer, planned, _send = self.show(state)
 
-        run.assert_not_called()
         self.assertEqual(answer["error"], {"code": "invalid_config", "detail": "GAP_BIG"})
-        self.assertEqual(self.events, [])
+        self.assertEqual((planned, self.events), ([], []))
 
-    def test_a_failed_run_reports_and_still_finishes(self):
-        with mock.patch.object(step2_preview, "run", side_effect=RuntimeError("no roads")):
-            self.api.run_preview(form_module.default_state())
+    def test_a_city_that_cant_be_shown_is_reported(self):
+        self.show({**form_module.default_state(), "seed": "9"}, side_effect=RuntimeError("no roads"))
 
-        self.assertEqual(self.event_names(), ["progress", "failed", "finished"])
+        self.assertEqual(self.event_names(), ["failed"])
         self.assertEqual(self.last("failed")["detail"], "no roads")
+
+    def test_only_the_last_city_asked_for_is_worked_out(self):
+        waiting = []
+
+        class Later:
+            def __init__(self, target, daemon):
+                self.start = lambda: waiting.append(target)
+
+        api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=Later)
+        state = form_module.default_state()
+        with mock.patch.object(step3_build, "plan", return_value=()) as plan, mock.patch.object(CityTabs, "_send_scene"):
+            for seed in ("1", "2", "3"):
+                api.show_city({**state, "seed": seed}, False)
+            for run in waiting:
+                run()
+
+        plan.assert_called_once_with(3, ALGO)
 
 
 class BuildTests(_ApiTestCase):
@@ -297,6 +314,7 @@ class BuildSceneTests(_ApiTestCase):
         plan_scene.assert_called_once_with(9, "network", "placements", "catalog", "road pieces", {})
         self.assertEqual(self.last("scene"), {
             "tab": "build", "viewer": "city", "plan": "/files/seed_9.json", "sheet": "/files/pieces.png",
+            "building": True,
         })
 
     def test_a_build_goes_on_without_it(self):

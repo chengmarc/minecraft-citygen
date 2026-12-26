@@ -1,4 +1,4 @@
-// The algorithm form, for Preview and for Build: header selectors, the advanced toggle, the grouped knobs.
+// The Build tab's form: header selectors, the advanced toggle, the grouped knobs.
 
 "use strict";
 

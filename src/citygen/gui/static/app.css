@@ -206,7 +206,7 @@ h2, h3, p { margin: 0; }
 
 @keyframes page-in { from { opacity: 0; transform: translateY(4px); } }
 
-.stage { flex: 1; min-height: 0; display: flex; gap: 12px; }
+.stage { position: relative; flex: 1; min-height: 0; display: flex; gap: 12px; }
 
 /* --- The dock: a tab's settings and actions. Its runs show in the ground strip along the window's bottom. */
 .dock {
@@ -220,6 +220,8 @@ h2, h3, p { margin: 0; }
 }
 .dock-row { display: flex; align-items: flex-end; gap: 12px; }
 .dock-row .spacer { flex: 1; }
+/* While a city is built, what would make it another one waits. */
+.dock.building :is(.select-field, .disclosure, .advanced) { opacity: 0.45; }
 
 /* Fields: the label above its control. */
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }

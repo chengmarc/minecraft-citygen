@@ -6,7 +6,7 @@
       "extract": {
         "name": "Extrair",
         "sub": "Peças do seu mundo",
-        "tip": "Etapa 1 de 3: escolha um mundo de MC e extraia as peças de ruas, casas e marcos."
+        "tip": "Etapa 1 de 2: escolha um mundo de MC e extraia as peças de ruas, casas e marcos."
       },
       "preview": {
         "name": "Prévia",
@@ -16,7 +16,7 @@
       "build": {
         "name": "Construir",
         "sub": "A cidade e o seu mundo",
-        "tip": "Etapa 3 de 3: construa a cidade, renderize-a e exporte o mundo de MC."
+        "tip": "Etapa 2 de 2: escolha uma cidade e construa-a com o mundo MC."
       }
     },
     "viewers": {
@@ -38,7 +38,7 @@
       },
       "cityRender": {
         "caption": "Cidade final",
-        "message": "Construa a cidade para criar o schematic, a renderização e o mundo de MC exportado."
+        "message": "Extraia suas peças primeiro, e a cidade aparece aqui."
       }
     },
     "world": {
@@ -73,6 +73,10 @@
       "run": "Prévia"
     },
     "build": {
+      "streets": "Ruas",
+      "city": "Cidade",
+      "fresh": "Outra cidade",
+      "reset": "Redefinir",
       "worlds": "Mundos",
       "worldsTip": "Abre a pasta dos mundos exportados, para você copiar um para a sua pasta saves do MC.",
       "run": "Construir"

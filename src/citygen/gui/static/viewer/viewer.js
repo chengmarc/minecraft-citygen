@@ -69,12 +69,6 @@ class ImageViewer {
     translate(this.placeholder);
   }
 
-  /** Nothing but sky. */
-  clear() {
-    this.setMessage("");
-    this.placeholder.hidden = true;
-  }
-
   /** Show ``{src}``, or say it's ``{missing}``; resolves once it's on screen.
    *
    *  A picture the size of the one showing (the next preview, the same layout drawn again) swaps in where it is,
@@ -110,24 +104,29 @@ class ImageViewer {
     return true;
   }
 
-  /** Put a city up as its build goes: ``{plan, sheet}`` are its files' addresses, ``progress()`` how far the build is,
-   *  0 to 1. If it can't, what's on show stays. */
+  /** Put a city up: ``{plan, sheet}`` are its files' addresses, and ``progress()`` how far its build is, 0 to 1, if
+   *  it's being built. If it can't, what's on show stays. The city that's on show already keeps its zoom and pan. */
   async startScene({ plan, sheet }, progress) {
+    const asked = this.asked = {};
     const pictures = new Image();
     pictures.src = sheet;
     const [answer] = await Promise.all([fetch(plan), pictures.decode()]);
     if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
-    const scene = new CityScene(await answer.json(), pictures, progress);
+    const city = await answer.json();
+    if (asked !== this.asked) return;   // another was asked for since
+    const keepView = Boolean(progress) && this.hasImage() && city.width === this.size.width && city.height === this.size.height;
+    const scene = new CityScene(city, pictures, progress);
     this.clearGallery();
     this.clearScene();
     this.scene = scene;
+    this.root.classList.toggle("planned", !progress);
     this.img.hidden = true;
     this.layer.prepend(scene.element);
     this.size = { width: scene.width, height: scene.height };
     this.placeholder.hidden = true;
     this.layer.hidden = false;
     this.root.classList.add("has-image");
-    this.fit();
+    if (!keepView) this.fit();
   }
 
   /** The build failed: the city stays as far as it got. */
@@ -139,6 +138,7 @@ class ImageViewer {
     this.scene?.stop();
     this.scene?.element.remove();
     this.scene = null;
+    this.root.classList.remove("planned");
     this.img.hidden = false;
   }
 

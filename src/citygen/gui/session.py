@@ -11,9 +11,9 @@ word them):
 - ``finished``: after either, with every tab's gate.
 
 On the way, a run can show what it has so far: ``partial`` swaps in images that are
-ready early (Preview's road layout), ``piece`` adds one
+ready early, ``piece`` adds one
 rendered piece to a viewer's growing gallery (Extract), and ``scene`` puts a city
-up as its build goes.
+up, at once or as its build goes.
 """
 
 from __future__ import annotations
@@ -61,9 +61,21 @@ class Runner:
         """The ``index``-th (from 1) piece a run has rendered, for ``viewer``'s gallery; the first starts it afresh."""
         self._emit("piece", {"tab": tab, "viewer": viewer, "index": index, **image})
 
-    def scene(self, tab, viewer, plan, sheet):
-        """A city for ``viewer`` to put up as the run goes: the addresses of its plan and its pieces' pictures."""
-        self._emit("scene", {"tab": tab, "viewer": viewer, "plan": plan, "sheet": sheet})
+    def scene(self, tab, viewer, plan, sheet, *, building):
+        """A city for ``viewer`` to put up, from the addresses of its plan and its pieces' pictures: at once, or
+        ``building``, as the run goes."""
+        self._emit("scene", {"tab": tab, "viewer": viewer, "plan": plan, "sheet": sheet, "building": building})
+
+    def aside(self, tab, job):
+        """Run ``job()`` in its turn with the runs, but as no run of its own: only a failure is reported."""
+        def worker():
+            try:
+                with JOB_LOCK:
+                    job()
+            except Exception as exc:  # boundary, as in start()
+                self._emit("failed", {"tab": tab, "code": getattr(exc, "code", None), "detail": str(exc).strip() or None})
+
+        self._thread_factory(target=worker, daemon=True).start()
 
     def start(self, tab, job, *, on_success):
         """Run ``job(report)``; ``report(step, completed, total, detail=None)`` is the run's progress, by step code.

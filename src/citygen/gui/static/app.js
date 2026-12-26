@@ -1,4 +1,4 @@
-// The app: three tabs over the numbered pipeline. Python (gui/bridge.py) owns the settings and the runs; the page
+// The app: two tabs over the numbered pipeline. Python (gui/bridge.py) owns the settings and the runs; the page
 // draws them, calls ``window.pywebview.api``, and hears back through ``citygen.receive(event, payload)``.
 
 "use strict";
@@ -111,17 +111,17 @@ async function start() {
   setUpTabs();
 
   const viewers = Object.fromEntries(
-    ["roads", "builds", "grid", "city-preview", "city-render"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
+    ["roads", "builds", "city-render"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
   );
   const steps = Object.fromEntries($$(".step").map((step) => [step.dataset.tab, step]));
   const runs = {
     extract: new TabRun("extract", $("#extract-button"), steps.extract),
-    preview: new TabRun("preview", $('#preview [data-action="run"]'), steps.preview),
     build: new TabRun("build", $('#build [data-action="run"]'), steps.build),
   };
   const setGates = (gates) => {
     for (const [tab, ready] of Object.entries(gates)) runs[tab].setGate(ready);
-    steps.extract.classList.toggle("done", gates.preview);   // the extracted assets are there
+    steps.extract.classList.toggle("done", gates.build);   // the extracted assets are there
+    $('#build [data-action="fresh"]').disabled = !gates.build || runs.build.running;
   };
 
   // --- Extract
@@ -169,8 +169,8 @@ async function start() {
       viewers.builds.reset();
       runs.extract.ground.classList.remove("active");
       runs.extract.progress.reset();
-      steps.preview.classList.remove("done");
-      steps.build.classList.remove("done");
+      cityChanged();
+      viewers["city-render"].reset();
     }
     showExtraction(answer);
   };
@@ -187,31 +187,71 @@ async function start() {
 
   runs.extract.button.addEventListener("click", () => runs.extract.run(() => api.run_extract()));
 
-  // --- Preview and Build: two forms over one saved state, so the city you preview is the one you build.
-  let saveTimer = null;
-  const forms = {};
-  const changed = (source) => () => {
-    const state = forms[source].state();
-    for (const [name, form] of Object.entries(forms)) if (name !== source) form.setState(state);
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => api.save_algo(state), 150);
-  };
-  for (const tab of ["preview", "build"]) {
-    forms[tab] = new AlgoControls($(`#${tab} .algo-controls`), boot.form, changed(tab));
-    forms[tab].setState(boot.algo);
+  // --- Build: the city of the settings is shown as they change, and built when it's asked for.
+  const dock = $("#build .dock");
+  /** While a city is built, what would make it another one can't be used. */
+  function holdDock(held) {
+    dock.classList.toggle("building", held);
+    for (const part of $$(".selectors, .disclosure", dock)) part.inert = held;
+    $(".advanced", dock).inert = held || $(".disclosure", dock).getAttribute("aria-expanded") !== "true";
+    $('[data-action="fresh"]', dock).disabled = held || !runs.build.ready;
   }
-  const setAlgoState = (state) => Object.values(forms).forEach((form) => form.setState(state));
-
-  $('#preview [data-action="reset"]').addEventListener("click", async () => setAlgoState(await api.reset_algo()));
-  runs.preview.button.addEventListener("click", async () => {
+  let shown = false;   // whether the city on show is the one of the pieces and settings there are
+  let showTimer = null;
+  let saveTimer = null;
+  const showCity = async (fresh = false) => {
+    clearTimeout(showTimer);
+    if (!runs.build.ready || runs.build.running) return;
+    shown = true;
+    const answer = await api.show_city(form.state(), fresh);
+    if (answer.error) showError(describeError(answer.error, "build"));
+    else form.setState(answer.state);   // the seed
+  };
+  /** The city on show isn't what a build would make any more: show the one that is, if the tab's open. */
+  function cityChanged(wait = 0) {
+    shown = false;
+    clearTimeout(showTimer);
+    steps.build.classList.remove("done");
+    runs.build.ground.classList.remove("active");
+    runs.build.progress.reset();
+    if (!$("#build").hidden) showTimer = setTimeout(showCity, wait);
+  }
+  let settings = "";   // the form's, as last seen: opening its panel changes nothing in the city
+  const seen = () => JSON.stringify(form.state().algo);
+  const form = new AlgoControls(dock, boot.form, () => {
     clearTimeout(saveTimer);
-    const answer = await runs.preview.run(() => api.run_preview(forms.preview.state()));
-    if (answer.state) setAlgoState(answer.state);   // the new seed
+    saveTimer = setTimeout(() => api.save_algo(form.state()), 150);
+    if (seen() !== settings) cityChanged(350);
+    settings = seen();
+  });
+  form.setState(boot.algo);
+  settings = seen();
+  steps.build.addEventListener("click", () => { if (!shown) showCity(); });
+  $('#build [data-action="fresh"]').addEventListener("click", () => {
+    cityChanged();
+    showCity(true);
+  });
+  $('#build [data-action="reset"]').addEventListener("click", async () => {
+    form.setState(await api.reset_algo());
+    settings = seen();
+    cityChanged();
   });
 
+  // The plan's streets or the whole city: it stays as it's set, for the next city too.
+  const views = $$("#build .plan-switch button");
+  for (const button of views) {
+    button.addEventListener("click", () => {
+      for (const other of views) other.setAttribute("aria-pressed", String(other === button));
+      viewers["city-render"].root.classList.toggle("show-streets", button.dataset.view === "streets");
+    });
+  }
+
   runs.build.button.addEventListener("click", () => {
-    clearTimeout(saveTimer);
-    runs.build.run(() => api.run_build(forms.build.state()));
+    clearTimeout(showTimer);
+    shown = true;
+    const state = form.state();
+    holdDock(true);
+    runs.build.run(() => api.run_build(state)).then((answer) => { if (answer.error) holdDock(false); });
   });
   $('#build [data-action="worlds"]').addEventListener("click", async () => {
     const answer = await api.open_worlds_folder();
@@ -221,7 +261,6 @@ async function start() {
   // --- What the runs report
   const shows = {
     extract: { roads: viewers.roads, builds: viewers.builds },
-    preview: { grid: viewers.grid, city: viewers["city-preview"] },
     build: { city: viewers["city-render"] },
   };
 
@@ -236,21 +275,18 @@ async function start() {
   });
 
   Object.assign(citygen.handlers, {
-    progress: (payload) => {
-      if (payload.tab === "build" && !("step" in payload)) viewers["city-render"].clear();   // for the new city
-      runs[payload.tab].progressEvent(payload);
-    },
+    progress: (payload) => runs[payload.tab].progressEvent(payload),
     // What a run has so far: images ready early, and Extract's pieces as each one is rendered.
     partial: (payload) => {
       for (const [name, image] of Object.entries(payload.images)) {
         if (image.src) shows[payload.tab][name].load(image);
       }
     },
-    // Build's city, to put up as the run goes.
+    // A city: the settings', or the one being built, to put up as the run goes.
     scene: (payload) => {
       const run = runs[payload.tab];
-      shows[payload.tab][payload.viewer].startScene(payload, () => (run.running ? run.progress.value / 100 : 1))
-        .catch((error) => console.warn(error));   // the build goes on without it
+      const progress = payload.building ? () => (run.running ? run.progress.value / 100 : 1) : undefined;
+      shows[payload.tab][payload.viewer].startScene(payload, progress).catch((error) => console.warn(error));
     },
     piece: (payload) => {
       if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
@@ -266,6 +302,8 @@ async function start() {
     finished: (payload) => {
       runs[payload.tab].finished();
       setGates(payload.gates);
+      if (payload.tab === "build") holdDock(false);
+      if (payload.tab === "extract") cityChanged();
     },
     worldMap: (payload) => regionMap.receive(payload),
   });

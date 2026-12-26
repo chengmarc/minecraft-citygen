@@ -6,7 +6,7 @@
       "extract": {
         "name": "Extract",
         "sub": "Pieces from your world",
-        "tip": "Step 1 of 3: Choose an MC world and extract road, house, and landmark assets."
+        "tip": "Step 1 of 2: Choose an MC world and extract road, house, and landmark assets."
       },
       "preview": {
         "name": "Preview",
@@ -16,7 +16,7 @@
       "build": {
         "name": "Build",
         "sub": "The city and its world",
-        "tip": "Step 3 of 3: Build the city, render it, and export the MC world."
+        "tip": "Step 2 of 2: Pick a city you like, then build it and its MC world."
       }
     },
     "viewers": {
@@ -38,7 +38,7 @@
       },
       "cityRender": {
         "caption": "Final city",
-        "message": "Build city to create the schematic, the render, and the exported MC world."
+        "message": "Extract your pieces first, and your city shows up here."
       }
     },
     "world": {
@@ -73,6 +73,10 @@
       "run": "Preview"
     },
     "build": {
+      "streets": "Streets",
+      "city": "City",
+      "fresh": "New city",
+      "reset": "Reset",
       "worlds": "Worlds",
       "worldsTip": "Open the folder of exported worlds, to copy one into your MC saves.",
       "run": "Build"

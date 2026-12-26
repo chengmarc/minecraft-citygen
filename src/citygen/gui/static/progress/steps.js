@@ -1,7 +1,7 @@
 // Each tab's run bar: a hand-tuned weight per step its run reports, where each report puts the bar, and the bar's
 // segments.
-// Everything is keyed by tab (``extract``, ``preview``, ``build``), then by the step codes each tab's run reports (see
-// ``run`` in citygen.step1_extract, citygen.step2_preview and citygen.step3_build), which Python passes on as they
+// Everything is keyed by tab (``extract``, ``build``), then by the step codes each tab's run reports (see
+// ``run`` in citygen.step1_extract and citygen.step3_build), which Python passes on as they
 // come: ``{step, completed, total, detail}``. The bar runs from 0 to 100. A report becomes where the bar jumps, where
 // it creeps toward until the next report, and the words that stand in for the running segment's name (or null).
 
@@ -23,11 +23,6 @@ const RUN_STEPS = {
     weights: { scan_roads: 1, road_pieces: 5, road_sheet: 3, scan_builds: 8, build_pieces: 50, build_sheet: 33 },
     headroom: 0.90,
     tickMs: 120,
-  },
-  preview: {
-    weights: { road_pieces: 8, build_pieces: 8, road_layout: 15, city_layout: 69 },
-    headroom: 0.95,
-    tickMs: 60,
   },
   build: {
     weights: {
@@ -91,6 +86,5 @@ function runReport(tab, { step, completed, total }) {
     if (completed > current) position.softTarget = null;   // it's being told how far it is
     return { ...moving(position), detail: done ? null : TEXT.stepDetails.build.construct[current] };
   }
-  const shown = tab === "preview" ? TEXT.stepDetails.preview[step] : null;
-  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail: shown };
+  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail: null };
 }

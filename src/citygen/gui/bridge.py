@@ -31,7 +31,7 @@ class Api:
     def _gates(self):
         """Whether each tab's run can start: Extract needs a world and its areas, the others the extracted assets."""
         assets = files.extracted_assets_ready()
-        return {"extract": self._extract.ready(), "preview": assets, "build": assets}
+        return {"extract": self._extract.ready(), "build": assets}
 
     def _extraction(self):
         return {"extraction": self._extract.view(), "gates": self._gates()}
@@ -50,7 +50,7 @@ class Api:
         self._settings.set("language", {"code": code})
         return self._extraction()
 
-    # Preview and Build
+    # Build
 
     def save_algo(self, state):
         self._algo.save(state)
@@ -58,8 +58,8 @@ class Api:
     def reset_algo(self):
         return self._algo.reset()
 
-    def run_preview(self, state):
-        return self._algo.run_preview(state)
+    def show_city(self, state, fresh):
+        return self._algo.show_city(state, fresh)
 
     def run_build(self, state):
         return self._algo.run_build(state)
