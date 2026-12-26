@@ -27,7 +27,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "See it first,<br><span class=\"brand\">then build.</span>",
-        "text": "Preview the road network and the building layout, roll a new seed until you like it, then build."
+        "text": "See the plan of a city at once, its streets or the whole of it. Press Preview for another until you like one, then build."
       }
     }
   },
@@ -57,7 +57,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "Erst ansehen,<br><span class=\"brand\">dann bauen.</span>",
-        "text": "Sieh dir Straßennetz und Gebäudeplan in der Vorschau an, probiere neue Seeds, bis es dir gefällt, und baue dann."
+        "text": "Du siehst sofort den Plan einer Stadt, nur die Straßen oder alles. „Vorschau“ zeigt eine andere, bis dir eine gefällt. Dann baust du."
       }
     }
   },
@@ -87,7 +87,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "Primero míralo,<br><span class=\"brand\">luego constrúyelo.</span>",
-        "text": "Previsualiza la red de vías y la distribución de los edificios, prueba otra semilla hasta que te guste y construye."
+        "text": "Ve enseguida el plano de una ciudad, solo sus calles o entera. Pulsa Vista previa hasta que te guste una y construye."
       }
     }
   },
@@ -117,7 +117,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "Voyez d'abord,<br><span class=\"brand\">construisez ensuite.</span>",
-        "text": "Prévisualisez le réseau routier et le plan des bâtiments, essayez d'autres graines jusqu'à ce qu'il vous plaise, puis construisez."
+        "text": "Voyez aussitôt le plan d'une ville, ses rues ou l'ensemble. Cliquez sur Aperçu jusqu'à ce qu'une ville vous plaise, puis construisez."
       }
     }
   },
@@ -147,7 +147,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "建てる前に、<br><span class=\"brand\">まず確認。</span>",
-        "text": "道路網と建物の配置をチェック。気に入るまでシードを変えてから建設できます。"
+        "text": "道路だけでも、街全体でもチェック。「プレビュー」で気に入る街を見つけてから建設できます。"
       }
     }
   },
@@ -177,7 +177,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "Veja primeiro,<br><span class=\"brand\">depois construa.</span>",
-        "text": "Veja a prévia da rede de ruas e do layout das construções, teste novas sementes até gostar e construa."
+        "text": "Veja na hora a planta de uma cidade, só as ruas ou inteira. Clique em Prévia até gostar de uma e construa."
       }
     }
   },
@@ -207,7 +207,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "Сначала план,<br><span class=\"brand\">потом стройка.</span>",
-        "text": "Посмотрите дорожную сеть и расстановку зданий. Не нравится? Попробуйте другой сид."
+        "text": "План города виден сразу: только дороги или всё целиком. Не нравится? Нажмите «Просмотр», и появится другой."
       }
     }
   },
@@ -237,7 +237,7 @@ const CAPTIONS = {
       },
       "preview": {
         "title": "先预览，<br><span class=\"brand\">满意再建造。</span>",
-        "text": "先看路网和建筑布局，不满意就换个种子，满意了再开始建造。"
+        "text": "打开就能看到黑白预览，只看路网或看整座城市都行。点击“预览”换一座，满意了再开始建造。"
       }
     }
   }

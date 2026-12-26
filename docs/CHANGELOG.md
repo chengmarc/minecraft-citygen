@@ -20,6 +20,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 - `appdata/` is named after the two steps: `extract/`, `build/`, and `worlds/` for the exported worlds, which were
   in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
+- the tutorial, the Store listing and its screenshots show the two tabs, and no longer speak of choosing a seed, which
+  the app has no field for
 - the extracted pieces are kept between launches while the world, its areas and the app are the same, and
   the app opens on their city; they were cleared at every launch
 - two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
@@ -45,6 +47,7 @@ The format is based on Keep a Changelog, and versions should match the release v
   (`site/`), and what both use (`shared/`, with `app-icon.svg`). The colour tokens are
   `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them
   instead of keeping a copy; the app's fonts and sizes moved to the top of its `app.css`
+- a big city going up is smoother: what has landed is no longer drawn again while something beside it falls
 - how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had
   their own; the landing page's road tiles come from the app's table, was a second copy in `planner.js`
 

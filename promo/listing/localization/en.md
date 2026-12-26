@@ -11,7 +11,7 @@ Build a handful of buildings in your own MC world, mark each one with three bloc
 
 Make your first city right away
 • Two hand-built asset sets, modern and medieval, come with the app, so your first city needs no building at all.
-• A sample world is ready to go: Extract, Preview, Build.
+• A sample world is ready to go: Extract, then Build.
 
 Bring your own buildings
 • Mark a building with a gold block and a diamond block at opposite corners, and an emerald block at ground level.
@@ -19,13 +19,14 @@ Bring your own buildings
 • Modern towers, medieval walls: the city takes the look of whatever you build.
 
 See it before you build it
-• Preview the road network and the building layout, and build only when you like what you see.
+• See the plan of a city at once, its streets or the whole of it, and build only when you like what you see.
+• Watch it go up, piece by piece, as it's built.
 • Every build gives you a rendered picture of the whole city.
 
 Make it yours
 • Five city sizes, from a village to a metropolis.
 • Tune road density, avenue and street spacing, turns and T-junctions, and the building mix.
-• Roll a new seed for a new city, or keep a seed to make the same city again.
+• Not the one you want? Press Preview for another, as often as you like.
 
 Nothing to sign up for
 • Works offline. No account, no ads, no tracking.
@@ -42,7 +43,12 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ### What's new in this version
 
 ```
-MC CityGen now speaks your language: Deutsch, Español, Français, Português, Русский, 简体中文 and 日本語 join English. The app follows your Windows language, and a picker in the header changes it at any time.
+Two steps instead of three: Extract, then Build.
+• The Build tab shows the plan of a city at once, its streets or the whole of it. Press Preview for another.
+• Watch the city go up, piece by piece, while it's built.
+• When it's done, Open world takes you to its folder.
+• Extracted pieces are kept, so the app opens straight on your city next time.
+• The newest MC versions are supported, with colors for their new blocks.
 ```
 
 ### Product features
@@ -53,12 +59,12 @@ Get avenues, streets, houses and landmarks laid out for you
 Start right away with hand-built modern and medieval asset sets
 Use your own buildings, marked with three blocks: gold, diamond and emerald
 Have stacked buildings grow taller or shorter to fit the city
-Preview the roads and the building layout before you build
+See the plan of the streets and the whole city before you build
+Watch the city go up, piece by piece, as it's built
 Play your city as a ready-to-open world, or take it anywhere as a .schem schematic
 See a rendered picture of every city you build
 Pick a city size, from a village to a metropolis
 Tune road density, street spacing, turns and the building mix
-Make the same city again from its seed, or roll a new one
 Work offline, with no account, no ads and no tracking
 Read and change the code: open source under Apache 2.0
 ```

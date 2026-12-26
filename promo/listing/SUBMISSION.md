@@ -63,7 +63,7 @@ language, on the cities in `promo/generator/scenes.json`:
 2. `screenshot-2-size.png`: the Build tab, a medieval village, from village to metropolis
 3. `screenshot-3-styles.png`: the Build tab, a medieval town, the city taking your buildings' style
 4. `screenshot-4-extract.png`: the Extract tab, your own buildings found in your world and turned into pieces
-5. `screenshot-5-preview.png`: the Preview tab, the road network and building layout before you build
+5. `screenshot-5-preview.png`: the Build tab before the build, the plan of the city in black and white
 
 ### Store logos
 
@@ -103,5 +103,5 @@ Export listing and Import listings in Partner Center take all the languages at o
 - **Notes for certification:**
 
   ```
-  No account, sign-in, internet connection or MC install is needed. The app opens with a sample world already selected, with its road, house and landmark areas chosen. On the Extract tab, click Extract and wait for it to finish. On the Preview tab, click Preview to see the road network and building layout. On the Build tab, click Build: it shows a rendered picture of the finished city. Worlds then opens the folder with the exported world.
+  No account, sign-in, internet connection or MC install is needed. The app opens with a sample world already selected, with its road, house and landmark areas chosen. On the Extract tab, click Extract and wait for it to finish. Then open the Build tab: it shows the plan of a city, and Preview shows another. Click Build: the city goes up as it is built, and ends as a rendered picture of the finished city. The same button, now Open world, opens the folder with the exported world.
   ```

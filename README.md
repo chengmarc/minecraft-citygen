@@ -36,8 +36,8 @@ Mark a few buildings in your Minecraft world and get back a whole city made of t
 
 - **Start right away.** Modern and medieval building sets are included.
 - **Use your own buildings.** Mark each one with three blocks.
-- **See it first.** Preview the roads and the layout before you build.
-- **Make it yours.** Five city sizes, road density, building mix and seeds.
+- **See it first.** A plan of the streets and the whole city, before you build.
+- **Make it yours.** Five city sizes, road density and building mix.
 - **Play it.** Get a ready-to-play world, or a `.schem` for your own.
 - **Private.** Works offline. No account, no ads, no tracking.
 - **In eight languages:** English, 简体中文, Español, 日本語, Deutsch, Français, Português, Русский.

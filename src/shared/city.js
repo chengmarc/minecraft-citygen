@@ -22,11 +22,12 @@ const FOLLOWING = {
 };
 
 /** Draw an item ``t`` ms after it started to land: ``draw(list, i, down, alpha)`` for each picture there is to see, at
- *  ``i`` in its land or its parts, ``down`` pixels below its place. */
-function drawLanding([, land, parts], t, landing, draw) {
+ *  ``i`` in its land or its parts, ``down`` pixels below its place. The first ``skip`` numbers of the two lists, land
+ *  first, are left out. */
+function drawLanding([, land, parts], t, landing, draw, skip = 0) {
   const up = Math.min(1, t / landing.rise);
-  for (let i = 0; i < land.length; i += 3) draw(land, i, landing.deep * (1 - up) ** 2.4, Math.min(1, up * 2.5));
-  for (let i = 0; i < parts.length; i += 3) {
+  for (let i = skip; i < land.length; i += 3) draw(land, i, landing.deep * (1 - up) ** 2.4, Math.min(1, up * 2.5));
+  for (let i = Math.max(0, skip - land.length); i < parts.length; i += 3) {
     const down = Math.min(1, (t - landing.late - i / 3 * landing.storey) / landing.fall);
     if (down <= 0) break;
     draw(parts, i, -landing.high * (1 - down) ** 2.4, Math.min(1, down * 4));
@@ -55,6 +56,8 @@ function discard(element) {
   element.remove();
 }
 
+const COLUMN = 8;   // how wide a column CityScene.settle() looks at, in pixels
+
 /** A city going up as far along as ``progress()`` is, 0 to 1, in ``element``. Two canvases share the picture's size:
  *  what has landed stays on one, and only what's moving is drawn again, on the other, so a big city costs no more a
  *  frame than a small one. */
@@ -76,7 +79,10 @@ class CityScene {
     this.byTurn = items.map((_item, index) => index).sort((a, b) => items[a][0] - items[b][0]);
     this.begun = new Array(items.length).fill(null);   // when each started to land
     this.turn = 0;      // how many have started, in byTurn
-    this.settled = 0;   // how many are on the landed canvas, in drawing order
+    this.latest = -1;   // the last of those in drawing order
+    this.settled = 0;   // how many, from the first in drawing order, are wholly on the landed canvas
+    this.placed = new Uint32Array(items.length);   // how much of each is: a count of its two lists' numbers, land first
+    this.low = new Float64Array(Math.ceil(width / COLUMN) + 1);   // see settle()
     this.shown = 0;     // how far along the city is, 0 to 1
     this.from = options.from ?? progress();
     this.dirty = null;
@@ -115,25 +121,53 @@ class CityScene {
       this.shown += Math.max(0, target - this.shown) * (follow ? Math.min(1, dt / follow) : 1);
     }
     while (this.turn < this.byTurn.length && this.items[this.byTurn[this.turn]][0] <= this.shown) {
-      this.begun[this.byTurn[this.turn++]] = now;
+      const index = this.byTurn[this.turn++];
+      this.begun[index] = now;
+      this.latest = Math.max(this.latest, index);
     }
     this.draw(now);
     if (this.settled === this.items.length) this.stop();
     else requestAnimationFrame((next) => this.frame(next));
   }
 
-  /** How long an item takes to land, from the start of its land to the last of its storeys. */
-  time([, , parts]) {
-    const { rise, late, fall, storey } = this.landing;
-    return this.still ? 0 : Math.max(rise, parts.length ? late + fall + parts.length / 3 * storey : 0);
+  /** Move what has landed of an item to the landed canvas, from the ground up, as far as nothing behind it that's still
+   *  to land could be seen over it. ``low`` has how far down the picture that reaches, by columns; what's left of this
+   *  item is added to it. Without this, a tall tower would hold up everything in front of it, to be drawn every frame. */
+  settle(index, t) {
+    const { items, placed, pictures, low, landing } = this;
+    const [, land, parts] = items[index];
+    const { rise, deep, late, fall, storey } = landing;
+    const all = land.length + parts.length;
+    let settling = true;
+    for (let n = placed[index]; n < all; n += 3) {
+      const isLand = n < land.length;
+      const list = isLand ? land : parts;
+      const i = isLand ? n : n - land.length;
+      const [, , w, h] = pictures[list[i]];
+      const y = list[i + 2];
+      const first = Math.max(0, Math.floor(list[i + 1] / COLUMN));
+      const last = Math.min(low.length - 1, Math.floor((list[i + 1] + w - 1) / COLUMN));
+      settling &&= t >= (isLand ? rise : late + i / 3 * storey + fall);
+      for (let column = first; settling && column <= last; column++) settling = low[column] <= y;
+      if (settling) {
+        this.put(this.landed, list, i, 0);
+        placed[index] = n + 3;
+      } else {
+        const bottom = y + h + (isLand ? deep : 0);   // land comes from below
+        for (let column = first; column <= last; column++) low[column] = Math.max(low[column], bottom);
+      }
+    }
+    return placed[index] === all;
   }
 
   draw(now) {
-    const { items, begun } = this;
-    // Settle what has landed, in drawing order: nothing may settle over something behind it that's still to come.
-    while (this.settled < items.length && begun[this.settled] !== null && now - begun[this.settled] >= this.time(items[this.settled])) {
-      const [, land, parts] = items[this.settled++];
-      for (const list of [land, parts]) for (let i = 0; i < list.length; i += 3) this.put(this.landed, list, i, 0);
+    const { items, begun, placed } = this;
+    const since = (index) => begun[index] === null ? -1 : this.still ? Infinity : now - begun[index];
+    this.low.fill(-Infinity);
+    const last = this.latest;
+    for (let index = this.settled; index <= last; index++) {
+      const whole = this.settle(index, since(index));
+      if (whole && index === this.settled) this.settled++;
     }
     if (this.dirty) this.moving.clearRect(...this.dirty);
     this.box = null;
@@ -141,10 +175,8 @@ class CityScene {
       this.moving.globalAlpha = alpha;
       this.put(this.moving, list, i, down);
     };
-    for (let index = this.settled, left = this.turn - this.settled; index < items.length && left > 0; index++) {
-      if (begun[index] === null) continue;
-      left--;
-      drawLanding(items[index], this.still ? Infinity : now - begun[index], this.landing, put);
+    for (let index = this.settled; index <= last; index++) {
+      if (begun[index] !== null) drawLanding(items[index], since(index), this.landing, put, placed[index]);
     }
     this.moving.globalAlpha = 1;
     this.dirty = this.box && [this.box[0], this.box[1], this.box[2] - this.box[0], this.box[3] - this.box[1]];

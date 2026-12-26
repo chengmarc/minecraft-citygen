@@ -11,7 +11,7 @@ Construa algumas construções no seu próprio mundo de MC, marque cada uma com 
 
 Crie sua primeira cidade agora mesmo
 • Dois sets feitos à mão, moderno e medieval, vêm com o app, então sua primeira cidade não exige nenhuma construção.
-• Um mundo de exemplo já está pronto: Extrair, Prévia, Construir.
+• Um mundo de exemplo já está pronto: Extrair e depois Construir.
 
 Traga suas próprias construções
 • Marque uma construção com um bloco de ouro e um de diamante em cantos opostos, e um de esmeralda no nível do chão.
@@ -19,13 +19,14 @@ Traga suas próprias construções
 • Torres modernas, muralhas medievais: a cidade ganha a aparência do que você construir.
 
 Veja antes de construir
-• Veja a prévia da rede de ruas e do layout das construções, e construa só quando gostar do resultado.
+• Veja na hora a planta de uma cidade, só as ruas ou inteira, e construa só quando gostar.
+• Veja a cidade subir, peça por peça, enquanto é construída.
 • Cada construção gera uma imagem renderizada da cidade inteira.
 
 Deixe do seu jeito
 • Cinco tamanhos de cidade, de um vilarejo a uma metrópole.
 • Ajuste a densidade de ruas, o espaçamento de avenidas e ruas, as curvas, os cruzamentos em T e a mistura de construções.
-• Teste uma nova semente para uma nova cidade, ou guarde uma semente para refazer a mesma cidade.
+• Não é a que você quer? Clique em Prévia para ver outra, quantas vezes quiser.
 
 Sem cadastro
 • Funciona offline. Sem conta, sem anúncios, sem rastreamento.
@@ -42,7 +43,12 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ### What's new in this version
 
 ```
-O MC CityGen agora fala o seu idioma: Deutsch, Español, Français, Português, Русский, 简体中文 e 日本語 se juntam ao inglês. O app segue o idioma do Windows, e um seletor no cabeçalho permite trocá-lo quando quiser.
+Duas etapas em vez de três: Extrair e Construir.
+• A aba Construir mostra na hora a planta de uma cidade, só as ruas ou inteira. Clique em Prévia para ver outra.
+• Veja a cidade subir, peça por peça, enquanto é construída.
+• No fim, Abrir mundo leva você à pasta dela.
+• As peças extraídas ficam guardadas: da próxima vez, o app já abre na sua cidade.
+• Compatível com as versões mais recentes do MC, com cores para os blocos novos.
 ```
 
 ### Product features
@@ -53,12 +59,12 @@ Receber avenidas, ruas, casas e marcos já organizados
 Começar agora com sets modernos e medievais feitos à mão
 Usar suas próprias construções, marcadas com blocos de ouro, diamante e esmeralda
 Deixar construções empilhadas mais altas ou mais baixas para caber na cidade
-Ver a prévia das ruas e do layout das construções antes de construir
+Ver a planta das ruas e da cidade inteira antes de construir
+Ver a cidade subir, peça por peça, enquanto é construída
 Jogar sua cidade como um mundo pronto para abrir ou levá-la como schematic .schem
 Ver uma imagem renderizada de cada cidade construída
 Escolher o tamanho da cidade, de um vilarejo a uma metrópole
 Ajustar a densidade de ruas, o espaçamento, as curvas e a mistura de construções
-Refazer a mesma cidade com a semente dela ou testar uma nova
 Trabalhar offline, sem conta, sem anúncios e sem rastreamento
 Ler e alterar o código: código aberto sob Apache 2.0
 ```
