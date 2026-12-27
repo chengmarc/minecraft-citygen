@@ -1,188 +1,148 @@
-/* The page is one column of the world: sky, the city on the grass, then down through dirt and stone to bedrock.
-   Colours and shadows are the app's own (../shared/tokens.css); buttons and panels are drawn after its app.css. */
+/* Pictures taken in the game carry the page, edge to edge: the city by day at the top, the same towers by night at the
+   end. What moves, the planner and the building that becomes a city, stands between them on one plain sky.
+   Colours are the app's own (../shared/tokens.css); its controls are drawn after its app.css. */
 /* Two faces. Big Shoulders is drawn from city street signs, for headlines; Public Sans was made for public services,
    for everything else, the app's pieces included. Both under the SIL Open Font License (fonts/OFL-*.txt). */
 @font-face { font-family: "Big Shoulders Display"; font-weight: 100 900; font-display: swap; src: url(fonts/big-shoulders.woff2) format("woff2"); }
 @font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url(fonts/public-sans.woff2) format("woff2"); }
 :root {
-  --sky-ink: #1d3a57; --sky-soft: #2a4a68; --on-ground-soft: #ecdcc6;
-  --muted: #6f6256;                    /* a shade darker than the app's, for the page's longer text */
+  --ink: #17324d; --ink-soft: #3a5875;   /* on the plain sky */
+  --paper: #e4f0fb;                      /* the plain sky */
   --voice: "Public Sans", "Segoe UI", system-ui, sans-serif;
   --sign: "Big Shoulders Display", "Public Sans", sans-serif;
-  /* Everything that stands on something casts the same hard shadow, down, the way Minecraft lights a block. */
-  --drop-sky: 0 6px 0 rgba(29,58,87,.16);
-  --drop: 0 8px 0 rgba(18,10,3,.38);
-  --panel: var(--lift), 0 0 0 1px rgba(29,58,87,.1), var(--drop-sky);   /* a panel in the sky */
-  --frame: 0 0 0 1px rgba(0,0,0,.35), var(--drop);                      /* a picture in the ground */
-  --r: 8px; --r-sm: 4px;
-  --block: 64px;                       /* one block of ground */
-  --edge: max(24px, calc(50vw - 640px));
+  --r-sm: 4px;
+  --edge: clamp(18px, 4.4vw, 88px);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: #4f4f54; color: var(--text); font: 400 18px/1.6 var(--voice); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--voice); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
-h1, h2 { font-family: var(--sign); font-weight: 800; letter-spacing: 0; text-wrap: balance; }
+h1, h2 { font-family: var(--sign); font-weight: 800; line-height: .94; text-wrap: balance; }
+h2 { font-size: clamp(42px, 5.4vw, 88px); }
+:lang(ru) h2 { font-size: clamp(34px, 4.2vw, 66px); }   /* its fallback face is wide */
 /* Japanese breaks lines between phrases, not inside a word (the /ja/ page). */
 :lang(ja) { word-break: auto-phrase; }
 p { text-wrap: pretty; }
+img { display: block; }
 button, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.under :focus-visible { outline-color: #fff; }
+.hero :focus-visible, .night :focus-visible { outline-color: #fff; }
 .icon { flex: none; width: 1.2em; height: 1.2em; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.lede { margin-top: 14px; max-width: 34em; font-size: 20px; line-height: 1.5; }
 
 /* The app's buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 16px; border: 1px solid transparent; border-radius: var(--r-sm);
-  font-weight: 600; font-size: 16px; white-space: nowrap; text-decoration: none; transition: background-color .14s var(--ease), box-shadow .14s var(--ease), transform .08s var(--ease); }
-.btn:active { transform: translateY(1px); }
-.btn.primary { background: linear-gradient(#469f1f, #35831a); border-color: rgba(38,98,15,.5); color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), var(--glow-green); }
-.btn.primary:hover { background: linear-gradient(#4dab23, #39891c); }
-.btn.primary:active { background: var(--accent-pressed); }
-.btn.big { height: 56px; padding: 0 26px; border-radius: 10px; font-size: 20px; font-weight: 700; }
-.btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text-soft); box-shadow: var(--shadow-sm); }
-.btn.secondary .icon { color: var(--accent); }
-.btn.secondary:hover { background: var(--surface-alt); border-color: var(--muted); color: var(--text); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 18px; border: 1px solid var(--accent-pressed); border-radius: var(--r-sm);
+  background: var(--accent); color: #fff; font-weight: 600; font-size: 16px; white-space: nowrap; text-decoration: none; transition: background-color .14s var(--ease); }
+.btn:hover { background: #347d18; }
+.btn:active { background: var(--accent-pressed); }
+.btn.big { height: 54px; padding: 0 26px; font-size: 19px; }
 
-/* ---------- Sky ---------- */
-.sky { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(560px, calc(100svh - 48px), 1040px); overflow: hidden; background: linear-gradient(#a9d2f5, var(--canvas-bottom) 92%); }
-/* Frosted at the top of the sky, fading out below the links, so a tall city blurs as it passes under them. */
-.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 24px; padding: 16px var(--edge); color: var(--sky-text); }
-.top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -48px; pointer-events: none;
-  background: rgba(207,228,248,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); }
-.top nav { margin-left: auto; display: flex; gap: 28px; font-size: 15px; font-weight: 500; letter-spacing: .01em; }
+/* ---------- A picture with words on it: the hero, and the night at the end ---------- */
+.hero, .night { position: relative; isolation: isolate; display: flex; flex-direction: column; color: #fff; }
+.back { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero::before, .night::before { content: ""; position: absolute; z-index: -1; inset: 0; }
+.hero { min-height: 100svh; background: #4f86bd; }
+.hero .back { object-position: 30% 50%; }
+/* Dark only where the words are: along the top, and up from the bottom left. */
+.hero::before { background:
+  linear-gradient(rgba(10,28,48,.62), transparent 170px),
+  linear-gradient(to top right, rgba(8,20,34,.9), rgba(8,20,34,.62) 30%, transparent 62%); }
+.words { width: min(860px, 100%); margin-top: auto; padding: 96px var(--edge) clamp(32px, 7svh, 72px); }
+h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
+:lang(ru) h1 { font-size: clamp(38px, min(5.4vw, 10svh), 88px); }
+.words p { margin-top: 22px; max-width: 30em; font-size: 20px; line-height: 1.5; }
+/* The README's three badges, one row: download, store, and the game they're for. */
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 28px; }
+.badges img { height: 52px; width: auto; }
+.badges a { border-radius: var(--r-sm); }
+.badges a:hover { opacity: .86; }
+
+/* The row along the top, on both pages */
+.top { position: relative; z-index: 3; display: flex; align-items: center; gap: 28px; padding: 18px var(--edge); font-size: 15.5px; font-weight: 500; }
+.top nav { margin-left: auto; display: flex; gap: 28px; }
 .top nav a { color: inherit; text-decoration: none; white-space: nowrap; }
-.top nav a[aria-current] { font-weight: 700; color: var(--sky-ink); }
+.top nav a[aria-current] { font-weight: 700; }
 .top nav a:hover, .langs summary:hover span { text-decoration: underline; text-underline-offset: .25em; }
-/* The language menu, a small one of the app's panels. */
-.langs { position: relative; font-size: 15px; font-weight: 500; }
+.langs { position: relative; }
 .langs summary { display: flex; align-items: center; gap: 7px; padding: 6px 0; white-space: nowrap; cursor: pointer; list-style: none; }
 .langs summary::-webkit-details-marker { display: none; }
 .langs svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.langs ul { position: absolute; top: 100%; right: 0; min-width: 150px; margin: 4px 0 0; padding: 6px; list-style: none; border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--panel); }
-.langs a { display: block; padding: 7px 12px; border-radius: var(--r-sm); color: inherit; line-height: 1.4; text-decoration: none; white-space: nowrap; }
-.langs a:hover { background: var(--surface-muted); }
+.langs ul { position: absolute; top: 100%; right: 0; min-width: 150px; margin: 4px 0 0; padding: 6px; list-style: none; border-radius: var(--r-sm); background: #fff; color: var(--ink); box-shadow: 0 8px 28px rgba(8,20,34,.35); }
+.langs a { display: block; padding: 7px 12px; border-radius: 2px; color: inherit; line-height: 1.4; text-decoration: none; white-space: nowrap; }
+.langs a:hover { background: var(--paper); }
 .langs a[aria-current] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
-.id { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; }
-.brand { display: contents; font: 700 19px/1.2 var(--voice); letter-spacing: -.015em; color: var(--sky-ink); text-decoration: none; }
+.id { display: grid; grid-template-columns: auto auto; column-gap: 11px; align-items: center; }
+.brand { display: contents; font: 700 20px/1.2 var(--voice); letter-spacing: -.015em; color: inherit; text-decoration: none; }
 .brand img { grid-row: span 2; }
-.id small { margin-top: 1px; font-size: 12.5px; line-height: 1.3; opacity: .8; white-space: nowrap; }
+.id small { margin-top: 1px; font-size: 12.5px; font-weight: 400; line-height: 1.3; white-space: nowrap; }
 .id small a { color: inherit; text-underline-offset: .2em; }
-.cloud { position: absolute; z-index: -2; left: 0; width: 216px; height: 72px; background: url(../shared/cloud.svg) 0 0 / 100% 100%; opacity: .9; animation: drift 120s linear infinite; }
-@keyframes drift { from { transform: translateX(105vw) scale(var(--s, 1)); } to { transform: translateX(-260px) scale(var(--s, 1)); } }
-.words { position: relative; z-index: 2; width: min(560px, 100%); margin: clamp(16px, 7vh, 96px) 0 20px var(--edge); color: var(--sky-ink); }
-h1 { font-size: clamp(46px, min(5.2vw, 8.4svh), 80px); line-height: .92; letter-spacing: .005em; color: #17324d; }
-.words p { margin-top: 20px; font-size: 19px; line-height: 1.55; max-width: 25em; color: var(--sky-soft); }
-/* The README's three badges, one row: download, store, and the game they're for. */
-.badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; }
-.badges img { display: block; height: 52px; width: auto; filter: drop-shadow(0 4px 0 rgba(29,58,87,.2)); }
-.badges a { display: block; border-radius: var(--r-sm); transition: transform .15s var(--ease); }
-.badges a:hover { transform: translateY(-2px); }
-.badges a:active { transform: translateY(0); }
 
-/* The city: the canvas is the app's own render scale, shown at whatever width --city gives the diamond of ground. */
-.city { --city: min(72vw, 1180px, 112svh); position: absolute; z-index: 1; bottom: clamp(28px, 5svh, 56px); left: 68%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
-#city { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 6px 8px rgba(47,82,116,.28)); }
+/* ---------- The city planner ---------- */
+.planner { padding: clamp(56px, 9svh, 104px) 0 clamp(24px, 4svh, 48px); }
+.dock { position: relative; z-index: 2; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 56px; padding: 0 var(--edge); }
+.dock p { flex: 1 1 9em; max-width: 15em; font: 800 clamp(30px, 3.2vw, 50px)/1 var(--sign); text-wrap: balance; }
+:lang(ru) .dock p { font-size: clamp(26px, 2.5vw, 38px); }
+.fields { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.fields label { display: grid; gap: 5px; min-width: 128px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+select { width: 100%; height: 44px; padding: 0 8px; border: 1px solid #8aa5bf; border-radius: var(--r-sm); background: #fff; color: var(--ink); font-size: 16px; font-weight: 400; }
+/* --city is how wide the diamond of ground is; the room above it is for the tallest towers. */
+.city { --city: min(92vw, 1320px, 118svh); position: relative; height: calc(var(--city) * .74); margin-top: calc(var(--city) * -.04); pointer-events: none; }
+.city.low { height: calc(var(--city) * .62); margin-top: 0; }
+#city { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
 .city-scene { position: relative; }
 .city-scene canvas { display: block; width: 100%; height: auto; }
 .city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
+.facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 32px; min-height: 1.6em; margin-top: 20px; padding: 0 var(--edge); list-style: none; font-weight: 600; color: var(--ink-soft); font-variant-numeric: tabular-nums lining-nums; }
 
-.dock { position: relative; z-index: 2; flex: none; margin: auto 0 clamp(40px, 10svh, 120px) var(--edge); width: 392px; padding: 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--panel); }
-.dock p { font-size: 15px; line-height: 1.4; color: var(--text-soft); }
-.fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-.fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 400; box-shadow: var(--shadow-sunken); }
-.dock .btn { width: 100%; }
+/* ---------- One building, a whole city: one screen, and the picture takes what the words leave ---------- */
+#your-own { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 600px; padding: clamp(40px, 7svh, 88px) 0 32px; }
+.pitch { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 56px; padding: 0 var(--edge); }
+.pitch h2 { max-width: 9em; }
+:lang(ru) .pitch h2 { max-width: 13em; }
+.pitch .lede { margin-top: 0; max-width: 22em; }
+.pitch .btn { margin-top: 18px; }
+.scene { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: 12px; }
+.scene canvas { display: block; width: 100%; flex: 1; min-height: 0; height: 0; }
+.picks { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; padding: 12px var(--edge) 0; }
+.picks button { padding: 6px 0; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink-soft); font-weight: 600; }
+.picks button:hover { color: var(--ink); border-color: #8aa5bf; }
+.picks button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
 
-/* ---------- The surface: the app's strip of ground. Grass grows over it as the city goes up. ---------- */
-.ground { position: relative; z-index: 2; height: 48px; background: linear-gradient(var(--dirt-top), var(--dirt)); color: var(--on-ground); }
-.grass { position: absolute; inset: 0; overflow: visible; background: linear-gradient(#4aa521, #357f19); box-shadow: inset 0 6px 0 var(--accent-top); clip-path: inset(0 calc(100% - var(--grown, 100%)) -40px 0); }
-.grass::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 32px; background: url(rendered/ground-grass.png) 0 0 / 1024px 32px repeat-x; image-rendering: pixelated; }
-.facts { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 100%; padding: 6px 0 0; list-style: none; font-size: 14.5px; font-weight: 600; letter-spacing: .015em; font-variant-numeric: tabular-nums lining-nums; text-shadow: 0 1px 0 rgba(30,18,6,.5); }
-.facts li { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; box-shadow: inset 1px 0 0 rgba(42,24,8,.35); }
-.facts li:first-child { box-shadow: none; }
+/* ---------- The walk: four pictures, edge to edge ---------- */
+.walk { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fff; border: solid #fff; border-width: 6px 0; color: #fff; }
+.walk img { width: 100%; height: auto; }
+.walk > img:nth-of-type(-n+2) { grid-column: 1 / -1; aspect-ratio: 16 / 8.4; object-fit: cover; }
+.over { position: absolute; z-index: 1; inset: 0 0 auto; padding: clamp(32px, 5vw, 80px) var(--edge) 110px; background: linear-gradient(100deg, rgba(10,32,58,.84), rgba(10,32,58,.6) 40%, transparent 70%); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 
-/* ---------- Under it ---------- */
-.under { color: var(--on-ground); }
-.dirt, .stone, .bedrock { position: relative; padding: 0 var(--edge); }
-.dirt, .stone, .bedrock, .seam { background-size: auto, calc(8 * var(--block)) auto; image-rendering: pixelated; }
-.under img { image-rendering: auto; }
-.dirt { background-image: linear-gradient(rgba(58,34,14,.42), rgba(46,26,10,.56)), url(rendered/ground-dirt.png); padding-top: 96px; padding-bottom: 96px; }
-.stone { background-image: linear-gradient(rgba(34,34,40,.46), rgba(28,28,33,.58)), url(rendered/ground-stone.png); padding-top: 72px; padding-bottom: 88px; }
-.bedrock { background-image: linear-gradient(rgba(14,14,17,.6), rgba(14,14,17,.6)), url(rendered/ground-bedrock.png); padding-top: 56px; padding-bottom: 48px; }
-/* The seams take the same shade as the ground on either side of them. */
-.seam { height: calc(3 * var(--block)); background: linear-gradient(rgba(46,26,10,.56), rgba(34,34,40,.46)), url(rendered/ground-dirt-stone.png) 50% 0 / calc(24 * var(--block)) auto repeat-x; }
-.seam.deep { background-image: linear-gradient(rgba(28,28,33,.58), rgba(14,14,17,.6)), url(rendered/ground-stone-bedrock.png); }
-h2 { font-size: clamp(42px, 4.6vw, 64px); line-height: .94; letter-spacing: .005em; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
-.lede { margin-top: 16px; max-width: 34em; font-size: 19px; color: var(--on-ground-soft); }
-
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 36px; }
-.shots figure { overflow: hidden; border-radius: var(--r); box-shadow: var(--frame); }
-.shots figure:first-child { grid-column: 1 / -1; }
-.shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.shots figure:first-child img { aspect-ratio: 2 / 1; object-position: 50% 30%; }
-
-/* One building, a whole city: the section is one screen, and the picture takes what the words leave. */
-#your-own { display: flex; flex-direction: column; height: 100svh; min-height: 560px; padding-top: clamp(52px, 8svh, 88px); padding-bottom: clamp(24px, 4svh, 40px); }
-.pitch { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px 56px; align-items: end; }
-.pitch h2 { max-width: 9em; font-size: clamp(42px, min(5.4vw, 8.4svh), 76px); }
-:lang(ru) .pitch h2 { max-width: 13em; font-size: clamp(36px, min(4vw, 7svh), 60px); }   /* its fallback face is wide */
-.pitch .lede { margin-top: 0; }
-.pitch .btn { margin-top: 20px; }
-.scene { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(20px, 3.5svh, 36px); }
-.scene canvas { display: block; width: 100%; flex: 1; min-height: 0; height: 0; border-radius: var(--r); background: linear-gradient(var(--canvas-top), var(--canvas-bottom)); box-shadow: var(--frame); }
-/* Which building: the app's segmented look, small. */
-.picks { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, auto); gap: 6px; padding: 6px; border-radius: var(--r); background: rgba(255,255,255,.86); box-shadow: var(--shadow-panel); }
-.picks button { height: 34px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text-soft); font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-sm); transition: background-color .14s var(--ease), border-color .14s var(--ease); }
-.picks button:hover { border-color: var(--muted); }
-.picks button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
-
-/* Bedrock */
-footer { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14.5px; color: #cfcdd0; }
+/* ---------- Night ---------- */
+.night { justify-content: flex-end; min-height: min(92svh, 56vw); padding: 160px var(--edge) 36px; background: #171c2c; }
+.night .back { object-position: 50% 30%; filter: brightness(1.7); }
+.night::before { background: linear-gradient(transparent 45%, rgba(10,12,24,.86) 88%); }
+.night .badges { margin: 0 0 40px; }
+footer { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; }
 footer a { color: inherit; text-underline-offset: .25em; }
-footer .legal { flex-basis: 100%; color: #a9a7ac; font-size: 13.5px; line-height: 1.6; }
+footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 1.6; }
 
-/* A short screen keeps the whole hero above the fold: the words close up a little. */
-@media (min-width: 1001px) and (max-height: 760px) {
-  .words { margin-top: clamp(8px, 3.5vh, 44px); }
-  .words p { margin-top: 12px; font-size: 17px; }
-  .badges { margin-top: 18px; }
-  .top { padding-top: 12px; padding-bottom: 12px; }
-  .dock { margin-bottom: 28px; }
-}
 /* The links on a row of their own, where the longest language's don't fit beside the name. */
 @media (max-width: 940px) {
-  .top { flex-wrap: wrap; row-gap: 10px; }
-  .top nav { order: 1; flex-wrap: wrap; width: 100%; margin: 0; row-gap: 4px; }
+  .top { flex-wrap: wrap; row-gap: 8px; }
+  .top nav { order: 1; flex-wrap: wrap; gap: 4px 22px; width: 100%; margin: 0; }
   .langs { margin-left: auto; }
-}
-@media (max-width: 1000px) {
-  .sky { display: block; min-height: 0; }
-  .words { width: auto; max-width: 620px; margin-right: 24px; margin-bottom: 0; }
-  .city { --city: min(122vw, 900px); position: relative; left: 50%; bottom: auto; height: calc(var(--city) * .86); }
-  .city.low { height: calc(var(--city) * .64); }
-  .cloud { opacity: .5; }
-  .dock { width: auto; max-width: 560px; margin: 20px auto 24px; }
-  .pitch { grid-template-columns: minmax(0, 1fr); }
-  .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .top nav { gap: 4px 18px; }
-  .facts li:nth-child(n+4) { display: none; }
+  .hero::before { background: linear-gradient(rgba(10,28,48,.7), transparent 190px), linear-gradient(to top, rgba(8,20,34,.92), rgba(8,20,34,.66) 45%, transparent 78%); }
 }
 @media (max-width: 640px) {
-  :root { --block: 48px; --edge: 18px; }
   body { font-size: 17px; }
-  .top { padding-top: 14px; } .top nav { gap: 4px 22px; } .top nav a:nth-child(n+4) { display: none; } .id small span { display: none; }
-  .words { margin-right: 18px; }
-  .dock { margin-left: 12px; margin-right: 12px; }
-  .facts { font-size: 14px; } .facts li { padding: 0 8px; }
-  .dirt { padding-bottom: 64px; }
-  .scene { margin-left: -8px; margin-right: -8px; }
-  #your-own { min-height: 640px; }
-  .pitch h2 { font-size: 40px; } :lang(ru) .pitch h2 { font-size: 30px; }
-  .pitch { gap: 12px; } .pitch .btn { height: 48px; margin-top: 14px; font-size: 18px; }
-  .picks { position: static; transform: none; grid-template-columns: 1fr 1fr; margin-top: 16px; }
-  .shots { grid-template-columns: 1fr; } .shots figure:first-child img { aspect-ratio: 16/9; }
+  .top nav a:nth-child(n+4) { display: none; } .id small span { display: none; }
+  .words p, .lede { font-size: 18px; }
+  .fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .fields label { min-width: 0; font-size: 13px; }
+  .fields .btn { grid-column: 1 / -1; }
+  .city { --city: 128vw; margin-top: 0; }
+  #your-own { min-height: 660px; }
+  .walk { grid-template-columns: 1fr; }
+  .walk > img:nth-of-type(n) { grid-column: 1; aspect-ratio: 4 / 3; object-fit: cover; }
+  .walk > img:first-of-type { aspect-ratio: 4 / 5; object-position: 40% 50%; }
+  .night { min-height: 110vw; }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cloud { animation: none; transform: translateX(var(--rest)) scale(var(--s, 1)); } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

@@ -2,7 +2,6 @@
 
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
-    ground-*.png                          the earth under the page
 
 and, in a folder a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
 facing-south.png.
@@ -77,13 +76,8 @@ def make_set(name):
 # --- The pictures
 
 
-# --- The ground: 16-pixel blocks, in the app icon's colours
+# --- The blocks the page teaches with, 16 pixels wide
 
-DIRT = ["6f4420", "684020", "754a25", "5f3a1b", "7c502a"]
-STONE = ["55555a", "4f4f54", "5b5b60", "494a4f", "606066"]
-BEDROCK = ["2b2b2f", "26262a", "323237", "3a3a40", "212125"]
-GRASS = ["5cbf2a", "52b225", "47a31f", "6bcf35"]
-GRASS_TIP = "3d921d"
 MARKERS = {   # its colours, its dark edge, its light edge
     "gold": (["f8d33a", "f2c628", "fde164"], "c48a17", "fff3a0"),
     "diamond": (["62e0d8", "54d3cc", "86efe8"], "2a9ea0", "d2fffb"),
@@ -118,43 +112,8 @@ def edged(image, dark, light):
     return image
 
 
-def make_ground():
+def make_markers():
     rng = random.Random(11)
-
-    def dirt():
-        return block(rng, DIRT, [8, 5, 4, 2, 1], 18)
-
-    def stone():
-        return block(rng, STONE, [8, 6, 5, 2, 1], 30)
-
-    def bedrock():
-        return block(rng, BEDROCK, [5, 5, 4, 2, 3], 40)
-
-    def either(below, above, chances):   # more of what's below in each row down
-        return lambda row: below() if rng.random() < chances[row] else above()
-
-    def sheet(name, across, down, make):
-        image = Image.new("RGBA", (across * 16, down * 16))
-        for row in range(down):
-            for column in range(across):
-                image.paste(make(row), (column * 16, row * 16))
-        image.convert("P", palette=Image.Palette.ADAPTIVE, colors=32).save(RENDERED / f"ground-{name}.png", optimize=True)
-
-    sheet("dirt", 8, 8, lambda _row: dirt())
-    sheet("stone", 8, 8, lambda _row: stone())
-    sheet("dirt-stone", 24, 3, either(stone, dirt, (.15, .5, .85)))
-    sheet("stone-bedrock", 24, 3, either(bedrock, stone, (.2, .6, 1)))
-    sheet("bedrock", 8, 4, lambda _row: bedrock())
-
-    grass = Image.new("RGBA", (256, 8))   # hanging over the dirt, each column its own length
-    length = 3
-    for x in range(grass.width):
-        if x % rng.choice([1, 2, 2]) == 0:
-            length = max(1, min(7, length + rng.choice([-3, -2, -1, 1, 2, 3])))
-        for y in range(length):
-            grass.putpixel((x, y), rgba(rng.choice(GRASS) if y < length - 1 else GRASS_TIP))
-    grass.save(RENDERED / "ground-grass.png", optimize=True)
-
     for name, (colours, dark, light) in MARKERS.items():
         edged(block(rng, colours, [6, 4, 2], 6), dark, light).save(BLOCKS / f"marker-{name}.png", optimize=True)
 
@@ -201,7 +160,7 @@ def main():
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
     BLOCKS.mkdir(exist_ok=True)
-    make_ground()
+    make_markers()
     make_south()
     for path in sorted(RENDERED.iterdir()):
         print(f"{path.relative_to(ROOT).as_posix()}  {path.stat().st_size:,} bytes")

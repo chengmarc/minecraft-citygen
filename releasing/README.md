@@ -72,4 +72,4 @@ python -m http.server -d dist/site
 - **Photos:** `photos/` is put in by hand.
 
 Everything in `src/site/` is at `https://citygen.chengmarc.com/site/`, for posts elsewhere: `app-icon.png`,
-`badges/download.png`, `screenshots/1-promo.jpg`, `photos/ingame1.webp`.
+`badges/download.png`, `screenshots/1-promo.jpg`, `photos/skyline.webp`.

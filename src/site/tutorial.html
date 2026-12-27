@@ -6,7 +6,7 @@
 <title>How to Turn Your Minecraft Builds Into a City | MC CityGen</title>
 <meta name="description" content="Make a whole Minecraft city from your own buildings: generate your first city, mark a building with three blocks, make towers of different heights, and use your own roads.">
 <meta name="author" content="Marc Cheng">
-<meta name="theme-color" content="#cfe4f8">
+<meta name="theme-color" content="#4f86bd">
 <link rel="canonical" href="https://citygen.chengmarc.com/tutorial/">
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <meta property="og:type" content="article">
@@ -24,7 +24,8 @@
 <script type="module" src="site/langs.js"></script>
 </head>
 <body class="tutorial">
-<header class="sky">
+<header class="hero">
+  <img class="back" fetchpriority="high" src="site/photos/castle-near.webp" srcset="site/photos/castle-near-small.webp 960w, site/photos/castle-near.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
   <!-- top: packaging/build_site.py puts the landing page's here -->
   <div class="intro">
     <h1 data-i18n="t.h1">How to turn your Minecraft builds into a city</h1>
@@ -38,10 +39,9 @@
     </ol>
   </div>
 </header>
-<div class="ground"><div class="grass"></div></div>
 
-<main class="under">
-  <section class="dirt" id="first-city">
+<main>
+  <section id="first-city">
     <h2>1. <span data-i18n="t.s1">Make your first city</span></h2>
     <p class="lede" data-i18n="t.s1.lede">You don’t need to build anything yet. The app opens with a sample world already chosen.</p>
     <ol class="plain">
@@ -51,9 +51,8 @@
       <li data-i18n="t.s1.4">To play it, press <b>Open world</b> and copy the folder it shows you into your Minecraft saves, <code>%APPDATA%\.minecraft\saves</code>.</li>
     </ol>
   </section>
-  <div class="seam" aria-hidden="true"></div>
 
-  <section class="stone">
+  <section>
     <div id="mark">
       <h2>2. <span data-i18n="t.s2">Mark your own building</span></h2>
       <p class="lede" data-i18n="t.s2.lede">Start from a copy of the sample world, so you already have a full set of roads. <a href="site/sample-world.zip">Download the sample world</a>, unzip it into your Minecraft saves, and build in there.</p>
@@ -112,9 +111,8 @@
       </table>
     </div>
   </section>
-  <div class="seam deep" aria-hidden="true"></div>
 
-  <section class="bedrock" id="help">
+  <section id="help">
     <h2>5. <span data-i18n="t.s5">If something is missing</span></h2>
     <dl class="fixes">
       <div><dt data-i18n="t.f1">My building isn’t among the pieces</dt><dd data-i18n="t.f1.d">The app skips a building it can’t read. Check that gold is at the bottom south-east and diamond at the top north-west, that an emerald is beside the lowest gold, that the building is inside the area you chose, and that its markers are between heights 60 and 230.</dd></div>
@@ -125,15 +123,19 @@
       <div><dt data-i18n="t.f6">“Road extraction found no pieces in the road area”</dt><dd data-i18n="t.f6.d">The road area doesn’t cover any marked road pieces. Choose it again on the map.</dd></div>
     </dl>
     <p class="more" data-i18n="t.more">Still stuck? <a href="https://github.com/chengmarc/minecraft-citygen/issues">Ask on GitHub</a>.</p>
-    <footer>
-      <a href="./" data-i18n="nav.home">Home</a>
-      <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md" data-i18n="footer.privacy">Privacy policy</a>
-      <a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a>
-      <a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a>
-      <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></p>
-      <p class="legal" data-i18n="t.legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-    </footer>
   </section>
 </main>
+
+<div class="night">
+  <img class="back" loading="lazy" src="site/photos/night.webp" srcset="site/photos/night-small.webp 960w, site/photos/night.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
+  <footer>
+    <a href="./" data-i18n="nav.home">Home</a>
+    <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md" data-i18n="footer.privacy">Privacy policy</a>
+    <a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a>
+    <a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a>
+    <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></p>
+    <p class="legal" data-i18n="t.legal">Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  </footer>
+</div>
 </body>
 </html>
