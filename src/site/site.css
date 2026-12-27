@@ -78,12 +78,12 @@ h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
 .id small a { color: inherit; text-underline-offset: .2em; }
 
 /* ---------- The city planner, in the hero: the city on the right, going up in front of the slide show ---------- */
-.home .back, .styles .back { object-position: 50% 0; }
-.home::before, .styles::before { background: linear-gradient(rgba(10,28,48,.55), transparent 150px), linear-gradient(0deg, rgba(8,20,34,.82), transparent 130px), linear-gradient(90deg, rgba(8,20,34,.76), rgba(8,20,34,.52) 32%, transparent 58%); }
-.home, .styles { overflow: hidden; }
+.home .back { object-position: 50% 0; }
+.home::before { background: linear-gradient(rgba(10,28,48,.55), transparent 150px), linear-gradient(0deg, rgba(8,20,34,.82), transparent 130px), linear-gradient(90deg, rgba(8,20,34,.76), rgba(8,20,34,.52) 32%, transparent 58%); }
+.home { overflow: hidden; }
 .home .words { position: relative; z-index: 2; width: min(680px, 48vw); padding: 40px 0 0 var(--edge); }
-.home h1 { font-size: clamp(46px, min(5.9vw, 11.5svh), 104px); }
-:lang(ru) .home h1 { font-size: clamp(36px, min(3.9vw, 8svh), 66px); }
+.home h1 { font-size: clamp(40px, min(4.7vw, 9.2svh), 84px); line-height: .92; }
+:lang(ru) .home h1 { font-size: clamp(32px, min(3.2vw, 6.6svh), 54px); }
 .home .words p { max-width: 25em; }
 .dock { position: relative; z-index: 2; width: min(600px, 41vw); margin: clamp(24px, 5svh, 52px) 0 auto; padding-left: var(--edge); }
 .dock p { max-width: 34vw; font-weight: 600; line-height: 1.4; }
@@ -114,8 +114,10 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 .picks button:hover { color: var(--ink); border-color: #8aa5bf; }
 .picks button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
 
-/* ---------- Another style: the first screen again, in the middle ages ---------- */
-.styles .words { width: min(640px, 41vw); margin: auto 0; padding: 40px 0 40px var(--edge); }
+/* ---------- Another style: two pictures of a medieval city, side by side ---------- */
+.styles { padding-top: clamp(40px, 7svh, 88px); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: clamp(28px, 5svh, 56px); }
+.pair img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
 
 /* ---------- Night ---------- */
 .night { justify-content: flex-end; min-height: min(92svh, 56vw); padding: 160px var(--edge) 36px; background: #171c2c; }
@@ -137,8 +139,8 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
 @media (min-width: 1001px) and (max-height: 830px) {
   .top { padding-top: 10px; padding-bottom: 10px; }
   .home .words { padding-top: 12px; }
-  .home h1 { font-size: clamp(40px, min(5.4vw, 9.6svh), 80px); }
-  :lang(ru) .home h1 { font-size: clamp(32px, min(3.7vw, 7svh), 56px); }
+  .home h1 { font-size: clamp(38px, min(4.5vw, 8.2svh), 66px); }
+  :lang(ru) .home h1 { font-size: clamp(30px, min(3.1vw, 6svh), 46px); }
   .home .words p { margin-top: 12px; font-size: 17px; line-height: 1.45; }
   .home .badges { gap: 8px; margin-top: 16px; }
   .home .badges img { height: 44px; }
@@ -149,14 +151,12 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
 }
 /* One column: the words, the city, its controls. */
 @media (max-width: 1000px) {
-  .home .words, .styles .words { width: auto; max-width: 720px; margin: 0; padding: 28px var(--edge) 0; }
-  .styles { min-height: 0; padding: 24px 0 40px; }
-  .styles .city { margin-top: 28px; }
+  .home .words { width: auto; max-width: 720px; margin: 0; padding: 28px var(--edge) 0; }
   .city { --city: min(86vw, 860px); position: relative; left: 50%; bottom: auto; height: calc(var(--city) * .84); margin-bottom: calc(var(--city) * .08); }
   .city.low { height: calc(var(--city) * .64); }
   .dock p { max-width: none; }
   .dock { width: auto; max-width: 640px; margin: 24px 0 0; padding-right: var(--edge); }
-  .home::before, .styles::before { background: linear-gradient(rgba(8,20,34,.84), rgba(8,20,34,.5) 45%, rgba(8,20,34,.3) 65%, rgba(8,20,34,.8)); }
+  .home::before { background: linear-gradient(rgba(8,20,34,.84), rgba(8,20,34,.5) 45%, rgba(8,20,34,.3) 65%, rgba(8,20,34,.8)); }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
@@ -164,6 +164,7 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
   .words p, .lede { font-size: 18px; }
   .fields label { min-width: 0; font-size: 13px; }
   #your-own { min-height: 660px; }
+  .pair { grid-template-columns: 1fr; }
   .night { min-height: 110vw; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

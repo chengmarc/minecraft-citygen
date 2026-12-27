@@ -1,5 +1,5 @@
-/* The landing page: the city in the hero and the pictures behind it, one building
-   becoming a city, and the medieval city. rendered/ is made by
+/* The landing page: the city in the hero and the pictures behind it, and one
+   building becoming a city. rendered/ is made by
    promo/generator/landing_page.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../shared/city.js, as in
    the app. */
 import { backToFront, CELL, eachCell, planCity } from "./planner.js";
@@ -9,7 +9,8 @@ const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 /* ---------- The city ---------- */
-const PAD = 12;
+const view = $("city"), PAD = 12;
+let run = 0;
 
 /* A building set: what the planner needs to know of its pieces, and their sprites. Asked for again if it failed. */
 const sets = {};
@@ -48,36 +49,29 @@ function sceneOf(order, size, { spr, g_off }, { pad, high = 0, when = () => 0 })
 }
 
 const HERO = { rise: 520, deep: 70, late: 180, fall: 420, high: 260, storey: 45 }, WAVE = 1900;
-const scenes = new Map();   // the scene in each view
-
-/* A city goes up in `view`, and this is what the planner made of it; nothing if another was asked for meanwhile. */
-async function goUp(view, name, seed, size, density) {
-  const mine = view.run = (view.run ?? 0) + 1;
-  const [set, atlas] = await loadSet(name);
-  if (mine !== view.run) return;
-  const city = planCity(seed, size, density, set), order = backToFront(city);
-  // From the far corner to the near one.
-  const plan = sceneOf(order, size, set, { pad: PAD, when: it => (middle(it)[0] + middle(it)[1]) / (2 * size) });
-  const began = performance.now();
-  scenes.get(view)?.dispose();
-  const scene = new CityScene(plan, atlas, () => still.matches ? 1 : (performance.now() - began) / WAVE, { landing: HERO, from: 0, following: { follow: 0, early: 0 } });
-  scenes.set(view, scene);
-  view.replaceChildren(scene.element);
-  view.parentNode.classList.toggle("low", name === "medieval");
-  view.style.width = `calc(var(--city) * ${plan.width / (size * CELL * 4)})`;
-  return { city, order };
-}
+let scene;
 
 async function build(seed) {
-  const size = +$("size").value, made = await goUp($("city"), $("set").value, seed, size, +$("density").value);
-  if (!made) return;
-  const { city, order } = made;
+  const mine = ++run, name = $("set").value, size = +$("size").value, density = +$("density").value;
+  const [set, atlas] = await loadSet(name);
+  if (mine !== run) return;
+  const city = planCity(seed, size, density, set), order = backToFront(city);
+
   const count = k => order.filter(it => it.kind === k).length, marks = city.placed.filter(p => p.b.type === 2).length;
   // The words are the page's, in its language: index.html keeps each line on the list's data-*, with {n} for the number.
   const lang = document.documentElement.lang, words = document.querySelector(".facts").dataset;
   const say = (id, key, n) => $(id).textContent = words[key].replaceAll("{n}", typeof n === "number" ? n.toLocaleString(lang) : n);
   say("f-seed", "seed", String(seed)); say("f-houses", "houses", city.placed.length - marks);
   say("f-marks", "marks", marks); say("f-trees", "trees", count("tree")); say("f-size", "size", size * CELL);
+
+  // From the far corner to the near one.
+  const plan = sceneOf(order, size, set, { pad: PAD, when: it => (middle(it)[0] + middle(it)[1]) / (2 * size) });
+  const began = performance.now();
+  scene?.dispose();
+  scene = new CityScene(plan, atlas, () => still.matches ? 1 : (performance.now() - began) / WAVE, { landing: HERO, from: 0, following: { follow: 0, early: 0 } });
+  view.replaceChildren(scene.element);
+  view.parentNode.classList.toggle("low", name === "medieval");
+  view.style.width = `calc(var(--city) * ${plan.width / (size * CELL * 4)})`;
 }
 
 const newSeed = () => Math.floor(Math.random() * 2147483648);
@@ -113,13 +107,6 @@ build(seed);
   };
   if (!still.matches) document.readyState === "complete" ? start() : addEventListener("load", start);
 }
-
-/* ---------- The medieval city: it goes up when it's first seen ---------- */
-new IntersectionObserver(([seen], watch) => {
-  if (!seen.isIntersecting) return;
-  watch.disconnect();
-  goUp($("medieval"), "medieval", 7, 40, 5);
-}, { threshold: .35 }).observe(document.querySelector(".styles"));
 
 /* ---------- One building, a whole city ---------- */
 /* One shot: a building stands alone, a tower puts its pieces together and grows to its height, and the camera draws back
