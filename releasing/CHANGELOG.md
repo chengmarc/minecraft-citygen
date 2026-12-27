@@ -76,8 +76,8 @@ The format is based on Keep a Changelog, and versions should match the release v
   the app
 - the website's links to Minecraft Forum and Planet Minecraft are in its footer, were in the row along the top, and
   its photos no longer push the page down as they load
-- the pictures the site and the promo images are made from are in `promo/pics/`, were in `docs/pics/`, and the READMEs show
-  the site's smaller copies
+- the README's pictures are the site's, in `src/site/photos/`, were larger ones in `docs/pics/`; the promo images' backdrop
+  is `promo/generator/base.png`
 - the icon, the PNG badges and the English screenshots are in `src/site/`, were in `docs/`, so any post can show them from
   citygen.chengmarc.com
 - the changelog, the release guide and the release notes are in `releasing/`, was `docs/`

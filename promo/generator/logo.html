@@ -9,14 +9,14 @@
 <style>
   html, body { width: 100vw; height: 100vh; }
   body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  /* Behind it, the same in-game shot as the screenshots (promo/pics/base.png), a little blurred so it reads as a
+  /* Behind it, the same in-game shot as the screenshots (base.png), a little blurred so it reads as a
      backdrop, and shaded darker toward the middle, where the icon and the name sit. */
   body { background: #000; }
   body::before {
     inset: -12px;
     background:
       radial-gradient(closest-side, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.25)),
-      url(../pics/base.png) center / cover no-repeat;
+      url(base.png) center / cover no-repeat;
     filter: blur(4px);
   }
 

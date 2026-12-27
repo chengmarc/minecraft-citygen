@@ -12,7 +12,7 @@
   /* The same backdrop as the screenshots: the in-game shot, blurred, shaded darker behind the name. */
   body::before { display: none; }
   /* Blurred a little more than the screenshots' backdrop (4px), which keeps the card under GitHub's 1 MB. */
-  .backdrop { position: absolute; inset: -12px; background: url(../pics/base.png) center / cover no-repeat; filter: blur(6px); }
+  .backdrop { position: absolute; inset: -12px; background: url(base.png) center / cover no-repeat; filter: blur(6px); }
   .shade {
     position: absolute; inset: 0;
     background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.25) 100%);
@@ -55,7 +55,7 @@
     <p>Modular City Generator</p>
     <div class="badges"><img src="../../src/site/badges/badge-download.svg" alt=""><img src="../../src/site/badges/badge-microsoft-store.svg" alt=""><img src="../../src/site/badges/badge-mc.svg" alt=""></div>
   </div>
-  <img class="city modern" src="../pics/modern_iso.png" alt="">
+  <img class="city modern" src="../../src/site/photos/modern_iso.png" alt="">
 <script>
   if (location.hash === "#edit") {
     document.documentElement.className = "edit";

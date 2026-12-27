@@ -3,7 +3,7 @@
      promo/out/portfolio.png. It's mostly seen as a thumbnail about 1.5 cm wide, four to a row, so the city fills the square
      and only the name, at the top, has to read at that size; the tag under it is for when the tile is opened.
      The same layout on every repo's tile, so they read as a set. The backdrop and the city are the README's
-     (promo/pics/base.png, promo/pics/modern_iso.png), as on the social preview (social.html). -->
+     (base.png, src/site/photos/modern_iso.png), as on the social preview (social.html). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -11,7 +11,7 @@
 <style>
   html, body { width: 1080px; height: 1080px; }
   body::before { display: none; }
-  .backdrop { position: absolute; inset: -12px; background: url(../pics/base.png) 30% center / cover no-repeat; filter: blur(5px); }
+  .backdrop { position: absolute; inset: -12px; background: url(base.png) 30% center / cover no-repeat; filter: blur(5px); }
   .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.35) 30%, rgba(0, 0, 0, 0.1) 60%, rgba(0, 0, 0, 0.3) 100%); }
 
   /* The label: icon and name in the top-left corner, over a shade so they read on anything. */
@@ -28,7 +28,7 @@
 <body>
   <div class="backdrop"></div>
   <div class="shade"></div>
-  <img class="city" src="../pics/modern_iso.png" alt="">
+  <img class="city" src="../../src/site/photos/modern_iso.png" alt="">
   <div class="label">
     <img src="../../src/shared/app-icon.svg" alt="">
     <span><b>MC <span class="brand">CityGen</span></b><small>Modular city generator</small></span>

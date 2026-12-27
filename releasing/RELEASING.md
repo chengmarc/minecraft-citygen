@@ -100,8 +100,8 @@ with the GitHub release.
    and the saves folder should open in Explorer. Remove it afterwards with
    `Get-AppxPackage chengmarc.167357377D6E6 | Remove-AppxPackage`.
 4. Upload the `.msix` in a new Partner Center submission. If the app's look or
-   words, or the pictures in `promo/pics/`, changed, re-render the listing images
-   first (below).
+   words, or their backdrop, `promo/generator/base.png`, changed, re-render the
+   listing images first (below).
 
 ### Fill in the Partner Center submission
 
@@ -171,15 +171,15 @@ python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city. The road tiles come from the app's table, in each set's `rendered/city-*.json` |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
 | `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |
-| `src/site/photos/` | the in-game pictures from `promo/pics/`, made smaller by the same script |
+| `src/site/photos/` | the pictures, chosen and put in by hand (below) |
 | `src/site/fonts/` | Big Shoulders Display for headlines, Public Sans for the rest, each with its licence |
 
 **The planner is written twice.** `planner.js` mirrors `road_network.py` and `city_layout.py` in `src/citygen/core/`, and
 the lot fill in `assemble.py`. After changing how the app plans a city, change it too:
 `tests/test_site_planner.py` compares the two over many seeds, and needs Node.js.
 
-**The pieces are the app's.** After changing the sample world, the block colours, the isometric renderer or
-`promo/pics/ingame*.png` or `type*.png`, make them again, with the app closed, and commit what changed:
+**The pieces are the app's.** After changing the sample world, the block colours or the isometric renderer, make them
+again, with the app closed, and commit what changed:
 
 ```bash
 python promo/generator/landing_page.py   # about a minute; it clears appdata/, like replay_scenes.py
@@ -187,15 +187,16 @@ python promo/generator/landing_page.py   # about a minute; it clears appdata/, l
 
 ### Update the pictures
 
-No script makes `promo/pics/`; each picture was chosen and copied in by hand. The site's smaller copies of them are in
-`src/site/photos/`, which the READMEs show too.
+No script makes `src/site/photos/`; each picture was chosen and put in by hand.
 
-| `promo/pics/` | Where they came from | Who uses them |
+| `src/site/photos/` | Where they came from | Who shows them |
 |---|---|---|
-| `modern_iso.png`, `medieval_iso.png` | the build: `appdata/build/renders/seed_<n>.png` | the README; the modern one, `promo/generator/` too |
-| `base.png` | an in-game screenshot | `promo/generator/`, so re-render the listing images (above) if it changes |
-| `ingame*.png` | in-game screenshots | the landing page and the README (1 and 3), as `src/site/photos/` |
-| `type1.png`, `type2.png` | in-game screenshots, annotated with the marker blocks | the tutorial and `src/README.md`, as `src/site/photos/mark-*.webp` |
+| `modern_iso.png`, `medieval_iso.png` | the build: `appdata/build/renders/seed_<n>.png` | the README; the modern one, the social preview and the portfolio tile too |
+| `ingame*.webp` | in-game screenshots | the landing page; the README (1 and 3) |
+| `mark-one.webp`, `mark-three.webp` | in-game screenshots, annotated with the marker blocks | the tutorial; `src/README.md` |
+
+`promo/generator/base.png`, an in-game screenshot too, is the backdrop of every promo image: re-render them (above) if it
+changes.
 
 **For a post elsewhere**, such as on a forum, link the pictures from the site: everything in `src/site/` is at
 `https://citygen.chengmarc.com/site/`, such as `site/app-icon.png`, `site/badges/badge-download.png`,

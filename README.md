@@ -21,8 +21,8 @@
 <table>
   <tr><th width="50%">Modern City</th><th width="50%">Medieval City</th></tr>
   <tr>
-    <td valign="bottom" align="center"><img src="promo/pics/modern_iso.png" width="100%"></td>
-    <td valign="bottom" align="center"><img src="promo/pics/medieval_iso.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/modern_iso.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/medieval_iso.png" width="100%"></td>
   </tr>
   <tr>
     <td><img src="src/site/photos/ingame1.webp" width="100%"></td>

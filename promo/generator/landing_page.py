@@ -4,13 +4,12 @@
                                           sizes and heights, and a sprite of every piece in its four turns
     ground-*.png                          the earth under the page
 
-and, in folders a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
-facing-south.png; and src/site/photos/: ingame*.webp and the tutorial's mark-*.webp, the pictures
-in promo/pics/, smaller.
+and, in a folder a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
+facing-south.png.
 
 They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
-after changing the sample world, the block colours, the isometric renderer, or promo/pics/ingame*.png or type*.png:
+after changing the sample world, the block colours or the isometric renderer:
 
     python promo/generator/landing_page.py
 
@@ -37,7 +36,6 @@ from citygen.tools.catalog import read_catalog
 ROOT = Path(__file__).resolve().parents[2]
 RENDERED = ROOT / "src" / "site" / "rendered"
 BLOCKS = ROOT / "src" / "site" / "blocks"
-PHOTOS = ROOT / "src" / "site" / "photos"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
 
 
@@ -77,18 +75,6 @@ def make_set(name):
 
 
 # --- The pictures
-
-
-def make_photos():
-    def picture(name):
-        return Image.open(ROOT / "promo" / "pics" / f"{name}.png").convert("RGB")
-
-    for number in range(1, 5):
-        photo = picture(f"ingame{number}")
-        save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
-    for name, source in (("mark-one", "type1"), ("mark-three", "type2")):
-        photo = picture(source)
-        save_webp(photo.resize((1400, round(1400 * photo.height / photo.width)), Image.LANCZOS), f"{name}.webp", PHOTOS, quality=80)
 
 
 # --- The ground: 16-pixel blocks, in the app icon's colours
@@ -214,8 +200,6 @@ def main():
         make_set(name)
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
-    PHOTOS.mkdir(exist_ok=True)
-    make_photos()
     BLOCKS.mkdir(exist_ok=True)
     make_ground()
     make_south()

@@ -8,7 +8,7 @@
                                              whose address any post can show them from
 
 They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html) from the app's
-own files: its icon, the pictures in promo/pics/, and its window in each language, which capture_windows.py shoots
+own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
 first from the cities replay_scenes.py builds. Uses Microsoft Edge, which comes with Windows, in headless mode.
 
 Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, so it's made again whenever
