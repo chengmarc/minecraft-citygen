@@ -1,4 +1,5 @@
-/* The landing page: the city in the hero, and one building becoming a city. rendered/ is made by
+/* The landing page: the city in the hero and the pictures behind it, and one
+   building becoming a city. rendered/ is made by
    promo/generator/landing_page.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../shared/city.js, as in
    the app. */
 import { backToFront, CELL, eachCell, planCity } from "./planner.js";
@@ -79,6 +80,33 @@ $("dock").addEventListener("submit", e => { e.preventDefault(); build(seed = new
 for (const id of ["set", "size", "density"]) $(id).addEventListener("change", () => build(seed));
 if (matchMedia("(max-width: 1000px)").matches) $("size").value = 60;   // bigger buildings on a small screen
 build(seed);
+
+/* ---------- The pictures behind it ---------- */
+/* A new one every two seconds. The first is in the page; the others load after everything else, and the show starts once
+   they're all here. */
+{
+  const hero = document.querySelector(".home"), first = hero.querySelector(".back"), EVERY = 2000, FADE = 500;
+  const another = name => {
+    const img = first.cloneNode();
+    for (const from of ["srcset", "src"]) img.setAttribute(from, first.getAttribute(from).replaceAll("avenue", name));
+    return img;
+  };
+  const start = async () => {
+    const photos = [first, another("skyline"), another("street")];
+    await Promise.all(photos.map(img => img.decode()));
+    first.after(...photos.slice(1));
+    let now = 0;
+    const show = () => photos.forEach((img, i) => img.style.zIndex = i === now ? -2 : i === (now + photos.length - 1) % photos.length ? -3 : -4);   // over the last one
+    show();
+    setInterval(() => {
+      if (document.hidden || scrollY > innerHeight) return;
+      now = (now + 1) % photos.length;
+      show();
+      photos[now].animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+    }, EVERY);
+  };
+  if (!still.matches) document.readyState === "complete" ? start() : addEventListener("load", start);
+}
 
 /* ---------- One building, a whole city ---------- */
 /* One shot: a building stands alone, a tower puts its pieces together and grows to its height, and the camera draws back

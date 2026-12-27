@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MC CityGen: Modular City Generator for Minecraft</title>
+<title>MC CityGen - Minecraft City Generator</title>
 <meta name="description" content="Mark up a few buildings in your Minecraft world and get back a whole city: streets, houses and landmarks, ready to play. Free, open source, works offline.">
 <meta name="author" content="Marc Cheng">
 <meta name="theme-color" content="#4f86bd">
@@ -11,7 +11,7 @@
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MC CityGen">
-<meta property="og:title" content="MC CityGen: Modular City Generator for Minecraft">
+<meta property="og:title" content="MC CityGen - Minecraft City Generator">
 <meta property="og:description" content="Mark up a few buildings in your Minecraft world and get back a whole city, ready to play.">
 <meta property="og:url" content="https://citygen.chengmarc.com/">
 <meta property="og:image" content="https://citygen.chengmarc.com/site/screenshots/1-promo.jpg">
@@ -43,7 +43,6 @@
       "@type": "SoftwareApplication",
       "@id": "https://citygen.chengmarc.com/#app",
       "name": "MC CityGen",
-      "alternateName": "Minecraft CityGen",
       "url": "https://citygen.chengmarc.com/",
       "description": "Mark up a few buildings in your Minecraft world and get back a whole city: streets, houses and landmarks, ready to play. Free, open source, works offline.",
       "applicationCategory": "DesignApplication",
@@ -80,7 +79,7 @@
 </svg>
 
 <header class="hero home">
-  <img class="back" fetchpriority="high" src="site/photos/avenue.webp" srcset="site/photos/avenue-small.webp 960w, site/photos/avenue.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
+  <img class="back" fetchpriority="high" src="site/photos/avenue.webp" srcset="site/photos/avenue-small.webp 960w, site/photos/avenue.webp 1920w" sizes="max(100vw, 178svh)" width="1920" height="1080" alt="">
 
   <!-- packaging/build_site.py fills the language menu in, and puts this row on the tutorial too. -->
   <div class="top">
@@ -90,7 +89,7 @@
   </div>
 
   <div class="words">
-    <h1 data-i18n="hero.title">A whole city from the buildings you make.</h1>
+    <h1 data-i18n="hero.title">A whole Minecraft city from the buildings you make.</h1>
     <p data-i18n="hero.lede">Mark up a few buildings in your Minecraft world. MC CityGen lays the streets, fills every block and gives you back a world to play.</p>
     <div class="badges">
       <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="site/badges/download.svg" alt="Download .exe for Windows" data-i18n-alt="badge.download" width="152" height="52"></a>
@@ -98,7 +97,6 @@
       <img src="site/badges/mc.svg" alt="Minecraft Java Edition 26.1.2 or later" data-i18n-alt="badge.mc" width="171" height="52">
     </div>
   </div>
-
 
   <div class="city"><div id="city" role="img" aria-label="A generated Minecraft city seen from above at an angle" data-i18n-aria="city.label"></div></div>
 
@@ -129,20 +127,20 @@
     </div>
   </section>
 
-  <section class="walk">
-    <div class="over">
-      <h2 data-i18n="walk.title">Then go for a walk in it.</h2>
-      <p class="lede" data-i18n="walk.lede">These four were taken in the game, in cities the app built.</p>
+  <section class="styles">
+    <div class="pitch">
+      <h2 data-i18n="styles.title">Swap the buildings. Change the style.</h2>
+      <p class="lede" data-i18n="styles.lede">Modern and medieval buildings come with the app. Use them, or your own in any style you like.</p>
     </div>
-    <img loading="lazy" src="site/photos/skyline.webp" srcset="site/photos/skyline-small.webp 960w, site/photos/skyline.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Brick apartment houses around a street with gardens, and towers behind them" data-i18n-alt="alt.skyline">
-    <img loading="lazy" src="site/photos/castle.webp" srcset="site/photos/castle-small.webp 960w, site/photos/castle.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A castle with red spires in the middle of a town of tiled roofs" data-i18n-alt="alt.castle">
-    <img loading="lazy" src="site/photos/street.webp" srcset="site/photos/street-small.webp 960w, site/photos/street.webp 1920w" sizes="(max-width: 640px) 100vw, 50vw" width="1920" height="1080" alt="A street of brick townhouses with lamps along the pavement and towers at the far end" data-i18n-alt="alt.street">
-    <img loading="lazy" src="site/photos/village.webp" srcset="site/photos/village-small.webp 960w, site/photos/village.webp 1920w" sizes="(max-width: 640px) 100vw, 50vw" width="1920" height="1080" alt="A paved road between timber houses and the wall of a great tower" data-i18n-alt="alt.village">
+    <div class="pair">
+      <img loading="lazy" src="site/photos/castle.webp" srcset="site/photos/castle-small.webp 960w, site/photos/castle.webp 1920w" sizes="(max-width: 640px) 148vw, 74vw" width="1920" height="1080" alt="A castle with red spires in the middle of a town of tiled roofs" data-i18n-alt="alt.castle">
+      <img loading="lazy" src="site/photos/village.webp" srcset="site/photos/village-small.webp 960w, site/photos/village.webp 1920w" sizes="(max-width: 640px) 148vw, 74vw" width="1920" height="1080" alt="A paved road between timber houses and the wall of a great tower" data-i18n-alt="alt.village">
+    </div>
   </section>
 </main>
 
 <div class="night">
-  <img class="back" loading="lazy" src="site/photos/night.webp" srcset="site/photos/night-small.webp 960w, site/photos/night.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
+  <img class="back" loading="lazy" src="site/photos/night.webp" srcset="site/photos/night-small.webp 960w, site/photos/night.webp 1920w" sizes="max(100vw, 178svh)" width="1920" height="1080" alt="">
   <div class="badges">
     <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="site/badges/download.svg" alt="Download .exe for Windows" data-i18n-alt="badge.download" width="152" height="52"></a>
     <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="site/badges/microsoft-store.svg" alt="Get it from Microsoft" data-i18n-alt="badge.store" width="144" height="52"></a>

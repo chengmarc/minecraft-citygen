@@ -1,5 +1,5 @@
-/* Pictures taken in the game carry the page, edge to edge: an avenue at the top, where the planner's city goes up, then
-   a walk through the cities, and their towers by night at the end.
+/* Pictures taken in the game carry the page, edge to edge: a slide show at the top, where the planner's city goes up, then
+   a medieval town, and towers by night at the end.
    Colours are the app's own (../shared/tokens.css); its controls are drawn after its app.css. */
 /* Two faces. Big Shoulders is drawn from city street signs, for headlines; Public Sans was made for public services,
    for everything else, the app's pieces included. Both under the SIL Open Font License (fonts/OFL-*.txt). */
@@ -18,8 +18,10 @@ html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.6 var(--voice); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
 h1, h2 { font-family: var(--sign); font-weight: 800; line-height: .94; text-wrap: balance; }
-h2 { font-size: clamp(42px, 5.4vw, 88px); }
-:lang(ru) h2 { font-size: clamp(34px, 4.2vw, 66px); }   /* its fallback face is wide */
+/* The landing page's headline, and its other headings a step below it. Russian's fallback face is wide. */
+:root { --headline: clamp(40px, min(4.7vw, 9.2svh), 84px); }
+:root:lang(ru) { --headline: clamp(32px, min(3.2vw, 6.6svh), 54px); }
+h2 { font-size: calc(var(--headline) * .8); }
 /* Japanese breaks lines between phrases, not inside a word (the /ja/ page). */
 :lang(ja) { word-break: auto-phrase; }
 p { text-wrap: pretty; }
@@ -77,13 +79,15 @@ h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
 .id small { margin-top: 1px; font-size: 12.5px; font-weight: 400; line-height: 1.3; white-space: nowrap; }
 .id small a { color: inherit; text-underline-offset: .2em; }
 
-/* ---------- The city planner, in the hero: the city on the right, going up in front of an avenue ---------- */
+/* ---------- The city planner, in the hero: the city on the right, going up in front of the slide show ---------- */
 .home .back { object-position: 50% 0; }
-.home::before { background: linear-gradient(rgba(10,28,48,.55), transparent 150px), linear-gradient(0deg, rgba(8,20,34,.82), transparent 130px), linear-gradient(90deg, rgba(8,20,34,.76), rgba(8,20,34,.52) 32%, transparent 58%); }
+.home::before { background: linear-gradient(rgba(10,28,48,.42), transparent 150px), linear-gradient(0deg, rgba(8,20,34,.6), transparent 130px), linear-gradient(90deg, rgba(8,20,34,.52), rgba(8,20,34,.36) 32%, transparent 58%); }
+/* Out of focus behind the model, and sharp again towards the words. */
+.home::after { --from: linear-gradient(90deg, transparent 30%, #000 55%); content: ""; position: absolute; z-index: -1; inset: 0; -webkit-backdrop-filter: blur(clamp(4px, .42vw, 10px)); backdrop-filter: blur(clamp(4px, .42vw, 10px)); -webkit-mask-image: var(--from); mask-image: var(--from); }
 .home { overflow: hidden; }
-.home .words { position: relative; z-index: 2; width: min(680px, 48vw); padding: 40px 0 0 var(--edge); }
-.home h1 { font-size: clamp(46px, min(5.9vw, 11.5svh), 104px); }
-:lang(ru) .home h1 { font-size: clamp(36px, min(3.9vw, 8svh), 66px); }
+.home .words { position: relative; z-index: 2; width: min(820px, 48vw); padding: 40px 0 0 var(--edge); }
+.home h1 { font-size: var(--headline); line-height: .92; }
+:lang(zh) .home h1, :lang(zh) .pitch h2 { word-break: keep-all; overflow-wrap: anywhere; }   /* lines end at the punctuation, not inside a word */
 .home .words p { max-width: 25em; }
 .dock { position: relative; z-index: 2; width: min(600px, 41vw); margin: clamp(24px, 5svh, 52px) 0 auto; padding-left: var(--edge); }
 .dock p { max-width: 34vw; font-weight: 600; line-height: 1.4; }
@@ -91,16 +95,19 @@ h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
 .fields label { display: grid; gap: 4px; flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 600; }
 .fields .btn { flex: 1 1 100%; }
 select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: var(--r-sm); background: #fff; color: var(--ink); font-size: 16px; font-weight: 400; }
+/* What's on the left floats over the picture, as the model does on the right. */
+.home .words, .dock > p, .fields label > span, .facts { text-shadow: 0 2px 4px rgba(6,16,30,.55), 0 8px 24px rgba(6,16,30,.6); }
+.home .badges img, .fields select, .fields .btn { box-shadow: 0 2px 4px rgba(6,16,30,.4), 0 12px 24px rgba(6,16,30,.5); }
+.home .badges img { border-radius: var(--r-sm); }
 /* --city is how wide the diamond of ground is. */
 .city { --city: min(51vw, 1120px, 112svh); position: absolute; z-index: 1; bottom: clamp(92px, 14svh, 160px); left: 70%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
-/* The city is an architect's model: it goes up on a white board, which keeps it apart from the avenue behind. */
+/* The city is an architect's model: it goes up on a white board, which keeps it apart from the picture behind. */
 .city::before { content: ""; position: absolute; inset: auto -6% calc(var(--city) * -.058); aspect-ratio: 1120 / 588; background: url(board.svg) 0 0 / 100% 100%; filter: drop-shadow(0 26px 30px rgba(6,16,30,.6)); }
 #city { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
 .city-scene { position: relative; }
 .city-scene canvas { display: block; width: 100%; height: auto; }
 .city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
 .facts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px 28px; min-height: 1.6em; margin: 0; padding: 20px var(--edge) 22px; list-style: none; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
-
 /* ---------- One building, a whole city: one screen, and the picture takes what the words leave ---------- */
 #your-own { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 600px; padding: clamp(40px, 7svh, 88px) 0 32px; }
 .pitch { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 56px; padding: 0 var(--edge); }
@@ -115,11 +122,10 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 .picks button:hover { color: var(--ink); border-color: #8aa5bf; }
 .picks button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
 
-/* ---------- The walk: four pictures, edge to edge ---------- */
-.walk { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #fff; border: solid #fff; border-width: 6px 0; color: #fff; }
-.walk img { width: 100%; height: auto; }
-.walk > img:nth-of-type(-n+2) { grid-column: 1 / -1; aspect-ratio: 16 / 8.4; object-fit: cover; }
-.over { position: absolute; z-index: 1; inset: 0 0 auto; padding: clamp(32px, 5vw, 80px) var(--edge) 110px; background: linear-gradient(100deg, rgba(10,32,58,.84), rgba(10,32,58,.6) 40%, transparent 70%); -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+/* ---------- Another style: two pictures of a medieval city, side by side ---------- */
+.styles { padding: clamp(40px, 7svh, 88px) 0 clamp(24px, 4.5svh, 48px); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: clamp(28px, 5svh, 56px); }
+.pair img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
 
 /* ---------- Night ---------- */
 .night { justify-content: flex-end; min-height: min(92svh, 56vw); padding: 160px var(--edge) 36px; background: #171c2c; }
@@ -141,8 +147,8 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
 @media (min-width: 1001px) and (max-height: 830px) {
   .top { padding-top: 10px; padding-bottom: 10px; }
   .home .words { padding-top: 12px; }
-  .home h1 { font-size: clamp(40px, min(5.4vw, 9.6svh), 80px); }
-  :lang(ru) .home h1 { font-size: clamp(32px, min(3.7vw, 7svh), 56px); }
+  :root { --headline: clamp(38px, min(4.5vw, 8.2svh), 66px); }
+  :root:lang(ru) { --headline: clamp(30px, min(3.1vw, 6svh), 46px); }
   .home .words p { margin-top: 12px; font-size: 17px; line-height: 1.45; }
   .home .badges { gap: 8px; margin-top: 16px; }
   .home .badges img { height: 44px; }
@@ -153,12 +159,13 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
 }
 /* One column: the words, the city, its controls. */
 @media (max-width: 1000px) {
-  .home .words { width: auto; max-width: 720px; margin-top: 0; padding: 28px var(--edge) 0; }
+  .home .words { width: auto; max-width: 720px; margin: 0; padding: 28px var(--edge) 0; }
   .city { --city: min(86vw, 860px); position: relative; left: 50%; bottom: auto; height: calc(var(--city) * .84); margin-bottom: calc(var(--city) * .08); }
   .city.low { height: calc(var(--city) * .64); }
   .dock p { max-width: none; }
   .dock { width: auto; max-width: 640px; margin: 24px 0 0; padding-right: var(--edge); }
-  .home::before { background: linear-gradient(rgba(8,20,34,.84), rgba(8,20,34,.5) 45%, rgba(8,20,34,.3) 65%, rgba(8,20,34,.8)); }
+  .home::after { --from: linear-gradient(transparent 22%, #000 42%); }
+  .home::before { background: linear-gradient(rgba(8,20,34,.6), rgba(8,20,34,.36) 45%, rgba(8,20,34,.2) 65%, rgba(8,20,34,.56)); }
 }
 @media (max-width: 640px) {
   body { font-size: 17px; }
@@ -166,9 +173,7 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
   .words p, .lede { font-size: 18px; }
   .fields label { min-width: 0; font-size: 13px; }
   #your-own { min-height: 660px; }
-  .walk { grid-template-columns: 1fr; }
-  .walk > img:nth-of-type(n) { grid-column: 1; aspect-ratio: 4 / 3; object-fit: cover; }
-  .walk > img:first-of-type { aspect-ratio: 4 / 5; object-position: 26% 50%; }
+  .pair { grid-template-columns: 1fr; }
   .night { min-height: 110vw; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

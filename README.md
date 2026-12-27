@@ -6,9 +6,12 @@
   <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/microsoft-store.svg" height="50"></a>
   <img src="src/site/badges/mc.svg" height="50">
 
-  <h1>Minecraft CityGen - Modular City Generator</h1>
+  <h1>MC CityGen - Minecraft City Generator</h1>
 
   <img src="src/site/screenshots/1-promo.jpg">
+  <img src="src/site/screenshots/2-styles.jpg">
+  <img src="src/site/screenshots/3-houses.jpg">
+  <img src="src/site/screenshots/4-landmarks.jpg">
 
 </div>
 
@@ -18,17 +21,15 @@
 - **Try it locally:** clone the repository, run `python -m pip install -e .`, then
   `pythonw src/citygen/application.pyw`.
 
-<table>
-  <tr><th width="50%">Modern City</th><th width="50%">Medieval City</th></tr>
-  <tr>
-    <td valign="bottom" align="center"><img src="src/site/photos/modern-city.png" width="100%"></td>
-    <td valign="bottom" align="center"><img src="src/site/photos/medieval-city.png" width="100%"></td>
-  </tr>
-  <tr>
-    <td><img src="src/site/photos/skyline.webp" width="100%"></td>
-    <td><img src="src/site/photos/castle.webp" width="100%"></td>
-  </tr>
-</table>
+### Mark your own buildings
+
+1. Build it facing **south**.
+2. Put a **gold block** at the bottom south-east corner and a **diamond block** at the top north-west one.
+3. Put an **emerald block** beside the gold one, at ground level.
+
+For a building that varies in height, stack three marked pieces: bottom, middle and top. A sign above the emerald, such
+as `stack: 3-7`, sets how many times the middle repeats. The [tutorial](https://citygen.chengmarc.com/tutorial/)
+has pictures, and covers roads too.
 
 ## Description
 
@@ -41,16 +42,6 @@ Mark a few buildings in your Minecraft world and get back a whole city made of t
 - **Play it.** Get a ready-to-play world, or a `.schem` for your own.
 - **Private.** Works offline. No account, no ads, no tracking.
 - **In eight languages:** English, 简体中文, Español, 日本語, Deutsch, Français, Português, Русский.
-
-## Mark your own buildings
-
-1. Build it facing **south**.
-2. Put a **gold block** at the bottom south-east corner and a **diamond block** at the top north-west one.
-3. Put an **emerald block** beside the gold one, at ground level.
-
-For a building that varies in height, stack three marked pieces: bottom, middle and top. A sign above the emerald, such
-as `stack: 3-7`, sets how many times the middle repeats. The [tutorial](https://citygen.chengmarc.com/tutorial/)
-has pictures, and covers roads too.
 
 ## License
 
