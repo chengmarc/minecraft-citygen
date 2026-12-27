@@ -88,10 +88,10 @@ if (matchMedia("(max-width: 1000px)").matches) $("size").value = 60;   // bigger
 build(seed);
 
 /* ---------- The pictures behind it ---------- */
-/* A new one every second. The first is in the page; the others load after everything else, and the show starts once
+/* A new one every two seconds. The first is in the page; the others load after everything else, and the show starts once
    they're all here. */
 {
-  const hero = document.querySelector(".home"), first = hero.querySelector(".back"), EVERY = 1000, FADE = 300;
+  const hero = document.querySelector(".home"), first = hero.querySelector(".back"), EVERY = 2000, FADE = 500;
   const another = name => {
     const img = first.cloneNode();
     for (const from of ["srcset", "src"]) img.setAttribute(from, first.getAttribute(from).replaceAll("avenue", name));
