@@ -20,7 +20,7 @@ Kids + family
 
 ### Website
 
-https://github.com/chengmarc/minecraft-citygen
+https://citygen.chengmarc.com
 
 ### Support contact info
 

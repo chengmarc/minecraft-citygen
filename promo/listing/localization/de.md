@@ -42,6 +42,8 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 
 ```text
 Zwei Schritte statt drei: Extrahieren, dann Bauen.
+• „Durchsuchen“ listet die MC-Welten auf diesem PC auf, ganz ohne Ordnersuche.
+• Die Karte deiner Welt erscheint viel schneller, für Welten aus jeder Version seit MC 1.2.
 • Der Tab „Bauen“ zeigt sofort den Plan einer Stadt, nur die Straßen oder alles. „Vorschau“ zeigt eine andere.
 • Sieh beim Bauen zu, wie die Stadt Stück für Stück entsteht.
 • Danach führt dich „Welt öffnen“ zu ihrem Ordner.

@@ -42,6 +42,8 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 
 ```text
 Deux étapes au lieu de trois : Extraire, puis Construire.
+• Parcourir affiche les mondes MC de ce PC : plus besoin de chercher leur dossier.
+• La carte de votre monde s'affiche bien plus vite, pour les mondes de toutes les versions depuis MC 1.2.
 • L'onglet Construire montre aussitôt le plan d'une ville, ses rues ou l'ensemble. Cliquez sur Aperçu pour en voir une autre.
 • Regardez la ville s'élever, pièce par pièce, pendant sa construction.
 • Une fois terminée, Ouvrir vous mène à son dossier.
