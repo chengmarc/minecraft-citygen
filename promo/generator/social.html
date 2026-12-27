@@ -9,21 +9,13 @@
 <link rel="stylesheet" href="brand.css">
 <style>
   html, body { width: 1280px; height: 640px; }
-  /* The same backdrop as the screenshots: the in-game shot, blurred, shaded darker behind the name. */
-  body::before { display: none; }
-  /* Blurred a little more than the screenshots' backdrop (4px), which keeps the card under GitHub's 1 MB. */
-  .backdrop { position: absolute; inset: -12px; background: url(base.png) center / cover no-repeat; filter: blur(6px); }
-  .shade {
-    position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.25) 100%);
-  }
+  :root { --blur: 6px; }   /* more than the screenshots' backdrop: it keeps the card under GitHub's 1 MB */
+  .shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.62) 0%, rgba(0, 0, 0, 0.45) 38%, rgba(0, 0, 0, 0.15) 70%, rgba(0, 0, 0, 0.25) 100%); }
 
   .caption { position: absolute; z-index: 1; left: 64px; top: 0; bottom: 0; width: 520px; display: flex; flex-direction: column; justify-content: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75); }
   /* The icon only: .caption img would also size the badges. */
   .caption > img { width: 164px; height: 164px; margin-left: -8px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)); }
   h1 { margin: 18px 0 0; font-size: 90px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
-  /* Gradient text draws its shadow over itself, so the accent gets a drop shadow instead. */
-  h1 .brand { text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85)); }
   .caption p { margin: 12px 0 0; font-size: 36px; font-weight: 500; color: rgba(255, 255, 255, 0.88); }
 
   /* The README's badges, in its order, under the name. */
@@ -53,9 +45,9 @@
     <img src="../../src/shared/app-icon.svg" alt="">
     <h1>MC <span class="brand">CityGen</span></h1>
     <p>Modular City Generator</p>
-    <div class="badges"><img src="../../src/site/badges/badge-download.svg" alt=""><img src="../../src/site/badges/badge-microsoft-store.svg" alt=""><img src="../../src/site/badges/badge-mc.svg" alt=""></div>
+    <div class="badges"><img src="../../src/site/badges/download.svg" alt=""><img src="../../src/site/badges/microsoft-store.svg" alt=""><img src="../../src/site/badges/mc.svg" alt=""></div>
   </div>
-  <img class="city modern" src="../../src/site/photos/modern_iso.png" alt="">
+  <img class="city modern" src="../../src/site/photos/modern-city.png" alt="">
 <script>
   if (location.hash === "#edit") {
     document.documentElement.className = "edit";

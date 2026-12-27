@@ -8,21 +8,21 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Added
 
-- MC 26.3, 26.4 and 26.4.1 among the versions, and colours for the 143 blocks new since 26.1.2; beds are drawn
-  in their own colours
-- Browse lists the worlds on this PC, whichever launcher they're from, the last played first: it looks for the
-  `saves` folders the game keeps them in, and remembers them. The sample world is at
-  the top, and Other folder… opens the folder picker
-- the city goes up on the Build tab while it's built: the land floats up, streets and all, and the
-  buildings come down onto it, as far along as the build is, until the finished render takes its place
+- MC 26.3, 26.4 and 26.4.1 among the versions, and colours for the 143 blocks new since 26.1.2; beds are drawn in their
+  own colours
+- Browse lists the worlds on this PC, whichever launcher they're from, the last played first: it looks for the `saves`
+  folders the game keeps them in, and remembers them. The sample world is at the top, and Other folder… opens the folder
+  picker
+- the city goes up on the Build tab while it's built: the land floats up, streets and all, and the buildings come down
+  onto it, as far along as the build is, until the finished render takes its place
 - a square portfolio tile, `promo/out/portfolio.png`, for a job profile's portfolio
-- `promo/generator/render.py --no-store` draws just the social preview, the portfolio tile and
-  `src/site/app-icon.png`, in a few seconds, without the app's window
+- `promo/generator/render.py --no-store` draws just the social preview, the portfolio tile and `src/site/app-icon.png`,
+  in a few seconds, without the app's window
 
 ### Changed
 
-- `appdata/` is named after the two steps: `extract/`, `build/`, and `worlds/` for the exported worlds, which were
-  in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
+- `appdata/` is named after the two steps: `extract/`, `build/`, and `worlds/` for the exported worlds, which were in
+  `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
 - the tutorial, the Store listing and its screenshots show the two tabs, and no longer speak of choosing a seed, which
   the app has no field for
 - the region map is drawn about 40 times faster: the surface is read straight from each chunk's bytes, in compiled code
@@ -34,57 +34,55 @@ The format is based on Keep a Changelog, and versions should match the release v
   houses and landmarks together. The switch shows once there are pieces to switch between
 - extraction does the roads, then the houses, then the landmarks, and its bar has those three steps, was six, and says
   what it's doing on the way
-- the Build bar starts at Buildings, was at Roads and Placement: a build goes on from the plan of the city on show, which
-  it worked out again. The Extract bar shows as done when the pieces are kept
+- the Build bar starts at Buildings, was at Roads and Placement: a build goes on from the plan of the city on show,
+  which it worked out again. The Extract bar shows as done when the pieces are kept
 - no Reset buttons: the sample world, with its own areas, is in Browse's list
 - another world can't be chosen while an extraction or a build is using this one
 - Browse is a big button beside Extract, and the world's name is shown where its path was, to be typed
-- the folder picker opens where the worlds are, was in the app's own folder, and finds the world from a folder above
-  or inside it; choosing the world already in use no longer clears its areas and pieces
-- the extracted pieces are kept between launches while the world, its areas and the app are the same, and
-  the app opens on their city; they were cleared at every launch
-- two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
-  white, its streets or the whole of it, and another at the press of Preview; Build then builds that one,
-  and becomes Open world, where a Worlds button was
-- Extract starts with one thing to do, on the sample world; Browse chooses a world of your own, and its three areas are below, with a link to the tutorial
-- the Build bar keeps up with the build: placing the buildings and writing the world, most of the time it
-  takes, report as they go, where the bar stood still at two thirds and then jumped to the end
+- the folder picker opens where the worlds are, was in the app's own folder, and finds the world from a folder above or
+  inside it; choosing the world already in use no longer clears its areas and pieces
+- the extracted pieces are kept between launches while the world, its areas and the app are the same, and the app opens
+  on their city; they were cleared at every launch
+- two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and white,
+  its streets or the whole of it, and another at the press of Preview; Build then builds that one, and becomes Open
+  world, where a Worlds button was
+- Extract starts with one thing to do, on the sample world; Browse chooses a world of your own, and its three areas are
+  below, with a link to the tutorial
+- the Build bar keeps up with the build: placing the buildings and writing the world, most of the time it takes, report
+  as they go, where the bar stood still at two thirds and then jumped to the end
 - a shorter README, with Demo, Description, marking and License sections
-- the Store listing and every designed image are in `promo/`, was `store-listing/`: the pages and
-  `render.py` that draw them in `promo/generator/`, the listing's text in `promo/listing/`, and the
-  images in `promo/out/`, by where each goes
-- the Store's images are rendered into `promo/out/store/microsoft-store/<code>/`, was `dist/<code>/`,
-  so `dist/` holds only what ships
-- nothing in `promo/out/` is kept in git: the Store's images, the social preview and the portfolio tile
-  are made again by `render.py` whenever they're needed
-- GitHub's social preview is `promo/out/social-preview.png`, was `docs/social-preview.png`,
-  and shows the README's badges
-- the privacy policy, whose address is the listing's privacy policy URL, is
-  `promo/listing/PRIVACY.md`
-- `src/` is split by who uses it: the app (`citygen/`, with its way in, `citygen/application.pyw`,
-  was `src/application.pyw`), the website
-  (`site/`), and what both use (`shared/`, with `app-icon.svg`). The colour tokens are
-  `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them
-  instead of keeping a copy; the app's fonts and sizes moved to the top of its `app.css`
+- the Store listing and every designed image are in `promo/`, was `store-listing/`: the pages and `render.py` that draw
+  them in `promo/generator/`, the listing's text in `promo/listing/`, and the images in `promo/out/`, by where each goes
+- the Store's images are rendered into `promo/out/store/<code>/`, was `dist/<code>/`, so `dist/` holds only what ships
+- nothing in `promo/out/` is kept in git: the Store's images, the social preview and the portfolio tile are made again
+  by `render.py` whenever they're needed
+- GitHub's social preview is `promo/out/social-preview.png`, was `docs/social-preview.png`, and shows the README's
+  badges
+- the privacy policy, whose address is the listing's privacy policy URL, is `promo/listing/PRIVACY.md`
+- `src/` is split by who uses it: the app (`citygen/`, with its way in, `citygen/application.pyw`, was
+  `src/application.pyw`), the website (`site/`), and what both use (`shared/`, with `app-icon.svg`). The colour tokens
+  are `src/shared/tokens.css`, was `src/citygen/gui/static/tokens.css`, and the landing page loads them instead of
+  keeping a copy; the app's fonts and sizes moved to the top of its `app.css`
 - a big city going up is smoother: what has landed is no longer drawn again while something beside it falls
-- how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had
-  their own; the landing page's road tiles come from the app's table, was a second copy in `planner.js`
+- how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had their
+  own; the landing page's road tiles come from the app's table, was a second copy in `planner.js`
 - the code is about a sixth smaller, and makes the same pieces, cities, pictures and worlds: what nothing used is gone,
   what was written twice is written once, and what only its own file uses is marked private
 - `catalog.json` no longer has each building's `origin`, which nothing read
 - the block-colour generator is `packaging/color_render_update.py`, was in `src/citygen/data/`, and no longer ships in
   the app
-- the website's links to Minecraft Forum and Planet Minecraft are in its footer, were in the row along the top, and
-  its photos no longer push the page down as they load
-- the README's pictures are the site's, in `src/site/photos/`, were larger ones in `docs/pics/`; the promo images' backdrop
-  is `promo/generator/base.png`
-- the icon, the PNG badges and the English screenshots are in `src/site/`, were in `docs/`, so any post can show them from
-  citygen.chengmarc.com
-- the changelog, the release guide and the release notes are in `releasing/`, was `docs/`
+- the website's links to Minecraft Forum and Planet Minecraft are in its footer, were in the row along the top, and its
+  photos no longer push the page down as they load
+- the README's pictures are the site's, in `src/site/photos/`, were larger ones in `docs/pics/`; the promo images'
+  backdrop is `promo/generator/base.png`
+- the icon, the PNG badges and the English screenshots are in `src/site/`, were in `docs/`, so any post can show them
+  from citygen.chengmarc.com
+- the changelog, the release guide (`README.md`) and the release notes (`release-notes/<version>.md`) are in
+  `releasing/`, was `docs/`
 - the Store listing's checklist is `promo/listing/microsoft.md`, was `SUBMISSION.md`: every field in Partner Center's
   order, and once what's the same in every language, which each language's page repeated
-- the Store's screenshots are four, were five: a modern city and a medieval town on the Build tab, and the houses and the
-  landmarks on the Extract tab
+- the Store's screenshots are four, were five: a modern city and a medieval town on the Build tab, and the houses and
+  the landmarks on the Extract tab
 
 ## [2.1.0] - 2026-10-31
 

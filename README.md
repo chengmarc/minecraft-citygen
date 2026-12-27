@@ -2,14 +2,14 @@
 
   <img src="src/site/app-icon.png" width="180"><br>
 
-  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/badge-download.svg" height="50"></a>
-  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/badge-microsoft-store.svg" height="50"></a>
-  <img src="src/site/badges/badge-mc.svg" height="50">
+  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/download.svg" height="50"></a>
+  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/microsoft-store.svg" height="50"></a>
+  <img src="src/site/badges/mc.svg" height="50">
 
   <h1>Minecraft CityGen - Modular City Generator</h1>
 
-  <img src="src/site/screenshots/screenshot-1-promo.jpg">
-  
+  <img src="src/site/screenshots/1-promo.jpg">
+
 </div>
 
 ## Demo
@@ -21,8 +21,8 @@
 <table>
   <tr><th width="50%">Modern City</th><th width="50%">Medieval City</th></tr>
   <tr>
-    <td valign="bottom" align="center"><img src="src/site/photos/modern_iso.png" width="100%"></td>
-    <td valign="bottom" align="center"><img src="src/site/photos/medieval_iso.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/modern-city.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/medieval-city.png" width="100%"></td>
   </tr>
   <tr>
     <td><img src="src/site/photos/ingame1.webp" width="100%"></td>

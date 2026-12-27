@@ -1,11 +1,11 @@
 """Render every designed image of the app, by where it goes:
 
-    promo/out/store/microsoft-store/<code>/  uploaded to Partner Center, one folder per language: the logos and the
-                                             screenshots (../listing/microsoft.md says where each goes)
-    promo/out/social-preview.png             GitHub's social preview, uploaded in the repo's Settings -> Social preview
-    promo/out/portfolio.png                  a square tile for the portfolio section of a job profile
-    src/site/app-icon.png, screenshots/      the icon and the English screenshots, smaller, for the README and the site,
-                                             whose address any post can show them from
+    promo/out/store/<code>/              uploaded to Partner Center, one folder per language: the logos and the
+                                         screenshots (../listing/microsoft.md says where each goes)
+    promo/out/social-preview.png         GitHub's social preview, uploaded in the repo's Settings -> Social preview
+    promo/out/portfolio.png              a square tile for the portfolio section of a job profile
+    src/site/app-icon.png, screenshots/  the icon and the English screenshots, smaller, for the README and the site,
+                                         whose address any post can show them from
 
 They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html) from the app's
 own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
@@ -30,7 +30,7 @@ from pathlib import Path
 
 GENERATOR = Path(__file__).resolve().parent
 ROOT = GENERATOR.parents[1]
-STORE = "promo/out/store/microsoft-store"
+STORE = "promo/out/store"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
 # Every image is in every language, with captions.js's words, each in its own folder.
@@ -143,8 +143,8 @@ def save_site_screenshots(english: Path, folder: Path) -> None:
 
     folder.mkdir(parents=True, exist_ok=True)
     for number, shot in enumerate(SHOTS, 1):
-        file = folder / f"screenshot-{number}-{shot}.jpg"
-        with Image.open(english / f"{file.stem}.png") as image:
+        file = folder / f"{number}-{shot}.jpg"
+        with Image.open(english / f"screenshot-{file.stem}.png") as image:
             image.convert("RGB").resize(SITE_SCREENSHOT, Image.Resampling.LANCZOS).save(
                 file, quality=88, optimize=True, progressive=True)
         print(f"site/screenshots/{file.name}  {file.stat().st_size:,} bytes")

@@ -1,7 +1,8 @@
 """Build the website into dist/site/, which citygen.chengmarc.com serves (wrangler.jsonc).
 
-src/site/index.html, the landing page, and tutorial.html beside it are in English. This writes both again for every other language
-the app speaks, so each has its own address that search engines can index, with its words already in the HTML:
+src/site/index.html, the landing page, and tutorial.html beside it are in English. This writes both again for every
+other language the app speaks, so each has its own address that search engines can index, with its words already in the
+HTML:
 
     dist/site/
         index.html  tutorial/       /: English, and the pages for every other language (x-default)

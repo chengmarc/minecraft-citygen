@@ -38,7 +38,7 @@ None. "This product has been tested to meet accessibility guidelines" stays unch
 
 One for each language in the package. Export listing and Import listings take them all at once, as a `.csv` and a folder; its `default` column fills any language left blank, so what's the same in every language is entered once there.
 
-Each language has a page with its text, and a folder with its images, in `promo/out/store/microsoft-store/`, which `python promo/generator/render.py` makes:
+Each language has a page with its text, and a folder with its images, in `promo/out/store/`, which `python promo/generator/render.py` makes:
 
 | Language | Text | Images |
 |---|---|---|

@@ -8,5 +8,5 @@ __pycache__/
 build/
 dist/
 appdata/
-/promo/out/
-/.wrangler/
+promo/out/
+.wrangler/

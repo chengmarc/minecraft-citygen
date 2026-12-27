@@ -27,8 +27,8 @@ BUILD = Path(__file__).resolve().parents[2] / "build"
 WINDOWS = BUILD / "windows"
 EDGE_PROFILE = BUILD / "edge-capture"
 
-# Each screenshot: the scene its pictures come from, the tab showing, and which pieces Extract's
-# switch is on.
+# Each screenshot: the scene its pictures come from, the tab showing, and which pieces Extract's switch
+# is on.
 SHOTS = {
     "promo": ("promo", "build", "houses"),
     "styles": ("styles", "build", "houses"),
@@ -168,8 +168,8 @@ class _Quiet(wsgiref.simple_server.WSGIRequestHandler):
 
 
 def capture(edge, languages):
-    names = json.loads(SCENES.read_text(encoding="utf-8"))
-    missing = [name for name in names if not all((PICTURES / name / f"{picture}.png").is_file() for picture in ("city-render", "landmarks"))]
+    scenes = dict.fromkeys(scene for scene, *_rest in SHOTS.values())
+    missing = [scene for scene in scenes if not (PICTURES / scene / "plan.json").is_file()]   # the last file written
     if missing:
         replay_scenes.main(missing)
 
