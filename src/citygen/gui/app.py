@@ -141,15 +141,16 @@ def _has_webview2() -> bool:
 
 
 def _warm_up_renderer():
-    """Pay the isometric renderer's numba import/JIT cost off the UI thread.
+    """Pay the renderers' numba JIT cost off the UI thread.
 
-    Otherwise the first extraction stalls at the start of its render step.
-    A failure here is ignored: the real render reports it.
+    Otherwise the first region map, and the first extraction's render step, stall
+    as they start. A failure here is ignored: the real render reports it.
     """
     try:
-        from citygen.tools.render_isometric import warm_up
+        from citygen.tools import render_isometric, surface
 
-        warm_up()
+        surface.warm_up()   # first: the map is opened before anything is extracted
+        render_isometric.warm_up()
     except Exception:  # boundary: warm-up is best-effort
         pass
 

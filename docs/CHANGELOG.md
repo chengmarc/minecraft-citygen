@@ -25,6 +25,11 @@ The format is based on Keep a Changelog, and versions should match the release v
   in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
 - the tutorial, the Store listing and its screenshots show the two tabs, and no longer speak of choosing a seed, which
   the app has no field for
+- the region map is drawn about 40 times faster: the surface is read straight from each chunk's bytes, in compiled code
+  and on several threads, where whole chunks were parsed one by one; and a big world is no longer all held in memory
+- the region map shows worlds of every version from MC 1.2 on, chunk by chunk, and finds the surface from the blocks
+  themselves: chunks with no heightmap or a wrong one, as other tools make, were blank or in pieces, and one old or
+  damaged chunk kept the whole map from showing. Empty region files far away no longer shrink the world to a speck
 - Extract has one big picture with a switch, like Build: Roads, Houses and Landmarks, was two side by side with the
   houses and landmarks together
 - extraction does the roads, then the houses, then the landmarks, and its bar has those three steps, was six, and says

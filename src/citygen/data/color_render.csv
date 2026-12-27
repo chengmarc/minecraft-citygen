@@ -455,6 +455,7 @@ minecraft:granite_stairs,149,103,86,164,96,71
 minecraft:granite_wall,148,103,86,163,96,71
 minecraft:grass,83,107,51,85,119,39
 minecraft:grass_block,84,109,51,86,121,39
+minecraft:grass_path,148,122,65,165,128,48
 minecraft:gravel,132,127,127,133,126,126
 minecraft:gray_banner,162,131,79,180,135,61
 minecraft:gray_bed,95,110,114,90,113,119
@@ -1024,6 +1025,7 @@ minecraft:short_dry_grass,187,159,108,203,164,92
 minecraft:short_grass,83,107,51,85,119,39
 minecraft:shroomlight,241,147,71,251,146,61
 minecraft:shulker_box,139,97,139,150,86,150
+minecraft:sign,153,122,73,170,126,56
 minecraft:skeleton_skull,81,62,51,88,60,44
 minecraft:skeleton_wall_skull,81,62,51,88,60,44
 minecraft:slime_block,112,192,92,101,211,73
@@ -1165,6 +1167,7 @@ minecraft:twisting_vines_plant,20,136,122,9,147,130
 minecraft:vault,55,70,79,49,72,85
 minecraft:verdant_froglight,229,244,228,226,247,225
 minecraft:vine,54,78,21,55,86,13
+minecraft:wall_sign,153,122,73,170,126,56
 minecraft:wall_torch,255,199,128,255,199,128
 minecraft:warped_button,42,105,100,30,117,110
 minecraft:warped_door,44,123,117,30,137,129

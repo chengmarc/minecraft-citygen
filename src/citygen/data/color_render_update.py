@@ -35,6 +35,9 @@ HTTP_TIMEOUT_SECONDS = 120
 # an alias row for each, reusing the current block's colour, so the renderer
 # colours them instead of falling back to the unknown-block magenta.
 RENAMED_ALIASES = {
+    "minecraft:sign": "minecraft:oak_sign",       # renamed in 1.14
+    "minecraft:wall_sign": "minecraft:oak_wall_sign",
+    "minecraft:grass_path": "minecraft:dirt_path",   # renamed in 1.17
     "minecraft:grass": "minecraft:short_grass",   # renamed in 1.20.3
     "minecraft:chain": "minecraft:iron_chain",    # renamed in 1.21.9
 }
