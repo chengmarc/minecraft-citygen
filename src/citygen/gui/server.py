@@ -7,7 +7,6 @@ and nothing outside it.
 
 from __future__ import annotations
 
-import mimetypes
 import os
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -23,7 +22,7 @@ ROUTES = {
     "/": STATIC,
 }
 # Not left to the Windows registry, which can map .js to text/plain.
-CONTENT_TYPES = {
+_CONTENT_TYPES = {
     ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
     ".png": "image/png", ".svg": "image/svg+xml",
 }
@@ -62,13 +61,8 @@ def app(environ, start_response):
     if target is None or environ.get("REQUEST_METHOD", "GET") not in ("GET", "HEAD"):
         start_response("404 Not Found", [("Content-Type", "text/plain")])
         return [b"Not found"]
-    content_type = (
-        CONTENT_TYPES.get(target.suffix.lower())
-        or mimetypes.guess_type(target.name)[0]
-        or "application/octet-stream"
-    )
     start_response("200 OK", [
-        ("Content-Type", content_type),
+        ("Content-Type", _CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")),
         ("Content-Length", str(os.path.getsize(target))),
         ("Cache-Control", "no-store"),
     ])

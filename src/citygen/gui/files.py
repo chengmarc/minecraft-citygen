@@ -19,18 +19,16 @@ def extracted_assets_ready():
     return all(os.path.exists(sheet) for sheet in CONTACT_SHEETS.values())
 
 
-def load_saved_gui_config():
-    if not os.path.exists(SETTINGS):
-        return {}
+def load_settings():
     try:
-        with open(SETTINGS, "r", encoding="utf-8") as fh:
+        with open(SETTINGS, encoding="utf-8") as fh:
             data = json.load(fh)
     except (OSError, ValueError):
         return {}
     return data if isinstance(data, dict) else {}
 
 
-def save_saved_gui_config(config):
+def save_settings(config):
     os.makedirs(os.path.dirname(SETTINGS), exist_ok=True)
     with open(SETTINGS, "w", encoding="utf-8") as fh:
         json.dump(config, fh, indent=2)
@@ -46,13 +44,6 @@ def show_in_file_manager(path):
         return
     command = ["open", "-R", target] if sys.platform == "darwin" else ["xdg-open", os.path.dirname(target)]
     subprocess.Popen(command)
-
-
-def _remove_file(path):
-    try:
-        os.remove(path)
-    except OSError:
-        pass
 
 
 def clear_pipeline_artifacts(*, keep_extraction=False):
@@ -72,5 +63,8 @@ def clear_pipeline_artifacts(*, keep_extraction=False):
             continue
         if os.path.isdir(path):
             shutil.rmtree(path, ignore_errors=True)
-        else:
-            _remove_file(path)
+            continue
+        try:
+            os.remove(path)
+        except OSError:
+            pass

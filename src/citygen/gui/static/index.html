@@ -7,9 +7,9 @@
   <link rel="icon" href="/shared/app-icon.svg">
   <link rel="stylesheet" href="/shared/tokens.css">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="progress/progress.css">
   <link rel="stylesheet" href="viewer/viewer.css">
   <link rel="stylesheet" href="form/form.css">
-  <link rel="stylesheet" href="progress/progress.css">
 </head>
 <body>
   <!-- The sky: the brand, and the two steps of the pipeline as tabs. -->
@@ -64,33 +64,22 @@
         <button type="button" class="btn primary big" id="browse-button"><i class="icon icon-folder"></i><span data-text="page.world.browse"></span></button>
         <button type="button" class="btn primary big" id="extract-button" disabled><i class="icon icon-extract"></i><span data-text="page.world.run"></span></button>
       </div>
-      <div class="areas">
-        <div class="area-card" data-area="road" data-text-title="page.areas.road.tip">
+      <div class="areas"></div>
+      <template id="area-card">
+        <div class="area-card">
           <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
-          <h3 data-text="page.areas.road.name"></h3>
+          <h3></h3>
           <p class="area-state"></p>
           <button type="button" class="btn secondary"><i class="icon icon-map"></i><span data-text="page.areas.choose"></span></button>
         </div>
-        <div class="area-card" data-area="house" data-text-title="page.areas.house.tip">
-          <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
-          <h3 data-text="page.areas.house.name"></h3>
-          <p class="area-state"></p>
-          <button type="button" class="btn secondary"><i class="icon icon-map"></i><span data-text="page.areas.choose"></span></button>
-        </div>
-        <div class="area-card" data-area="landmark" data-text-title="page.areas.landmark.tip">
-          <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
-          <h3 data-text="page.areas.landmark.name"></h3>
-          <p class="area-state"></p>
-          <button type="button" class="btn secondary"><i class="icon icon-map"></i><span data-text="page.areas.choose"></span></button>
-        </div>
-      </div>
+      </template>
     </section>
   </main>
 
   <!-- Build: the city, shown as soon as it's asked for, then built -->
   <main class="page" id="build" role="tabpanel" hidden>
     <section class="stage">
-      <div class="viewer show-streets" id="viewer-city-render" data-icon="render" data-bounded="height"
+      <div class="viewer show-streets" id="viewer-city" data-icon="render" data-bounded="height"
            data-message="page.viewers.cityRender.message"></div>
       <div class="plan-switch" role="group" data-text-label="page.steps.build.sub">
         <button type="button" data-view="streets" aria-pressed="true" data-text="page.build.streets"></button>
@@ -113,8 +102,8 @@
 
   <!-- The ground the window stands on, and the run of the tab that's showing, step by step: grass growing over dirt. -->
   <footer class="ground">
-    <div class="ground-run current" data-tab="extract"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
-    <div class="ground-run" data-tab="build"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
+    <div class="ground-run current" data-tab="extract"><div class="progress segmented" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
+    <div class="ground-run" data-tab="build"><div class="progress segmented" role="progressbar" aria-valuemin="0" aria-valuemax="100"></div></div>
   </footer>
 
   <!-- The region map: the world from above, to snap an area to chunks -->

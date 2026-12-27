@@ -3,124 +3,14 @@
 
 "use strict";
 
-const citygen = {
-  handlers: {},
-  receive(event, payload) {
-    this.handlers[event]?.(payload);
-  },
-};
-window.citygen = citygen;
-
-/** One tab's run (its steps in the ground strip), its action button, and whether it's running. */
-class TabRun {
-  constructor(tab, button, step) {
-    this.tab = tab;
-    this.ground = $(`.ground-run[data-tab="${tab}"]`);   // shown while its tab is
-    const named = runSegments(tab).map(({ code, start, end }) => ({ label: TEXT.segments[tab][code], start, end }));
-    this.progress = new ProgressBar($(".progress", this.ground), { segments: named });
-    this.button = button;
-    this.step = step;
-    this.running = false;
-    this.ready = false;
-  }
-
-  get text() {
-    return TEXT.tabs[this.tab];
-  }
-
-  /** The language changed: the bar's steps get their new names. */
-  relabel() {
-    this.progress.setLabels(runSegments(this.tab).map(({ code }) => TEXT.segments[this.tab][code]));
-  }
-
-  /** Whether the run can start, from Python: Extract needs its world and areas, the others the assets. */
-  setGate(ready) {
-    this.ready = ready;
-    this.refresh();
-  }
-
-  refresh() {
-    this.button.disabled = this.running || !this.ready;
-    this.button.title = this.ready ? this.text.ready : this.text.blocked;
-  }
-
-  /** Back to bare ground: nothing of the run is done. */
-  clear() {
-    this.ground.classList.remove("active");
-    this.progress.reset();
-  }
-
-  /** The run is done already, from an earlier launch. */
-  alreadyDone() {
-    this.ground.classList.add("active");
-    this.progress.finish();
-  }
-
-  /** Call ``start()``, which answers ``{error}`` if the run couldn't start. */
-  async run(start) {
-    this.running = true;
-    this.refresh();
-    const answer = await start();
-    if (answer && answer.error) {
-      this.running = false;
-      this.refresh();
-      showError(describeError(answer.error, this.tab));
-    }
-    return answer || {};
-  }
-
-  /** A ``progress`` event: the first, with no step, starts the run; each report after it moves the bar (steps.js),
-   *  and the step under way says what it's doing, where there's a word for it, or its own name. */
-  progressEvent(payload) {
-    this.ground.classList.add("active");
-    if (!("step" in payload)) {
-      this.progress.start();
-      this.progress.setDetail(this.text.preparing);
-      return;
-    }
-    const report = runReport(this.tab, payload);
-    this.progress.setDetail(report.detail || null);
-    this.progress.milestone(report);
-  }
-
-  done() {
-    this.progress.setDetail(null);
-    this.progress.finish();
-    this.step.classList.add("done");
-  }
-
-  failed(payload) {
-    const failure = describeFailure(this.tab, payload);
-    this.progress.setDetail(failure.title);
-    showError(failure);
-  }
-
-  finished() {
-    this.progress.stop();
-    this.running = false;
-    this.refresh();
-  }
-}
-
-function setUpTabs() {
-  const tabs = $$(".step");
-  for (const tab of tabs) {
-    tab.addEventListener("click", () => {
-      for (const other of tabs) {
-        const selected = other === tab;
-        other.setAttribute("aria-selected", String(selected));
-        $(`#${other.dataset.tab}`).hidden = !selected;
-        $(`.ground-run[data-tab="${other.dataset.tab}"]`).classList.toggle("current", selected);
-      }
-    });
-  }
-}
+const handlers = {};   // what start() does with each of Python's events
+window.citygen = { receive: (event, payload) => handlers[event]?.(payload) };
 
 /** A viewer's switch: ``onView(view)`` as one of its buttons is pressed. Returns what shows a view from code. */
 function setUpSwitch(root, onView) {
   const buttons = $$("button", root);
   const show = (view) => {
-    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    for (const button of buttons) button.ariaPressed = button.dataset.view === view;
     onView(view);
   };
   for (const button of buttons) button.addEventListener("click", () => show(button.dataset.view));
@@ -133,148 +23,177 @@ const TUTORIAL = { en: "", zh: "zh-CN/", pt: "pt-BR/" };
 async function start() {
   const api = window.pywebview.api;
   const boot = await api.bootstrap();
+  const areas = Object.fromEntries(Object.keys(boot.extraction.areas).map((key) => {
+    const card = $("#area-card").content.firstElementChild.cloneNode(true);
+    card.dataset.area = key;
+    card.dataset.textTitle = `page.areas.${key}.tip`;
+    $("h3", card).dataset.text = `page.areas.${key}.name`;
+    $(".areas").append(card);
+    return [key, card];
+  }));
   await useLanguage(boot.language in LANGUAGES ? boot.language : systemLanguage());
-  setUpTabs();
 
   const viewers = Object.fromEntries(
-    ["roads", "houses", "landmarks", "city-render"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
+    ["roads", "houses", "landmarks", "city"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
   );
   const steps = Object.fromEntries($$(".step").map((step) => [step.dataset.tab, step]));
+  const grounds = Object.fromEntries($$(".ground-run").map((ground) => [ground.dataset.tab, ground]));
+  // Each tab's run: its bar and its button, whether it's going, and from Python, whether it can: Extract needs its
+  // world and areas, Build the extracted pieces.
   const runs = {
-    extract: new TabRun("extract", $("#extract-button"), steps.extract),
-    build: new TabRun("build", $('#build [data-action="run"]'), steps.build),
+    extract: { bar: new ProgressBar(grounds.extract, "extract"), button: $("#extract-button"), running: false },
+    build: { bar: new ProgressBar(grounds.build, "build"), button: $('#build [data-action="run"]'), running: false },
   };
-  const setGates = (gates) => {
-    for (const [tab, ready] of Object.entries(gates)) runs[tab].setGate(ready);
-    steps.extract.classList.toggle("done", gates.build);   // the extracted assets are there
-    $('#build [data-action="fresh"]').disabled = !gates.build || runs.build.running;
-  };
+  for (const cancel of $$('dialog [data-action="cancel"]')) cancel.addEventListener("click", () => cancel.closest("dialog").close());
+  for (const [tab, step] of Object.entries(steps)) {
+    step.addEventListener("click", () => {
+      for (const other of Object.keys(steps)) {
+        steps[other].ariaSelected = other === tab;
+        $(`#${other}`).hidden = other !== tab;
+        grounds[other].classList.toggle("current", other === tab);
+      }
+    });
+  }
+
+  // --- What can be used, and what's done
+  const dock = $("#build .dock");
+  let busy = false;    // another city is on its way: until it's here, neither the one on show nor the buttons can be used
+  let built = false;   // whether the city on show has been built: then there's nothing to build, but a world to open
+  let shown = false;   // whether the city on show is the one of the pieces and settings there are
+
+  /** Draw all of it, after any of it changes. */
+  function draw() {
+    for (const [tab, { button, running, ready }] of Object.entries(runs)) {
+      button.disabled = running || !ready;
+      button.title = TEXT.tabs[tab][ready ? "ready" : "blocked"];
+    }
+    const { button, running, ready } = runs.build;
+    button.disabled ||= busy;
+    if (built) button.title = TEXT.page.build.openTip;
+    $(".icon", button).className = `icon icon-${built ? "folder" : "render"}`;
+    $("span", button).dataset.text = built ? "page.build.open" : "page.build.run";
+    translate(button);
+    $('[data-action="fresh"]', dock).disabled = running || !ready || busy;
+    viewers.city.setBusy(busy);
+    steps.extract.classList.toggle("done", ready);
+    steps.build.classList.toggle("done", built);
+
+    // While a city is built, what would make it another one can't be used.
+    dock.classList.toggle("held", running);
+    for (const part of $$(".selectors, .disclosure", dock)) part.inert = running;
+    $(".advanced", dock).inert = running || $(".disclosure", dock).ariaExpanded !== "true";
+    // While a run uses the world and its files, they can't be changed for another's.
+    const held = running || runs.extract.running;
+    $("#extract .dock").classList.toggle("held", held);
+    $(".areas").inert = held;
+    $("#browse-button").disabled = held;
+  }
+
+  function setGates(gates) {
+    for (const [tab, ready] of Object.entries(gates)) runs[tab].ready = ready;
+    draw();
+  }
+
+  /** Start tab ``tab``'s run by ``begin()``, which answers ``{error}`` if it couldn't. */
+  async function run(tab, begin) {
+    runs[tab].running = true;
+    draw();
+    const { error } = await begin();
+    if (!error) return;
+    runs[tab].running = false;
+    if (tab === "build") busy = false;
+    draw();
+    showError(describeError(error, tab));
+  }
 
   // --- Extract
-  const worldName = $("#world-name");
-  const sourceVersion = $("#source-version");
   const targetVersion = $("#target-version");
   const regionMap = new RegionMap($("#region-dialog"), api);
 
-  const showExtraction = ({ extraction, gates }) => {
+  function showExtraction({ extraction, gates }) {
     const code = document.documentElement.lang;
     $("#tutorial-link").href = `https://citygen.chengmarc.com/${TUTORIAL[code] ?? `${code}/`}tutorial/`;
-    worldName.value = extraction.sampleWorld ? TEXT.page.worlds.sample : extraction.worldName;
-    worldName.title = extraction.worldPath;
-    sourceVersion.value = extraction.sourceVersion;
+    $("#world-name").value = extraction.sampleWorld ? TEXT.page.worlds.sample : extraction.worldName;
+    $("#world-name").title = extraction.worldPath;
+    $("#source-version").value = extraction.sourceVersion;
     targetVersion.replaceChildren(
       ...extraction.versions.map((value) => new Option(value === "auto" ? TEXT.autoVersion : value, value)),
     );
     targetVersion.value = extraction.targetVersion;
-    for (const card of $$(".area-card")) {
-      const selected = extraction.areas[card.dataset.area];
+    for (const [key, card] of Object.entries(areas)) {
+      const selected = extraction.areas[key];
       card.classList.toggle("selected", selected);
       $(".area-state", card).textContent = selected ? TEXT.areaSelected : TEXT.areaNotSelected;
       $("button", card).disabled = !extraction.worldReady;
     }
     setGates(gates);
-  };
+  }
   showExtraction(boot);
 
   targetVersion.addEventListener("change", async () => showExtraction(await api.set_target_version(targetVersion.value)));
 
-  /** While a run uses the world and its files, they can't be changed for another's. */
-  const holdWorld = () => {
-    const held = runs.extract.running || runs.build.running;
-    const extractDock = $("#extract .dock");
-    extractDock.classList.toggle("held", held);
-    $(".areas", extractDock).inert = held;
-    $("#browse-button").disabled = held;
-  };
-
   // Browse to a world, or back to the sample one.
-  const worldAnswer = (answer) => {
+  const worldList = new WorldList($("#worlds-dialog"), api, (answer) => {
     if (answer.warning) showError(describeError(answer.warning, "extract"));
-    if (answer.changed) {
-      // a new world: its artifacts were cleared, so nothing is done yet
-      Object.values(shows.extract).forEach((viewer) => viewer.reset());
-      runs.extract.clear();
+    if (answer.changed) {   // a new world: its artifacts were cleared, so nothing is done yet
+      runs.extract.bar.reset();
       cityChanged();
-      viewers["city-render"].reset();
+      Object.values(viewers).forEach((viewer) => viewer.reset());
     }
     showExtraction(answer);
-  };
-  const worldList = new WorldList($("#worlds-dialog"), api, worldAnswer);
-  citygen.handlers.worlds = (payload) => worldList.receive(payload);
+  });
   $("#browse-button").addEventListener("click", () => worldList.find());
 
-  for (const card of $$(".area-card")) {
-    const key = card.dataset.area;
+  for (const [key, card] of Object.entries(areas)) {
     $("button", card).addEventListener("click", async () => {
       const bounds = await api.area_bounds(key);
       regionMap.open(TEXT.areaTitles[key], bounds, async (start, end) => {
         showExtraction(await api.set_area(key, start, end));
-        if (JSON.stringify([start, end]) !== JSON.stringify([bounds.start, bounds.end])) runs.extract.clear();   // to extract again
+        if (JSON.stringify([start, end]) !== JSON.stringify([bounds.start, bounds.end])) runs.extract.bar.reset();   // to extract again
       });
     });
   }
 
   // The roads, the houses or the landmarks. A run shows each as it gets to it, until one is picked by hand.
   let following = false;
-  const showPieces = setUpSwitch($("#extract .plan-switch"), (view) => {
-    for (const [name, viewer] of Object.entries(shows.extract)) viewer.root.hidden = name !== view;
+  const pieces = $("#extract .plan-switch");
+  const showPieces = setUpSwitch(pieces, (view) => {
+    for (const { dataset } of $$("button", pieces)) viewers[dataset.view].root.hidden = dataset.view !== view;
   });
-  $("#extract .plan-switch").addEventListener("click", () => { following = false; });
+  pieces.addEventListener("click", () => { following = false; });
 
   runs.extract.button.addEventListener("click", () => {
     following = true;
     showPieces("roads");
-    runs.extract.run(() => api.run_extract()).then(holdWorld);
-    holdWorld();
+    run("extract", () => api.run_extract());
   });
 
   // --- Build: the city of the settings is shown as they change, and built when it's asked for.
-  const dock = $("#build .dock");
-  /** While a city is built, what would make it another one can't be used. */
-  function holdDock(held) {
-    dock.classList.toggle("held", held);
-    for (const part of $$(".selectors, .disclosure", dock)) part.inert = held;
-    $(".advanced", dock).inert = held || $(".disclosure", dock).getAttribute("aria-expanded") !== "true";
-    $('[data-action="fresh"]', dock).disabled = held || !runs.build.ready;
-  }
-  let shown = false;   // whether the city on show is the one of the pieces and settings there are
   let showTimer = null;
   let saveTimer = null;
-  /** Another city is on its way, or it's here: until then, neither the one on show nor the buttons can be used. */
-  const setBusy = (busy) => {
-    viewers["city-render"].setBusy(busy);
-    for (const button of $$(".btn.big", dock)) button.disabled = busy || !runs.build.ready || runs.build.running;
-  };
-  let built = false;   // whether the city on show has been built: then there's nothing to build, but a world to open
-  const setBuilt = (now) => {
-    built = now;
-    $(".icon", runs.build.button).className = `icon icon-${built ? "folder" : "render"}`;
-    $("span", runs.build.button).dataset.text = built ? "page.build.open" : "page.build.run";
-    translate(runs.build.button);
-    runs.build.refresh();
-    if (built) runs.build.button.title = TEXT.page.build.openTip;
-  };
-  const showCity = async (fresh = false) => {
+
+  async function showCity(fresh = false) {
     clearTimeout(showTimer);
     if (!runs.build.ready || runs.build.running) return;
-    shown = true;
-    setBusy(true);
+    shown = busy = true;
+    draw();
     const answer = await api.show_city(form.state(), fresh);
     if (answer.error) {
-      setBusy(false);
+      busy = false;
+      draw();
       showError(describeError(answer.error, "build"));
     } else form.setState(answer.state);   // the seed
-  };
+  }
+
   /** The city on show isn't what a build would make any more: show the one that is, if the tab's open. */
   function cityChanged(wait = 0) {
-    shown = false;
-    setBuilt(false);
+    shown = built = false;
+    runs.build.bar.reset();
+    draw();
     clearTimeout(showTimer);
-    steps.build.classList.remove("done");
-    runs.build.clear();
     if (!$("#build").hidden) showTimer = setTimeout(showCity, wait);
   }
-  let settings = "";   // the form's, as last seen: opening its panel changes nothing in the city
+
   const seen = () => JSON.stringify(form.state().algo);
   const form = new AlgoControls(dock, boot.form, () => {
     clearTimeout(saveTimer);
@@ -283,43 +202,26 @@ async function start() {
     settings = seen();
   });
   form.setState(boot.algo);
-  settings = seen();
+  let settings = seen();   // the form's, as last seen: opening its panel changes nothing in the city
   steps.build.addEventListener("click", () => { if (!shown) showCity(); });
-  $('#build [data-action="fresh"]').addEventListener("click", () => {
+  $('[data-action="fresh"]', dock).addEventListener("click", () => {
     cityChanged();
     showCity(true);
   });
 
   // The plan's streets or the whole city: it stays as it's set, for the next city too.
-  setUpSwitch($("#build .plan-switch"), (view) => {
-    viewers["city-render"].root.classList.toggle("show-streets", view === "streets");
-  });
+  setUpSwitch($("#build .plan-switch"), (view) => viewers.city.root.classList.toggle("show-streets", view === "streets"));
 
   runs.build.button.addEventListener("click", async () => {
     if (built) {
-      const answer = await api.show_world();
-      if (answer.error) showError(describeError(answer.error, "build"));
+      const { error } = await api.show_world();
+      if (error) showError(describeError(error, "build"));
       return;
     }
     clearTimeout(showTimer);
-    shown = true;
-    const state = form.state();
-    holdDock(true);
-    viewers["city-render"].setBusy(true);
-    runs.build.run(() => api.run_build(state)).then((answer) => {
-      if (!answer.error) return;
-      holdWorld();
-      holdDock(false);
-      setBusy(false);
-    });
-    holdWorld();
+    shown = busy = true;
+    run("build", () => api.run_build(form.state()));
   });
-
-  // --- What the runs report
-  const shows = {
-    extract: { roads: viewers.roads, houses: viewers.houses, landmarks: viewers.landmarks },
-    build: { city: viewers["city-render"] },
-  };
 
   // --- The language: in place, as a reload would lose the pictures and any run under way
   const language = $("#language");
@@ -327,55 +229,67 @@ async function start() {
   language.value = document.documentElement.lang;
   language.addEventListener("change", async () => {
     await useLanguage(language.value);
-    Object.values(runs).forEach((run) => run.relabel());
+    Object.values(runs).forEach(({ bar }) => bar.render());
     showExtraction(await api.set_language(language.value));
-    setBuilt(built);
   });
 
-  Object.assign(citygen.handlers, {
-    progress: (payload) => runs[payload.tab].progressEvent(payload),
+  // --- What Python reports
+  Object.assign(handlers, {
+    // The first, with no step, starts the run; each after it moves the bar.
+    progress: (payload) => {
+      const { bar } = runs[payload.tab];
+      if ("step" in payload) bar.report(payload);
+      else bar.jump(0, TEXT.tabs[payload.tab].preparing);
+    },
     // A city: the settings', or the one being built, to put up as the run goes.
-    scene: (payload) => {
-      const run = runs[payload.tab];
-      const progress = payload.building ? () => (run.running ? run.progress.value / 100 : 1) : undefined;
-      shows[payload.tab][payload.viewer].startScene(payload, progress).catch((error) => console.warn(error)).finally(() => setBusy(false));
+    scene: async (payload) => {
+      const { build } = runs;
+      const progress = payload.building ? () => (build.running ? build.bar.value / 100 : 1) : undefined;
+      await viewers.city.startScene(payload, progress).catch((error) => console.warn(error));
+      busy = false;
+      draw();
     },
     // Extract's pieces, as each one is rendered.
-    piece: (payload) => {
-      if (following && payload.index === 1) showPieces(payload.viewer);
-      if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
+    piece: ({ viewer, index, src }) => {
+      if (following && index === 1) showPieces(viewer);
+      if (src) viewers[viewer].addPiece(index, src);
     },
-    done: (payload) => {
-      runs[payload.tab].done();
-      if (payload.tab === "build") {
-        setBusy(false);
-        setBuilt(true);
+    done: ({ tab, images }) => {
+      runs[tab].bar.jump(100);
+      if (tab === "build") {
+        busy = false;
+        built = true;
       }
-      for (const [name, image] of Object.entries(payload.images)) shows[payload.tab][name].load(image);
+      draw();
+      for (const [name, image] of Object.entries(images)) viewers[name].load(image);
     },
-    failed: (payload) => {
-      Object.values(shows[payload.tab]).forEach((viewer) => viewer.stopScene());
-      if (payload.tab === "build") setBusy(false);
-      runs[payload.tab].failed(payload);
-      if (!runs[payload.tab].running) runs[payload.tab].clear();   // a city that couldn't be shown: no run of its own
-    },
-    finished: (payload) => {
-      runs[payload.tab].finished();
-      holdWorld();
-      setGates(payload.gates);
-      if (payload.tab === "build") {
-        holdDock(false);
-        setBuilt(built);   // its tip, over the run's
+    failed: ({ tab, ...payload }) => {
+      const { bar, running } = runs[tab];
+      const failure = describeFailure(tab, payload);
+      if (tab === "build") {
+        viewers.city.scene?.stop();   // it stays as far as it got
+        busy = false;
+        draw();
       }
-      if (payload.tab === "extract") cityChanged();
+      bar.detail = failure.title;
+      bar.render();
+      if (!running) bar.reset();   // a city that couldn't be shown: no run of its own
+      showError(failure);
     },
+    finished: ({ tab, gates }) => {
+      runs[tab].bar.stop();
+      runs[tab].running = false;
+      setGates(gates);
+      if (tab === "extract") cityChanged();
+    },
+    worlds: (payload) => worldList.receive(payload),
     worldMap: (payload) => regionMap.receive(payload),
   });
 
   // The last launch's pieces, if they're still what there is to extract: straight to the city.
   if (boot.sheets) {
-    for (const [name, sheet] of Object.entries(boot.sheets)) shows.extract[name].load(sheet);
-    runs.extract.alreadyDone();
+    for (const [name, sheet] of Object.entries(boot.sheets)) viewers[name].load(sheet);
+    runs.extract.bar.jump(100);
     steps.build.click();
   }
 

@@ -1,6 +1,6 @@
-"""The building catalog (``buildings.json``) and its pieces' ``.schem`` files.
+"""The building catalog (``catalog.json``) and its pieces' ``.schem`` files.
 
-Extraction writes the catalog and one ``.schem`` per piece; preview and build read them back through this module. An
+Extraction writes the catalog and one ``.schem`` per piece; everything after it reads them back through this module. An
 entry is either one ``whole`` piece (``<key>.schem``) or a stack of ``bottom``/``middle``/``top`` pieces
 (``<key>_<part>.schem``) whose middle can repeat.
 """
@@ -10,11 +10,11 @@ from __future__ import annotations
 import json
 import os
 
-from citygen.tools.schem import read_tile, Tile
+from citygen.tools.schem import read_tile, Tile, translate_block_entities
 
 WHOLE = "whole"
 STACK_PARTS = ("bottom", "middle", "top")
-DEFAULT_STACK = [1, 1]
+_DEFAULT_STACK = [1, 1]
 
 _piece = {}  # path -> ((mtime_ns, size), Tile)
 
@@ -29,22 +29,25 @@ def write_catalog(catalog, catalog_path):
         json.dump(catalog, fh, indent=2)
 
 
-def new_entry(build_type, size, origin, ground_offset, pieces, stack=None):
+def new_entry(build_type, size, ground_offset, pieces, stack=None):
     """An entry; ``stack``, the ``[min, max]`` middle count, is kept for a stacked building only (default ``[1, 1]``)."""
-    entry = {"type": build_type, "size": size, "origin": origin, "ground_offset": ground_offset, "pieces": pieces}
-    if is_stacked(entry):
-        entry["stack"] = list(stack or DEFAULT_STACK)
+    entry = {"type": build_type, "size": size, "ground_offset": ground_offset, "pieces": pieces}
+    if WHOLE not in pieces:
+        entry["stack"] = stack or _DEFAULT_STACK
     return entry
-
-
-def is_stacked(entry):
-    pieces = entry.get("pieces", {})
-    return all(name in pieces for name in STACK_PARTS)
 
 
 def middle_count(entry, rng):
     """How many middle sections a placed copy of the building gets: drawn from its ``stack``, or 0 when whole."""
-    return rng.randint(*entry.get("stack", DEFAULT_STACK)) if is_stacked(entry) else 0
+    return rng.randint(*entry["stack"]) if "stack" in entry else 0
+
+
+def part_names(entry, n_mid):
+    """The pieces a building is put together from, from the bottom up, with ``n_mid`` middle sections when stacked."""
+    if WHOLE in entry["pieces"]:
+        return [WHOLE]
+    bottom, middle, top = STACK_PARTS
+    return [bottom, *[middle] * n_mid, top]
 
 
 def piece_path(builds_dir, key, part):
@@ -52,7 +55,7 @@ def piece_path(builds_dir, key, part):
     return os.path.join(builds_dir, name + ".schem")
 
 
-def piece(builds_dir, key, part=WHOLE):
+def piece(builds_dir, key, part):
     """One piece's Tile, cached by path while the file is unchanged.
 
     The app is one long-lived process, and every extraction rewrites the same
@@ -70,13 +73,9 @@ def piece(builds_dir, key, part=WHOLE):
 
 def assemble(builds_dir, key, n_mid, catalog):
     """One building as a Tile, with ``n_mid`` middle sections when stacked."""
-    if WHOLE in catalog[key].get("pieces", {}):
-        whole = piece(builds_dir, key)
-        return Tile(whole.width, whole.height, whole.length, whole.cells, block_entities=whole.block_entities)
-    layers, block_entities, y_offset = [], [], 0
-    for part in [STACK_PARTS[0]] + [STACK_PARTS[1]] * n_mid + [STACK_PARTS[2]]:
+    cells, block_entities = [], []
+    for part in part_names(catalog[key], n_mid):
         tile = piece(builds_dir, key, part)
-        block_entities += [be._replace(y=be.y + y_offset) for be in tile.block_entities]
-        layers += tile.cells
-        y_offset += tile.height
-    return Tile(tile.width, len(layers), tile.length, layers, block_entities=tuple(block_entities))
+        block_entities += translate_block_entities(tile.block_entities, 0, len(cells), 0)
+        cells += tile.cells
+    return Tile(cells, block_entities=tuple(block_entities))

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import glob
 import os
+from pathlib import Path
 from typing import NamedTuple
 
 from citygen.core.road_network import iter_tile_catalogue
@@ -20,18 +21,6 @@ _GROUND_FILL_PREFIX = "18"
 _ROAD_TILE_PREFIXES = frozenset(name[:2] for _layer, _base, name in iter_tile_catalogue())
 
 
-def _pieces(roads_dir):
-    return sorted(glob.glob(os.path.join(roads_dir, "*.schem")))
-
-
-def fill_prop_paths(roads_dir):
-    """The fill props among the extracted road pieces, in the order build and preview both draw from."""
-    return [
-        path for path in _pieces(roads_dir)
-        if _FILL_TOKEN in os.path.basename(path) and os.path.basename(path)[:2] != _GROUND_FILL_PREFIX
-    ]
-
-
 class RoadPieces(NamedTuple):
     tiles: dict[str, Tile]  # network tiles by prefix ("02")
     fill_props: list[Tile]
@@ -40,10 +29,12 @@ class RoadPieces(NamedTuple):
 
 def load_road_pieces(roads_dir):
     """Every road piece extracted into ``roads_dir``, as Tiles; raises if the ground fill is missing."""
-    paths = _pieces(roads_dir)
-    tiles = {os.path.basename(path)[:2]: read_tile(path) for path in paths
-             if os.path.basename(path)[:2] in _ROAD_TILE_PREFIXES}
-    ground_fill = next((path for path in paths if os.path.basename(path)[:2] == _GROUND_FILL_PREFIX), None)
+    pieces = {Path(path).stem: read_tile(path) for path in sorted(glob.glob(os.path.join(roads_dir, "*.schem")))}
+    ground_fill = next((tile for name, tile in pieces.items() if name[:2] == _GROUND_FILL_PREFIX), None)
     if ground_fill is None:
         raise RunFailure("no_ground_fill", "missing road ground-fill asset 18 among the extracted road pieces; extract again")
-    return RoadPieces(tiles, [read_tile(path) for path in fill_prop_paths(roads_dir)], read_tile(ground_fill))
+    return RoadPieces(
+        {name[:2]: tile for name, tile in pieces.items() if name[:2] in _ROAD_TILE_PREFIXES},
+        [tile for name, tile in pieces.items() if _FILL_TOKEN in name and name[:2] != _GROUND_FILL_PREFIX],
+        ground_fill,
+    )

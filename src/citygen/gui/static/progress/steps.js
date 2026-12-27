@@ -21,9 +21,11 @@ const EXTRACT_DETAILS = {
   scan_landmarks: 8, landmark_pieces: 9, landmark_sheet: 10,
 };
 
-// Between reports the bar creeps toward the next milestone: up to ``headroom`` of the way there, moving every ``tickMs``
-// by this share of what's left.
+// Between reports the bar creeps toward the next milestone: up to this much of the way there, moving every tick by
+// this share of what's left.
 // A long stretch with nothing to report is crept over more slowly, so the bar doesn't get there early and stand still.
+const CREEP_HEADROOM = 0.90;
+const CREEP_TICK_MS = 120;
 const CREEP_RATE = 0.10;
 const CREEP_SHARE = 0.4;   // percent of the run a tick, at most
 
@@ -35,8 +37,6 @@ const RUN_STEPS = {
       scan_landmarks: 6, landmark_pieces: 36, landmark_sheet: 25,
     },
     segments: [["roads", 3], ["houses", 3], ["landmarks", 3]],
-    headroom: 0.90,
-    tickMs: 120,
   },
   build: {
     weights: {
@@ -44,66 +44,45 @@ const RUN_STEPS = {
     },
     // Construction's eight steps grouped: all up to the trees; the schematic. Then the render and the world export.
     segments: [["buildings", 7], ["schematic", 1], ["render", 1], ["world", 1]],
-    headroom: 0.90,
-    tickMs: 120,
   },
 };
 
-/** Where step ``index`` of ``weights`` starts, in percent of the run. */
-function stepStart(weights, index) {
-  const total = weights.reduce((sum, weight) => sum + weight, 0) || 1;
-  return (weights.slice(0, index).reduce((sum, weight) => sum + weight, 0) / total) * 100;
+/** Where step ``index`` of tab ``tab``'s run starts, in percent of the run. */
+function stepStart(tab, index) {
+  const weights = Object.values(RUN_STEPS[tab].weights);
+  const sum = (list) => list.reduce((total, weight) => total + weight, 0);
+  return (sum(weights.slice(0, index)) / sum(weights)) * 100;
 }
 
 /** Tab ``tab``'s run-bar segments, in step order: ``{code, start, end}`` in percent of the run (the language files
- *  name each code). A tab without ``segments`` has one per step. */
+ *  name each code). */
 function runSegments(tab) {
-  const { weights, segments } = RUN_STEPS[tab];
-  const values = Object.values(weights);
   let index = 0;
-  return (segments ?? Object.keys(weights).map((code) => [code, 1])).map(([code, count]) => {
-    const span = { code, start: stepStart(values, index), end: stepStart(values, index + count) };
-    index += count;
-    return span;
-  });
+  return RUN_STEPS[tab].segments.map(([code, count]) => (
+    { code, start: stepStart(tab, index), end: stepStart(tab, index += count) }
+  ));
 }
 
-/** ``{value, softTarget}`` for ``completed`` of ``total`` through step ``index``; at its end, no soft target. */
-function stepPosition(run, index, completed, total) {
-  const weights = Object.values(run.weights);
-  const start = stepStart(weights, index);
-  const end = stepStart(weights, index + 1);
-  total = total > 0 ? total : 1;
-  completed = Math.min(Math.max(completed, 0), total);
-  const value = start + (completed / total) * (end - start);
-  if (completed >= total) return { value, softTarget: null };
-  const next = start + ((completed + 1) / total) * (end - start);
-  return { value, softTarget: value + (next - value) * run.headroom };
-}
-
-/** A run's report on tab ``tab``, as the bar's milestone: ``{value, softTarget, tickMs, creepRate, detail}``.
- *  Construction reports ``completed`` as the index of the step it's in, out of eight, and how far through it. */
+/** A run's report on tab ``tab``, as the bar's milestone: ``{value, softTarget, creepRate, detail}``, with no soft target
+ *  at a step's end. Construction reports ``completed`` as the index of the step it's in, and how far through it. */
 function runReport(tab, { step, completed, total }) {
-  const run = RUN_STEPS[tab];
-  const steps = Object.keys(run.weights);
-  const creep = { tickMs: run.tickMs, creepRate: CREEP_RATE };
-  const moving = (position) => {
-    const ahead = (position.softTarget ?? position.value) - position.value;
-    return { ...position, ...creep, creepRate: Math.min(CREEP_RATE, CREEP_SHARE / Math.max(ahead, 1)) };
-  };
-  if (step === "construct") {
-    const done = completed >= CONSTRUCT_WEIGHTS.length;
-    const current = Math.min(Math.floor(completed), CONSTRUCT_WEIGHTS.length - 1);
-    const index = steps.indexOf(`construct.${current}`);
-    const position = stepPosition(run, index, done ? 1 : completed - current, 1);
-    if (completed > current) position.softTarget = null;   // it's being told how far it is
-    return { ...moving(position), detail: done ? null : TEXT.stepDetails.build.construct[current] };
-  }
   let detail = null;
-  if (step in EXTRACT_DETAILS) {
+  let told = false;   // how far through its step it is, so there's nothing to creep toward
+  if (step === "construct") {
+    const current = Math.min(Math.floor(completed), CONSTRUCT_WEIGHTS.length - 1);
+    if (completed < total) detail = TEXT.stepDetails.build.construct[current];
+    told = completed > current;
+    [step, completed, total] = [`construct.${current}`, completed - current, 1];
+  } else if (step in EXTRACT_DETAILS) {
     // A sheet reports each of its n pieces twice, drawn and arranged, and its end: 2n + 1 (tools/contact_sheet.py).
     const arranging = step.endsWith("_sheet") && completed >= (total - 1) / 2;
     detail = TEXT.stepDetails.extract[EXTRACT_DETAILS[step] + (arranging ? 1 : 0)];
   }
-  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail };
+  const index = Object.keys(RUN_STEPS[tab].weights).indexOf(step);
+  const start = stepStart(tab, index);
+  const share = stepStart(tab, index + 1) - start;
+  const value = start + (completed / total) * share;
+  if (told || completed >= total) return { value, softTarget: null, detail };
+  const ahead = (share / total) * CREEP_HEADROOM;
+  return { value, softTarget: value + ahead, creepRate: Math.min(CREEP_RATE, CREEP_SHARE / Math.max(ahead, 1)), detail };
 }

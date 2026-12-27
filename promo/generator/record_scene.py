@@ -5,7 +5,7 @@ Each is kept in scenes.json as what sets it apart from a fresh install: its seed
 differ. The same values make the same city: everything random in the pipeline is drawn from the seed.
 
 Run it from the repo root once the app has started the Build: python promo/generator/record_scene.py promo
-The Preview tab picks a new seed on every run, and the Build takes the last one, so record after Build, not before.
+Every press of Preview picks a new seed, and the Build takes the last one, so record after Build, not before.
 """
 
 from __future__ import annotations

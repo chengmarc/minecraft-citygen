@@ -27,7 +27,7 @@ from citygen.gui.form import build_algo, form_values   # noqa: E402
 from citygen.paths import (   # noqa: E402
     APP_NAME, BUILDS_SCHEM, city_render_path, CONTACT_SHEETS, DEFAULT_WORLD,
 )
-from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS   # noqa: E402
+from citygen.settings import Area, SAMPLE_AREAS   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
 
 GENERATOR = Path(__file__).resolve().parent
@@ -70,17 +70,10 @@ def app_is_open():
     return False
 
 
-def regions(scene):
-    """The scene's road box and build regions: its own areas, else a fresh install's."""
-    areas = {key: (tuple(start), tuple(end)) for key, (start, end) in SAMPLE_AREAS.items()}
-    for key, area in scene.get("areas", {}).items():
-        areas[key] = (tuple(area["start"]), tuple(area["end"]))
-    road_box = BlockRegion.from_xyz_pair(*areas["road"])
-    build_types = (
-        BuildRegion(1, BlockRegion.from_xyz_pair(*areas["house"])),
-        BuildRegion(2, BlockRegion.from_xyz_pair(*areas["landmark"])),
-    )
-    return road_box, build_types
+def areas(scene):
+    """The scene's three areas: its own, else a fresh install's."""
+    own = {key: (area["start"], area["end"]) for key, area in scene.get("areas", {}).items()}
+    return {key: Area.between(*corners) for key, corners in {**SAMPLE_AREAS, **own}.items()}
 
 
 def replay(name, scene):
@@ -88,13 +81,12 @@ def replay(name, scene):
     seed = int(scene["seed"])
     save = scene.get("world", DEFAULT_WORLD)
     algo = build_algo(form_values(scene.get("algo")))
-    road_box, build_types = regions(scene)
 
     def quiet(*_report):
         pass
 
     files.clear_pipeline_artifacts()
-    step1_extract.run(save, road_box, build_types, quiet)
+    step1_extract.run(save, areas(scene), quiet)
     step2_build.construct(seed, algo, source_data_version(save), quiet)
     step2_build.render(seed)
 

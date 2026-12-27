@@ -15,18 +15,20 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
-from citygen.core.assemble import road_placements, schem_offsets
+from citygen.core.assemble import schem_offsets
 from citygen.core.city_layout import filler_rng, seat, stack_height_rng
+from citygen.core.road_network import iter_placements
 from citygen.settings import CELL
-from citygen.tools import blocks
-from citygen.tools.catalog import middle_count, piece, STACK_PARTS, WHOLE
-from citygen.tools.render_isometric import cells_to_grid, ISO_MARGIN, render_grid_visible_iso
+from citygen.tools.catalog import middle_count, part_names, piece, STACK_PARTS, WHOLE
+from citygen.tools.render_isometric import ISO_MARGIN, render_grid_visible_iso
+from citygen.tools.schem import cells_to_grid
 
-SHEET_WIDTH = 2400
+_SHEET_WIDTH = 2400
 
-_RIM = "citygen:rim"   # a stand-in block around a building's buried rows, erased from its picture
-_RIM_SHADES = (255, 214, 183)   # its colour's red and blue on the renderer's three faces
-blocks.COLORS[_RIM] = (255, 0, 255)
+# A stand-in block around a building's buried rows, erased from its picture: like any block with no colour of its own
+# it's drawn magenta, with this much red and blue on the renderer's three faces.
+_RIM = "citygen:rim"
+_RIM_SHADES = (255, 214, 183)
 
 
 # --- The pieces' pictures
@@ -79,7 +81,7 @@ def piece_pictures(roads, catalog, builds_dir):
 
     offsets = schem_offsets(roads.tiles)
     for prefix, tile in roads.tiles.items():
-        *_size, states, grid = cells_to_grid(tile.cells)
+        grid, states = cells_to_grid(tile.cells)
         for turn in range(4):
             turned = _turned(grid, (turn - offsets[prefix]) % 4)
             for z in range(turned.shape[1] // CELL):
@@ -87,15 +89,15 @@ def piece_pictures(roads, catalog, builds_dir):
                     add(f"r{prefix}/{turn}/{x}{z}",
                         turned[:, z * CELL:(z + 1) * CELL, x * CELL:(x + 1) * CELL], states)
     for index, prop in enumerate(roads.fill_props):
-        *_size, states, grid = cells_to_grid(prop.cells)
+        grid, states = cells_to_grid(prop.cells)
         for turn in range(4):
             add(f"f{index}/{turn}", _turned(grid, turn), states)
-    *_size, states, grid = cells_to_grid(roads.ground_fill.cells)   # a small pattern, repeated over the cell
+    grid, states = cells_to_grid(roads.ground_fill.cells)   # a small pattern, repeated over the cell
     add("g", np.tile(grid, (1, -(-CELL // grid.shape[1]), -(-CELL // grid.shape[2])))[:, :CELL, :CELL], states)
     for number, entry in catalog.items():
         for part in entry["pieces"]:
             buried = min(entry["ground_offset"] + 1, entry["pieces"][part]) if part in (WHOLE, STACK_PARTS[0]) else 0
-            *_size, states, grid = cells_to_grid(piece(builds_dir, number, part).cells)
+            grid, states = cells_to_grid(piece(builds_dir, number, part).cells)
             for turn in range(4):
                 add(f"b{number}{part[0]}/{turn}", _turned(grid, turn), states, buried)
     return pictures
@@ -113,11 +115,11 @@ def pack(pictures):
     x = y = row = 0
     for index in sorted(range(len(images)), key=lambda i: -images[i].height):
         width, height = images[index].size
-        if x + width + 1 > SHEET_WIDTH:
+        if x + width + 1 > _SHEET_WIDTH:
             x, y, row = 0, y + row + 1, 0
         corners[index] = x, y
         x, row = x + width + 1, max(row, height)
-    sheet = Image.new("RGBA", (SHEET_WIDTH, y + row))
+    sheet = Image.new("RGBA", (_SHEET_WIDTH, y + row))
     for index, corner in corners.items():
         sheet.paste(images[index], corner)
     return sheet, {key: [*corners[index], *images[index].size, dx, dy] for key, (index, dx, dy) in which.items()}
@@ -139,7 +141,7 @@ def _items(seed, network, placements, catalog, roads):
     """Everything in the city, a road cell, a building or an empty lot cell at a time. Heights are from the ground
     plane. The buildings' heights and the fill props are drawn as :func:`citygen.core.assemble.assemble_city` draws
     them, from the same streams."""
-    fine, items, taken = network["size"].fine, [], set()
+    fine, items, taken = network.fine, [], set()
     ground = -roads.ground_fill.ground_offset
 
     def lawn(cells):
@@ -150,12 +152,10 @@ def _items(seed, network, placements, catalog, roads):
         number, rect = placement.building.num, placement.rect
         entry = catalog[number]
         turn, (bx, bz) = seat(placement, *entry["size"])
-        middles, tall = middle_count(entry, heights), entry["pieces"]
-        names = [WHOLE] if WHOLE in tall else [STACK_PARTS[0], *[STACK_PARTS[1]] * middles, STACK_PARTS[2]]
         parts, y = [], -entry["ground_offset"]
-        for name in names:
+        for name in part_names(entry, middle_count(entry, heights)):
             parts.append([f"b{number}{name[0]}/{turn}", bx, bz, y])
-            y += tall[name]
+            y += entry["pieces"][name]
         width, depth = entry["size"][::-1] if turn % 2 else entry["size"]
         taken.update((x, z) for z in range(bz // CELL, -(-(bz + depth) // CELL))
                      for x in range(bx // CELL, -(-(bx + width) // CELL)))
@@ -163,21 +163,21 @@ def _items(seed, network, placements, catalog, roads):
 
     cells = {}   # each tile over the ones before it, as they're stamped
     deck, offsets = -next(iter(roads.tiles.values())).ground_offset, schem_offsets(roads.tiles)
-    for prefix, turn, bx, bz in road_placements(network):
+    for prefix, turn, fx, fy in iter_placements(network):
         tile = roads.tiles[prefix]
         across, down = tile.width // CELL, tile.length // CELL
         if (turn - offsets[prefix]) % 2:
             across, down = down, across
         for j in range(down):
             for i in range(across):
-                x, y = bx // CELL + i, bz // CELL + j
+                x, y = fx + i, fy + j
                 cells[x, y] = _Item(x, y, 1, 1, [[f"r{prefix}/{turn}/{i}{j}", x * CELL, y * CELL, deck]], [])
     items += cells.values()
 
     props = filler_rng(seed)
     for y in range(fine):
         for x in range(fine):
-            if (x, y) in network["road_cells"] or (x, y) in taken:
+            if (x, y) in network.road_cells or (x, y) in taken:
                 continue
             parts = []
             if roads.fill_props:
@@ -229,7 +229,7 @@ def plan_scene(seed, network, placements, catalog, roads, places):
     of the city stands before the item does (0 to 1, from the far corner to the near one), and the other two flat lists
     of ``picture, x, y``.
     """
-    fine = network["size"].fine
+    fine = network.fine
     items = _back_to_front(_items(seed, network, placements, catalog, roads), fine)
     index_of, pictures, placed = {}, [], []
 

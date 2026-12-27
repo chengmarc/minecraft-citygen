@@ -93,10 +93,7 @@ class CityPlan {
     });
   }
 
-  constructor() {
-    this.element = document.createElement("div");
-    this.element.className = "city-scene";
-  }
+  element = make("div", { className: "city-scene" });
 
   add({ view, width, height, land, picture }) {
     if (this.disposed) {
@@ -104,7 +101,7 @@ class CityPlan {
       return;
     }
     Object.assign(this, { width, height, land });
-    const canvas = Object.assign(document.createElement("canvas"), { width, height, className: `plan ${view}` });
+    const canvas = make("canvas", { width, height, className: `plan ${view}` });
     canvas.getContext("bitmaprenderer").transferFromImageBitmap(picture);
     this.element.append(canvas);
   }

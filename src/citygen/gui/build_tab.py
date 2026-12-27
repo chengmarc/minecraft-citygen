@@ -19,14 +19,19 @@ from citygen.paths import (
     BUILD_CATALOG, BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path,
 )
 
-SEED_MAX = 2_147_483_647
+_SEED_MAX = 2_147_483_647
 
 
 def _new_seed(current_seed):
-    seed = str(random.randint(0, SEED_MAX))
+    seed = str(random.randint(0, _SEED_MAX))
     while seed == current_seed:
-        seed = str(random.randint(0, SEED_MAX))
+        seed = str(random.randint(0, _SEED_MAX))
     return seed
+
+
+def _extraction():
+    """Which extraction the pieces are from: when it wrote the catalog, the last thing each one does."""
+    return os.stat(BUILD_CATALOG).st_mtime_ns
 
 
 class BuildTab:
@@ -35,9 +40,10 @@ class BuildTab:
     ``world_path()`` is the source world chosen on Extract, which the build writes the city into.
     """
 
-    def __init__(self, settings, runner, *, world_path):
+    def __init__(self, settings, runner, emit, *, world_path):
         self._settings = settings
         self._runner = runner
+        self._emit = emit
         self._world_path = world_path
         self._built = ""   # the folder of the last world built
         self._asked = 0   # how many times a city was asked for, so only the last one is worked out
@@ -86,10 +92,9 @@ class BuildTab:
     def _city(seed, algo):
         """What a plan depends on: its seed, its settings, and the extracted pieces as they are."""
         try:
-            extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
+            return seed, algo, _extraction()
         except OSError:
-            extraction = None
-        return seed, algo, extraction
+            return seed, algo, None
 
     def run_build(self, state):
         """Start the build of the city on show, into a copy of the source world chosen on Extract."""
@@ -129,7 +134,7 @@ class BuildTab:
     def _send_scene(self, seed, plan, *, building):
         network, placements, catalog, road_pieces = plan
         os.makedirs(CITY_SCENE, exist_ok=True)
-        extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
+        extraction = _extraction()
         sheet = os.path.join(CITY_SCENE, "pieces.png")
         if self._pictures is None or self._pictures[0] != extraction or not os.path.exists(sheet):
             picture, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
@@ -139,7 +144,7 @@ class BuildTab:
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(plan_scene(seed, network, placements, catalog, road_pieces, self._pictures[1]), fh,
                       separators=(",", ":"))
-        self._runner.scene("build", "city", file_url(path), file_url(sheet), building=building)
+        self._emit("scene", {"plan": file_url(path), "sheet": file_url(sheet), "building": building})
 
     def show_world(self):
         """Open the folder of the world just built, for the user to copy into saves/."""

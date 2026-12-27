@@ -7,8 +7,8 @@ Optional outputs:
 - dist/MC CityGen.exe
 - dist/MC CityGen.msix (Microsoft Store upload; not a release artifact)
 
-dist/ holds only these, and dist/site/, the landing page (packaging/build_site.py); everything on the way (PyInstaller's app folder and work files, the MSIX
-layout, the rendered icons) is in build/packaging/.
+dist/ holds only these, and dist/site/, the landing page (packaging/build_site.py); everything on the way
+(PyInstaller's app folder and work files, the MSIX layout, the rendered icons) is in build/packaging/.
 """
 
 from __future__ import annotations
@@ -46,15 +46,12 @@ MSIX_LOGOS = {  # manifest asset name -> square size in pixels
 }
 ICON_SVG = SRC_ROOT / "shared" / "app-icon.svg"  # the one icon source; everything else is rendered from it at build time
 ICON_PNG = BUILD_ROOT / "app-icon.png"
-ICON_ICO = BUILD_ROOT / "app-icon.ico"  # also bundled as the window icon (config.path.APP_ICON)
+ICON_ICO = BUILD_ROOT / "app-icon.ico"  # also bundled as the window icon (citygen.paths.APP_ICON)
 ICON_PNG_SIZE = 1024
 DATA_DIR = SRC_ROOT / "citygen" / "data"
 DEFAULT_WORLD_DIR = DATA_DIR / "default_world"
 WORLD_ICON = DEFAULT_WORLD_DIR / "icon.png"  # tracked: the save-list icon of the bundled world and every exported city
 WORLD_ICON_SIZE = 64
-README_FILES = (
-    (ROOT / "README.md", "README.md"),
-)
 WINDOWS_DATA_SEP = ";"
 
 
@@ -94,7 +91,7 @@ def find_edge() -> str | None:
     return None
 
 
-def render_icon_png() -> Path:
+def render_icon_png() -> None:
     """Render app-icon.svg to ICON_PNG with headless Edge, which comes with Windows.
 
     A browser, because most SVG renderers ignore the clip path that rounds the tile, and the blur filters.
@@ -123,15 +120,13 @@ def render_icon_png() -> Path:
     )
     if not ICON_PNG.is_file():
         raise SystemExit(f"Edge did not render {ICON_SVG.name} to {ICON_PNG}.")
-    return ICON_PNG
 
 
-def build_icon() -> Path | None:
+def build_icon() -> None:
+    """Render ICON_PNG, and from it ICON_ICO and WORLD_ICON."""
+    from PIL import Image
+
     render_icon_png()
-    try:
-        from PIL import Image
-    except ImportError:
-        return None
     with Image.open(ICON_PNG) as image:
         image.save(
             ICON_ICO,
@@ -139,14 +134,13 @@ def build_icon() -> Path | None:
             sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)],
         )
         image.convert("RGBA").resize((WORLD_ICON_SIZE, WORLD_ICON_SIZE), Image.LANCZOS).save(WORLD_ICON)
-    return ICON_ICO
 
 
 def data_arg(source: Path, target: str) -> str:
     return f"{source}{WINDOWS_DATA_SEP}{target}"
 
 
-def base_pyinstaller_command(*, onefile: bool, icon_path: Path | None) -> list[str]:
+def pyinstaller_command(*, onefile: bool) -> list[str]:
     command = [
         sys.executable,
         "-m",
@@ -172,36 +166,29 @@ def base_pyinstaller_command(*, onefile: bool, icon_path: Path | None) -> list[s
         data_arg(ICON_ICO, "."),
         "--add-data",
         data_arg(DATA_DIR, "citygen/data"),
+        "--icon",
+        str(ICON_ICO),
     ]
     if onefile:
         command.append("--onefile")
-    if icon_path is not None and icon_path.exists():
-        command.extend(["--icon", str(icon_path)])
     command.append(str(SRC_ROOT / "citygen" / "application.pyw"))
     return command
 
 
-def copy_docs(target_dir: Path) -> None:
-    for source_path, output_name in README_FILES:
-        shutil.copy2(source_path, target_dir / output_name)
-
-
-def build_portable(icon_path: Path | None) -> Path:
+def build_portable() -> Path:
     shutil.rmtree(PORTABLE_BUILD, ignore_errors=True)
-    run(base_pyinstaller_command(onefile=False, icon_path=icon_path))
+    run(pyinstaller_command(onefile=False))
     app_dir = PORTABLE_BUILD / APP_NAME
-    copy_docs(app_dir)
-    if icon_path is not None and icon_path.exists():
-        shutil.copy2(icon_path, app_dir / icon_path.name)
+    shutil.copy2(ROOT / "README.md", app_dir)
+    shutil.copy2(ICON_ICO, app_dir)
     return app_dir
 
 
-def build_onefile(icon_path: Path | None) -> Path:
+def build_onefile() -> Path:
     shutil.rmtree(ONEFILE_BUILD, ignore_errors=True)
     DIST_ROOT.mkdir(parents=True, exist_ok=True)
-    run(base_pyinstaller_command(onefile=True, icon_path=icon_path))
-    built = ONEFILE_BUILD / f"{APP_NAME}.exe"
-    shutil.copy2(built, ONEFILE_EXE)
+    run(pyinstaller_command(onefile=True))
+    shutil.copy2(ONEFILE_BUILD / ONEFILE_EXE.name, ONEFILE_EXE)
     return ONEFILE_EXE
 
 
@@ -252,19 +239,6 @@ def msix_version(version: str) -> str:
 
 
 def render_msix_manifest(version: str) -> str:
-    missing = [
-        name
-        for name, value in (
-            ("MSIX_IDENTITY_NAME", MSIX_IDENTITY_NAME),
-            ("MSIX_PUBLISHER", MSIX_PUBLISHER),
-            ("MSIX_PUBLISHER_DISPLAY_NAME", MSIX_PUBLISHER_DISPLAY_NAME),
-        )
-        if not value
-    ]
-    if missing:
-        raise SystemExit(
-            f"Set {', '.join(missing)} in build_windows_release.py from Partner Center > Product identity."
-        )
     template = MSIX_MANIFEST_TEMPLATE.read_text(encoding="utf-8")
     return template.format(
         identity_name=MSIX_IDENTITY_NAME,
@@ -349,16 +323,17 @@ def main() -> int:
     if args.clean:
         clean()
     if args.icon_only:
-        print(build_icon())
+        build_icon()
+        print(ICON_ICO)
         return 0
     ensure_pyinstaller()
     version = load_version()
     if args.msix:
-        render_msix_manifest(version)  # fail on missing Store identity before the slow build
-    icon_path = build_icon()
-    app_dir = build_portable(icon_path)
+        render_msix_manifest(version)  # fail on a version the Store refuses before the slow build
+    build_icon()
+    app_dir = build_portable()
     installer_path = build_installer(version, app_dir)
-    exe_path = build_onefile(icon_path) if args.include_standalone else None
+    exe_path = build_onefile() if args.include_standalone else None
     msix_path = build_msix(version, app_dir) if args.msix else None
     if not args.include_standalone:  # a standalone .exe left by an earlier build isn't part of this release
         ONEFILE_EXE.unlink(missing_ok=True)

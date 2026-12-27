@@ -19,8 +19,6 @@ const STRIP_MAX_MS = 2000;
 class ChunkReveal {
   constructor(viewer) {
     this.viewer = viewer;
-    this.canvas = null;
-    this.frame = 0;
   }
 
   /** Pop ``after``'s chunks (``tile`` px squares) in, over rows ``fromRow``..``toRow``. Resolves when they're all in,
@@ -30,13 +28,9 @@ class ChunkReveal {
     if (toRow <= fromRow || matchMedia("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
     const done = new Promise((resolve) => { this.resolve = resolve; });
     const width = after.naturalWidth;
-    const canvas = document.createElement("canvas");
-    canvas.className = "viewer-reveal";
-    canvas.width = width;
-    canvas.height = after.naturalHeight;
-    this.viewer.layer.insertBefore(canvas, this.viewer.overlay);
-    this.canvas = canvas;
-    const ctx = canvas.getContext("2d");
+    this.canvas = make("canvas", { className: "viewer-reveal", width, height: after.naturalHeight });
+    this.viewer.overlay.before(this.canvas);
+    const ctx = this.canvas.getContext("2d");
 
     // A wave across the band, from its top left to its bottom right: down it, and left to right along each row, each
     // chunk a little early or late, so it ripples in.
@@ -56,7 +50,7 @@ class ChunkReveal {
       let pending = 0;
       for (const t of tiles) {
         if (t.done) continue;
-        const p = Math.min(Math.max((now - start - t.delay) / (POP_SHARE * duration), 0), 1);
+        const p = clamp((now - start - t.delay) / (POP_SHARE * duration), 0, 1);
         if (p === 0) {
           pending += 1;
           continue;
@@ -70,12 +64,8 @@ class ChunkReveal {
         if (p >= 1) t.done = true;
         else pending += 1;
       }
-      if (pending) {
-        this.frame = requestAnimationFrame(step);
-      } else {
-        this.resolve?.();
-        this.resolve = null;
-      }
+      if (pending) this.frame = requestAnimationFrame(step);
+      else this.resolve();
     };
     this.frame = requestAnimationFrame(step);
     return done;
@@ -85,8 +75,6 @@ class ChunkReveal {
   finish() {
     cancelAnimationFrame(this.frame);
     this.canvas?.remove();
-    this.canvas = null;
     this.resolve?.();
-    this.resolve = null;
   }
 }

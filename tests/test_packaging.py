@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -23,12 +24,25 @@ def load_build_script():
 def test_pyinstaller_command_bundles_the_page_and_the_data():
     build = load_build_script()
 
-    command = build.base_pyinstaller_command(onefile=False, icon_path=None)
+    command = build.pyinstaller_command(onefile=False)
 
     data = {value for flag, value in zip(command, command[1:]) if flag == "--add-data"}
     assert build.data_arg(build.SRC_ROOT / "citygen" / "gui" / "static", "citygen/gui/static") in data
     assert build.data_arg(build.SRC_ROOT / "shared", "shared") in data
     assert build.data_arg(build.DATA_DIR, "citygen/data") in data
+
+
+@pytest.mark.parametrize("frozen", [False, True])
+def test_the_entry_script_takes_its_folder_off_the_path_only_in_a_checkout(monkeypatch, frozen):
+    # In the release build that folder is where PyInstaller finds every module: without it, the app can't start.
+    script = Path(__file__).resolve().parents[1] / "src" / "citygen" / "application.pyw"
+    monkeypatch.setattr(sys, "path", [str(script.parent), *sys.path])
+    monkeypatch.setattr(sys, "frozen", frozen, raising=False)
+    import citygen.gui.app   # noqa: F401  (before the script does, so nothing is loaded as if frozen)
+
+    runpy.run_path(str(script), run_name="entry")
+
+    assert (str(script.parent) in sys.path) == frozen
 
 
 def test_msix_version_appends_the_zero_revision_the_store_requires():
@@ -229,10 +243,10 @@ def load_recorder():
 
 
 def fresh_config():
-    from citygen.gui.extract_tab import default_extraction_tab_config
+    from citygen.gui.extract_tab import default_extraction
     from citygen.gui.form import default_state
 
-    return {"algo": {**default_state(), "seed": "7"}, "extraction": default_extraction_tab_config()}
+    return {"algo": {**default_state(), "seed": "7"}, "extraction": default_extraction()}
 
 
 def test_a_default_city_is_recorded_as_its_seed_alone():

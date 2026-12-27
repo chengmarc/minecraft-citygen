@@ -2,38 +2,27 @@
 
 from __future__ import annotations
 
+from typing import NamedTuple
+
 import numpy as np
 from PIL import Image
 from numba import njit
 
 from citygen.tools.blocks import block_color, is_air
-from citygen.tools.schem import decode_schem_array
+from citygen.tools.schem import cells_to_grid, read_schem
 
-ROAD_ASSET_ISO_TILE_W = 12
-ROAD_ASSET_ISO_TILE_H = 6
-ROAD_ASSET_ISO_BLOCK_H = 8
 
-FULL_SCHEM_ISO_TILE_W = 4
-FULL_SCHEM_ISO_TILE_H = 2
-FULL_SCHEM_ISO_BLOCK_H = 3
+class IsoScale(NamedTuple):
+    """A block's size in pixels: its top's width and height, and its sides' height."""
+    tile_w: int
+    tile_h: int
+    block_h: int
+
+
+PIECE_SCALE = IsoScale(12, 6, 8)
+_CITY_SCALE = IsoScale(4, 2, 3)
 
 ISO_MARGIN = 16
-
-
-def cells_to_grid(cells):
-    palette = {"minecraft:air": 0}
-    H, L, W = len(cells), len(cells[0]), len(cells[0][0])
-    grid = np.zeros((H, L, W), dtype=np.int32)
-    for y in range(H):
-        for z in range(L):
-            for x in range(W):
-                state = cells[y][z][x]
-                idx = palette.get(state)
-                if idx is None:
-                    idx = palette[state] = len(palette)
-                grid[y, z, x] = idx
-    inv = {v: k for k, v in palette.items()}
-    return W, H, L, inv, grid
 
 
 @njit(cache=True)
@@ -64,112 +53,72 @@ def _draw_triangle(img, depth, p0x, p0y, p0d, p1x, p1y, p1d, p2x, p2y, p2d, r, g
 
 
 @njit(cache=True)
-def _draw_quad(img, depth, xs, ys, ds, r, g, b):
-    _draw_triangle(img, depth, xs[0], ys[0], ds[0], xs[1], ys[1], ds[1],
-                   xs[2], ys[2], ds[2], r, g, b)
-    _draw_triangle(img, depth, xs[0], ys[0], ds[0], xs[2], ys[2], ds[2],
-                   xs[3], ys[3], ds[3], r, g, b)
+def _project(corner, scale, ox, oy):
+    """Where a block's corner is in the picture, and how near it is."""
+    x, y, z = corner
+    tile_w, tile_h, block_h = scale
+    return (x - z) * (tile_w // 2) + ox, (x + z) * (tile_h // 2) - y * block_h + oy, x + y + z
 
 
 @njit(cache=True)
-def _raster_visible_iso(grid, solid, colors, img, depth, tile_w, tile_h, block_h, ox, oy):
+def _draw_face(img, depth, corners, color, shade, scale, ox, oy):
+    """One face of a block, from its four (x, y, z) corners in turn; nearer faces cover farther ones."""
+    ax, ay, ad = _project(corners[0], scale, ox, oy)
+    bx, by, bd = _project(corners[1], scale, ox, oy)
+    cx, cy, cd = _project(corners[2], scale, ox, oy)
+    dx, dy, dd = _project(corners[3], scale, ox, oy)
+    r, g, b = min(255, int(color[0] * shade)), min(255, int(color[1] * shade)), min(255, int(color[2] * shade))
+    _draw_triangle(img, depth, ax, ay, ad, bx, by, bd, cx, cy, cd, r, g, b)
+    _draw_triangle(img, depth, ax, ay, ad, cx, cy, cd, dx, dy, dd, r, g, b)
+
+
+@njit(cache=True)
+def _raster_visible_iso(grid, solid, colors, img, depth, scale, ox, oy):
+    """Draw each solid block's top, south and east faces, where no solid block is against them."""
     H, L, W = grid.shape
-    xs = np.empty(4, dtype=np.float32)
-    ys = np.empty(4, dtype=np.float32)
-    ds = np.empty(4, dtype=np.float32)
     for y in range(H):
         for z in range(L):
             for x in range(W):
-                idx = grid[y, z, x]
-                if not solid[idx]:
+                if not solid[grid[y, z, x]]:
                     continue
-                r0 = colors[idx, 0]
-                g0 = colors[idx, 1]
-                b0 = colors[idx, 2]
-
-                if y + 1 == H or not solid[grid[y + 1, z, x]]:
-                    r = min(255, int(r0 * 1.06))
-                    g = min(255, int(g0 * 1.06))
-                    b = min(255, int(b0 * 1.06))
-                    px, py = (x - z) * (tile_w // 2) + ox, (x + z) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px1, py1 = ((x + 1) - z) * (tile_w // 2) + ox, ((x + 1) + z) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px2, py2 = ((x + 1) - (z + 1)) * (tile_w // 2) + ox, ((x + 1) + (z + 1)) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px3, py3 = (x - (z + 1)) * (tile_w // 2) + ox, (x + (z + 1)) * (tile_h // 2) - (y + 1) * block_h + oy
-                    xs[0], ys[0], ds[0] = px, py, x + z + y + 1
-                    xs[1], ys[1], ds[1] = px1, py1, x + 1 + z + y + 1
-                    xs[2], ys[2], ds[2] = px2, py2, x + 1 + z + 1 + y + 1
-                    xs[3], ys[3], ds[3] = px3, py3, x + z + 1 + y + 1
-                    _draw_quad(img, depth, xs, ys, ds, r, g, b)
-
-                if z + 1 == L or not solid[grid[y, z + 1, x]]:
-                    r = int(r0 * 0.72)
-                    g = int(g0 * 0.72)
-                    b = int(b0 * 0.72)
-                    px, py = (x - (z + 1)) * (tile_w // 2) + ox, (x + (z + 1)) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px1, py1 = ((x + 1) - (z + 1)) * (tile_w // 2) + ox, ((x + 1) + (z + 1)) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px2, py2 = ((x + 1) - (z + 1)) * (tile_w // 2) + ox, ((x + 1) + (z + 1)) * (tile_h // 2) - y * block_h + oy
-                    px3, py3 = (x - (z + 1)) * (tile_w // 2) + ox, (x + (z + 1)) * (tile_h // 2) - y * block_h + oy
-                    xs[0], ys[0], ds[0] = px, py, x + z + 1 + y + 1
-                    xs[1], ys[1], ds[1] = px1, py1, x + 1 + z + 1 + y + 1
-                    xs[2], ys[2], ds[2] = px2, py2, x + 1 + z + 1 + y
-                    xs[3], ys[3], ds[3] = px3, py3, x + z + 1 + y
-                    _draw_quad(img, depth, xs, ys, ds, r, g, b)
-
-                if x + 1 == W or not solid[grid[y, z, x + 1]]:
-                    r = int(r0 * 0.84)
-                    g = int(g0 * 0.84)
-                    b = int(b0 * 0.84)
-                    px, py = ((x + 1) - z) * (tile_w // 2) + ox, ((x + 1) + z) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px1, py1 = ((x + 1) - (z + 1)) * (tile_w // 2) + ox, ((x + 1) + (z + 1)) * (tile_h // 2) - (y + 1) * block_h + oy
-                    px2, py2 = ((x + 1) - (z + 1)) * (tile_w // 2) + ox, ((x + 1) + (z + 1)) * (tile_h // 2) - y * block_h + oy
-                    px3, py3 = ((x + 1) - z) * (tile_w // 2) + ox, ((x + 1) + z) * (tile_h // 2) - y * block_h + oy
-                    xs[0], ys[0], ds[0] = px, py, x + 1 + z + y + 1
-                    xs[1], ys[1], ds[1] = px1, py1, x + 1 + z + 1 + y + 1
-                    xs[2], ys[2], ds[2] = px2, py2, x + 1 + z + 1 + y
-                    xs[3], ys[3], ds[3] = px3, py3, x + 1 + z + y
-                    _draw_quad(img, depth, xs, ys, ds, r, g, b)
+                color = colors[grid[y, z, x]]
+                x1, y1, z1 = x + 1, y + 1, z + 1
+                if y1 == H or not solid[grid[y1, z, x]]:
+                    top = ((x, y1, z), (x1, y1, z), (x1, y1, z1), (x, y1, z1))
+                    _draw_face(img, depth, top, color, 1.06, scale, ox, oy)
+                if z1 == L or not solid[grid[y, z1, x]]:
+                    south = ((x, y1, z1), (x1, y1, z1), (x1, y, z1), (x, y, z1))
+                    _draw_face(img, depth, south, color, 0.72, scale, ox, oy)
+                if x1 == W or not solid[grid[y, z, x1]]:
+                    east = ((x1, y1, z), (x1, y1, z1), (x1, y, z1), (x1, y, z))
+                    _draw_face(img, depth, east, color, 0.84, scale, ox, oy)
 
 
-def _palette_arrays(inv):
-    max_idx = max(inv)
-    solid = np.zeros(max_idx + 1, dtype=np.bool_)
-    colors = np.zeros((max_idx + 1, 3), dtype=np.uint8)
-    for i, name in inv.items():
-        solid[i] = not is_air(name)
-        colors[i] = block_color(name)
-    return solid, colors
-
-
-def render_grid_visible_iso(
-    grid,
-    inv,
-    tile_w=FULL_SCHEM_ISO_TILE_W,
-    tile_h=FULL_SCHEM_ISO_TILE_H,
-    block_h=FULL_SCHEM_ISO_BLOCK_H,
-):
+def render_grid_visible_iso(grid, states, scale=_CITY_SCALE):
+    """A voxel grid of indexes into ``states`` (``{index: block state}``) as a picture, transparent around it."""
     H, L, W = grid.shape
-    solid, colors = _palette_arrays(inv)
-    hw = tile_w // 2
-    hh = tile_h // 2
-    width = (W + L) * hw + ISO_MARGIN * 2
-    height = (W + L) * hh + H * block_h + tile_h + ISO_MARGIN * 2
-    ox = ISO_MARGIN + L * hw
-    oy = ISO_MARGIN + H * block_h
-    img = np.zeros((int(height), int(width), 4), dtype=np.uint8)
-    depth = np.full((int(height), int(width)), -1.0e20, dtype=np.float32)
-    _raster_visible_iso(grid.astype(np.int32, copy=False), solid, colors, img, depth,
-                        tile_w, tile_h, block_h, ox, oy)
+    solid = np.zeros(max(states) + 1, dtype=np.bool_)
+    colors = np.zeros((len(solid), 3), dtype=np.uint8)
+    for index, state in states.items():
+        solid[index] = not is_air(state)
+        colors[index] = block_color(state)
+    half_w, half_h = scale.tile_w // 2, scale.tile_h // 2
+    width = (W + L) * half_w + ISO_MARGIN * 2
+    height = (W + L) * half_h + H * scale.block_h + scale.tile_h + ISO_MARGIN * 2
+    img = np.zeros((height, width, 4), dtype=np.uint8)
+    depth = np.full((height, width), -1.0e20, dtype=np.float32)
+    _raster_visible_iso(grid.astype(np.int32, copy=False), solid, colors, img, depth, tuple(scale),
+                        ISO_MARGIN + L * half_w, ISO_MARGIN + H * scale.block_h)
     return Image.fromarray(img, "RGBA")
 
 
-def render_schem_visible_iso(path):
-    _W, _H, _L, inv, grid = decode_schem_array(path)
-    return render_grid_visible_iso(grid, inv, FULL_SCHEM_ISO_TILE_W, FULL_SCHEM_ISO_TILE_H, FULL_SCHEM_ISO_BLOCK_H)
+def render_schem_visible_iso(path, scale=_CITY_SCALE):
+    schem = read_schem(path)
+    return render_grid_visible_iso(schem.grid, schem.states, scale)
 
 
-def render_cells_visible_iso(cells):
-    _W, _H, _L, inv, grid = cells_to_grid(cells)
-    return render_grid_visible_iso(grid, inv, ROAD_ASSET_ISO_TILE_W, ROAD_ASSET_ISO_TILE_H, ROAD_ASSET_ISO_BLOCK_H)
+def render_cells_visible_iso(cells, scale=_CITY_SCALE):
+    return render_grid_visible_iso(*cells_to_grid(cells), scale)
 
 
 def warm_up():
@@ -180,7 +129,7 @@ def warm_up():
     renders a one-block grid through the same entry point as real renders, so
     it compiles the same specialization.
     """
-    render_grid_visible_iso(np.ones((1, 1, 1), dtype=np.int32), {0: "minecraft:air", 1: "minecraft:stone"})
+    render_cells_visible_iso([[["minecraft:stone"]]])
 
 
 def trim_to_content(image, margin=ISO_MARGIN):

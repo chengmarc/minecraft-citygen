@@ -20,13 +20,13 @@ from citygen.paths import APP_DATA, DATA
 from citygen.tools.world_reader import has_region_files, release_name_for
 
 # Folders with a great many others in them and no worlds: they'd only slow the search down.
-SKIPPED_NAMES = {"windows", "$recycle.bin", "system volume information", "windowsapps", "node_modules", ".git"}
-MAX_ICON_BYTES = 256 * 1024   # the game's own are 64 x 64
+_SKIPPED_NAMES = {"windows", "$recycle.bin", "system volume information", "windowsapps", "node_modules", ".git"}
+_MAX_ICON_BYTES = 256 * 1024   # the game's own are 64 x 64
 
 # How far from the folder the user picked its world is looked for: up from inside one, or down from above it.
-PARENTS_TRIED = 5
-DEPTH_TRIED = 4
-FOLDERS_TRIED = 3000
+_PARENTS_TRIED = 5
+_DEPTH_TRIED = 4
+_FOLDERS_TRIED = 3000
 
 
 def _key(path):
@@ -37,7 +37,7 @@ def same_folder(a, b):
     return bool(a and b) and _key(a) == _key(b)
 
 
-def is_world(folder):
+def _is_world(folder):
     return os.path.isfile(os.path.join(folder, "level.dat")) and has_region_files(folder)
 
 
@@ -84,7 +84,7 @@ def describe_world(folder):
     icon = None
     try:
         icon_path = Path(folder, "icon.png")
-        if icon_path.stat().st_size <= MAX_ICON_BYTES:
+        if icon_path.stat().st_size <= _MAX_ICON_BYTES:
             icon = "data:image/png;base64," + base64.b64encode(icon_path.read_bytes()).decode("ascii")
     except OSError:
         pass
@@ -96,7 +96,7 @@ def describe_world(folder):
 
 def worlds_in(saves):
     """The worlds directly in a ``saves`` folder."""
-    return [folder for folder in _subfolders(saves) if is_world(folder)]
+    return [folder for folder in _subfolders(saves) if _is_world(folder)]
 
 
 # --- The search
@@ -137,7 +137,7 @@ def find_saves(starts, *, skip=(), stopped=lambda: False):
             if os.path.basename(folder).lower() == "saves" and worlds_in(folder):
                 yield folder
                 continue
-            queue.extend(path for path in _subfolders(folder) if os.path.basename(path).lower() not in SKIPPED_NAMES)
+            queue.extend(path for path in _subfolders(folder) if os.path.basename(path).lower() not in _SKIPPED_NAMES)
 
 
 # --- The folder picker
@@ -146,19 +146,19 @@ def find_saves(starts, *, skip=(), stopped=lambda: False):
 def worlds_at(folder):
     """The worlds a picked folder means: the one it is or is inside of, or else those it holds, a few levels down."""
     picked = Path(folder)
-    for path in (picked, *list(picked.parents)[:PARENTS_TRIED]):
-        if is_world(path):
+    for path in (picked, *list(picked.parents)[:_PARENTS_TRIED]):
+        if _is_world(path):
             return [str(path)]
     if has_region_files(folder):   # region files on their own: enough to extract from
         return [folder]
     found, tried = [], 0
     queue = deque([(folder, 0)])
-    while queue and tried < FOLDERS_TRIED:
+    while queue and tried < _FOLDERS_TRIED:
         path, depth = queue.popleft()
         tried += 1
-        if is_world(path):
+        if _is_world(path):
             found.append(path)
-        elif depth < DEPTH_TRIED:
+        elif depth < _DEPTH_TRIED:
             queue.extend((sub, depth + 1) for sub in _subfolders(path)
-                         if os.path.basename(sub).lower() not in SKIPPED_NAMES)
+                         if os.path.basename(sub).lower() not in _SKIPPED_NAMES)
     return found

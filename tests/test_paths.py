@@ -18,7 +18,7 @@ class CheckoutRootTests(unittest.TestCase):
             (src / "citygen" / "application.pyw").touch()
             (Path(repo) / "pyproject.toml").touch()
 
-            root = paths._repo_checkout_root(str(src))
+            root = paths._checkout_root(str(src))
 
         self.assertEqual(Path(root), Path(repo).resolve())
 

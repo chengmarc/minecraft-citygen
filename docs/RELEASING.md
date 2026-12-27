@@ -40,7 +40,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    changes:
 
    ```bash
-   python src/citygen/data/color_render_update.py --version 26.4.1
+   python packaging/color_render_update.py --version 26.4.1
    python promo/generator/render.py
    python promo/generator/landing_page.py
    git status --short
@@ -161,12 +161,12 @@ python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/
 
 | File | What it is |
 |---|---|
-| `src/site/index.html`, `tutorial.html` | the two pages, in English; their links are to where the build puts the files |
+| `src/site/index.html`, `tutorial.html` | the two pages, in English; their links are to where the build puts the files. The row along the top is `index.html`'s, on both |
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
-| `src/site/tutorial.css`, `langs.js` | the tutorial's look, over `site.css`; the language menu on both pages |
+| `src/site/tutorial.css`, `langs.js` | what only the tutorial has, over `site.css`; the language menu on both pages |
 | `src/site/i18n.json`, `i18n-tutorial.json` | the pages' words in the app's other languages |
 | `src/site/og.jpg` | the link preview: `docs/screenshots/screenshot-1-promo.png` at 1200 px wide |
-| `src/shared/app-icon.svg` | the icon, the app's own |
+| `src/shared/app-icon.svg`, `cloud.svg` | the icon and the clouds in the sky, the app's own |
 | `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
 | `src/shared/city.js` | how a city goes up, the app's own too: the Build tab and both of the page's animations draw with it |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city. The road tiles come from the app's table, in each set's `rendered/city-*.json` |

@@ -22,11 +22,11 @@ from nbtlib import Byte, ByteArray, Compound, File, Int, List, LongArray, String
 from citygen.tools import render_topdown
 from citygen.tools.blocks import block_color, COLORS, is_air, UNKNOWN_BLOCK_RGBA
 from citygen.tools.legacy_blocks import legacy_names
-from citygen.tools.render_topdown import region_world_bounds
 from citygen.tools.surface import draw_surface
 from citygen.tools import world_reader
 from citygen.tools.world_reader import World
 from citygen.core import markers
+from citygen.settings import Area
 from citygen.core.markers import (
     extract_cuboid,
     group_marker_cuboids,
@@ -73,18 +73,8 @@ class AnvilWorldReaderTests(unittest.TestCase):
         indexes[2 * 256 + 3 * 16 + 4] = 1
         indexes[5 * 256 + 6 * 16 + 7] = 2
         world = object.__new__(World)
-        world.load_chunk = lambda cx, cz: {
-            "sections": [
-                {
-                    "Y": 4,
-                    "block_states": {
-                        "palette": palette,
-                        "data": [0],
-                    },
-                }
-            ]
-        }
-        world._section = lambda cx, cz, sy: (palette, indexes)
+        world._section_palette = lambda cx, cz, sy: (palette, None)
+        world._section_indexes = lambda cx, cz, sy: indexes
 
         self.assertEqual(
             world.block_positions_in_section(2, -1, 4, {"minecraft:gold_block", "minecraft:emerald_block"}),
@@ -317,9 +307,6 @@ class _SectionMarkerWorld:
     def __init__(self, markers_by_section):
         self.markers_by_section = markers_by_section
 
-    def is_chunk_empty(self, cx, cz):
-        return False
-
     def block_positions_in_section(self, cx, cz, sy, block_names):
         return self.markers_by_section.get((cx, cz, sy), [])
 
@@ -334,22 +321,38 @@ def test_marker_blocks_in_region_clips_section_results_to_selected_bounds():
         ]
     })
     markers = marker_blocks_in_region(
-        world, 0, 15, 0, 15, (64, 79),
+        world, Area(0, 15, 0, 15), (64, 79), lambda _done, _total: None,
     )
 
     assert markers == {
-        "gold_block": [(1, 64, 2)],
-        "diamond_block": [],
-        "emerald_block": [],
+        "minecraft:gold_block": [(1, 64, 2)],
+        "minecraft:diamond_block": [],
+        "minecraft:emerald_block": [],
     }
 
 
-def test_a_sign_is_read_one_block_above_its_emerald(monkeypatch):
-    monkeypatch.setattr(markers, "iter_signs", lambda _world, _xa, _xb, _za, _zb: [
-        (4, 70, 8, "stack: 9"),
-        (4, 71, 8, "stack: 2-5"),
-    ])
-    assert markers.parse_range(markers.sign_text_above(object(), (4, 70, 8)), (r"stack\s*:\s*",)) == [2, 5]
+class _SignWorld:
+    def __init__(self, *signs):
+        self.signs = [
+            {"id": "minecraft:oak_sign", "x": x, "y": y, "z": z, "front_text": {"messages": [text]}} for x, y, z, text in signs
+        ]
+
+    def load_chunk(self, cx, cz):
+        return {"block_entities": self.signs} if (cx, cz) == (0, 0) else None
+
+
+def test_a_sign_is_read_one_block_above_its_emerald():
+    world = _SignWorld((4, 70, 8, "stack: 9"), (5, 71, 8, "stack: 8"), (4, 71, 8, '{"text":"stack: 2-5"}'))
+
+    assert markers.sign_text_above(world, (4, 70, 8)) == "stack: 2-5"
+    assert markers.sign_text_above(world, (4, 71, 8)) == ""
+
+
+@pytest.mark.parametrize("text, stack", [
+    ("stack: 3", [3, 3]), ("Stack : 5 - 2", [2, 5]), ("02_big_2x2_I", None), ("", None),
+])
+def test_a_signs_stack_is_one_count_or_a_range(text, stack):
+    assert markers.parse_stack(text) == stack
 
 
 # --- marker parsing: cuboid leaf persistence ------------------------------
@@ -384,7 +387,7 @@ class WorldPreviewTests(unittest.TestCase):
             for name in ("r.-1.-1.mca", "r.-1.0.mca", "r.0.-1.mca"):
                 (region_dir / name).write_bytes(b"")
 
-            self.assertEqual(region_world_bounds(region_dir), (-512, 511, -512, 511))
+            self.assertEqual(render_topdown.world_bounds(render_topdown._region_coords(region_dir)), (-512, 511, -512, 511))
 
 
 def test_empty_region_files_far_away_dont_stretch_the_map(tmp_path):

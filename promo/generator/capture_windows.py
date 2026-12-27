@@ -120,7 +120,7 @@ STAND_IN = """
     document.querySelector('.step[data-tab="build"]').click();
     document.querySelector('#build .plan-switch [data-view="city"]').click();
     citygen.receive("scene", {
-      tab: "build", viewer: "city", plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
+      plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
     });
     while (!document.querySelector(".city-scene .plan.city")) await fetch("/tick");
     if ("%(tab)s" === "build") {

@@ -1,7 +1,6 @@
 /* The image viewer (viewer.js): a sky that stays put under a zoomed, dragged picture, with its placeholder, zoom
    tools, the gallery of a run's pieces, a city going up, and the region map's chunks popping in. */
 
-/* --- Viewers: a sky that stays put while the image is zoomed or dragged across it. */
 .viewer {
   position: relative;
   flex: 1;
@@ -39,7 +38,6 @@
   align-content: start;
   padding: 62px 16px 16px;
   overflow-y: auto;
-  scrollbar-width: none;
 }
 .viewer-gallery::-webkit-scrollbar { display: none; }
 .viewer-gallery img {
@@ -67,36 +65,33 @@
 .viewer-placeholder .icon { width: 40px; height: 40px; opacity: 0.35; }
 .viewer-placeholder p { max-width: 38ch; color: rgba(47, 82, 116, 0.8); white-space: pre-line; text-wrap: balance; }
 
+/* What floats over a viewer: its zoom, and the switch between its pictures. */
+.viewer-tools, .plan-switch {
+  position: absolute;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: var(--shadow-sm);
+  color: var(--sky-text);
+}
+:is(.viewer-tools, .plan-switch) button { border: 0; border-radius: 7px; background: none; font-weight: 600; }
+
 /* Zoom: shown over an image while the pointer is on it. */
 .viewer-tools {
-  position: absolute;
   right: 10px;
   bottom: 10px;
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(8px);
-  box-shadow: var(--shadow-sm);
   opacity: 0;
   translate: 0 4px;
   transition: opacity 160ms var(--ease), translate 160ms var(--ease);
 }
 .viewer.has-image:hover .viewer-tools { opacity: 1; translate: 0; }
-.viewer-tools button {
-  min-width: 28px;
-  height: 26px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--sky-text);
-  font-weight: 600;
-}
+.viewer-tools button { min-width: 28px; height: 26px; padding: 0 8px; }
 .viewer-tools button:hover { background: rgba(47, 82, 116, 0.1); }
-.viewer-tools output { min-width: 46px; color: var(--sky-text); font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
+.viewer-tools output { min-width: 46px; font-size: 12px; text-align: center; font-variant-numeric: tabular-nums; }
 
 /* A city: its plan, pale (plan.js); or while it's built, what has landed, and over it what's moving (../shared/city.js). */
 .city-scene { position: relative; }
@@ -107,30 +102,11 @@
 .viewer.planned .plan { transition: opacity 140ms; }
 .viewer.planned .streets, .viewer.planned.show-streets .city { opacity: 0; }
 .viewer.planned.show-streets .streets { opacity: 0.6; }
-.plan-switch {
-  position: absolute;
-  top: 12px;
-  left: 50%;
-  translate: -50% 0;
-  display: none;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.8);
-  box-shadow: var(--shadow-sm);
-}
+.plan-switch { top: 12px; left: 50%; translate: -50% 0; display: none; gap: 3px; }
 .viewer.planned + .plan-switch { display: flex; }
 /* Extract's comes with its first piece: once any of its viewers shows something in place of its message. */
 .viewer:has(.viewer-placeholder[hidden]) ~ .plan-switch.pieces { display: flex; }
-.plan-switch button {
-  padding: 6px 16px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  color: var(--sky-text);
-  font: 600 14px var(--font);
-  cursor: pointer;
-}
+.plan-switch button { padding: 6px 16px; line-height: normal; }
 .plan-switch button:hover { background: rgba(255, 255, 255, 0.8); }
 .plan-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* A city here casts no shadow: it would be worked out again at every step of a zoom or a drag, or of its going up. */
@@ -147,9 +123,8 @@
   left: calc(50% - 20px);
   width: 40px;
   height: 40px;
-  border: 4px solid var(--accent);
-  border-right-color: transparent;
-  border-radius: 50%;
+  border-width: 4px;
+  color: var(--accent);
   animation: spin 0.8s linear infinite, busy 1ms 250ms backwards;
 }
 @keyframes busy { from { opacity: 0; } }

@@ -15,8 +15,7 @@ from PIL import Image
 
 from citygen.paths import DEFAULT_WORLD, WORLD_ICON
 from citygen.tools.blocks import AIR_BLOCKS, parse_state
-from citygen.tools.schem import BlockEntity
-from citygen.tools.schem import write_sponge_schem_grid
+from citygen.tools.schem import BlockEntity, write_schem_grid
 from citygen.tools.world_reader import HARD_FLOOR_DATA_VERSION, resolve_region_dir, World
 from citygen.tools import world_writer
 
@@ -25,7 +24,7 @@ STAIRS = "minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogge
 SIGN = "minecraft:oak_sign[rotation=0,waterlogged=false]"
 DATA_VERSION = 4790  # 26.1.2
 WORLD_NAME = "MC CityGen World"
-# write_world anchors the grid's centre column (9, 9) at world x=0, z=0.
+# write_blocks anchors the grid's centre column (9, 9) at world x=0, z=0.
 ANCHOR = 9
 
 
@@ -55,16 +54,20 @@ def _comparable(block):
     return ("minecraft:air", None) if name in AIR_BLOCKS else (name, props or None)
 
 
+def _written(out, grid, inv, block_entities, base_y):
+    region_dir = os.path.join(out, "region")
+    os.makedirs(region_dir)
+    world_writer.write_blocks(grid, inv, block_entities, region_dir, DATA_VERSION, base_y, lambda *_report: None)
+    return World(out)
+
+
 class WorldWriterRoundTripTests(unittest.TestCase):
     def test_every_block_survives_the_round_trip(self):
         grid, inv, block_entities = _sample_grid()
         base_y = 64
         positions = list(np.ndindex(grid.shape))  # (y, z, x)
         with tempfile.TemporaryDirectory() as out:
-            world_writer.write_world(
-                grid, inv, block_entities, out, DATA_VERSION, base_y, source_world=DEFAULT_WORLD, world_name=WORLD_NAME,
-            )
-            world = World(out)
+            world = _written(out, grid, inv, block_entities, base_y)
             read = {(y, z, x): world.block(x - ANCHOR, y + base_y, z - ANCHOR) for y, z, x in positions}
 
         expected = {pos: _comparable(parse_state(inv[int(grid[pos])])) for pos in positions}
@@ -75,10 +78,7 @@ class WorldWriterRoundTripTests(unittest.TestCase):
         grid, inv, block_entities = _sample_grid()
         base_y = 64
         with tempfile.TemporaryDirectory() as out:
-            world_writer.write_world(
-                grid, inv, block_entities, out, DATA_VERSION, base_y, source_world=DEFAULT_WORLD, world_name=WORLD_NAME,
-            )
-            world = World(out)
+            world = _written(out, grid, inv, block_entities, base_y)
             chunk = world.load_chunk(-1, -1)  # sign at world (-1, 65, -1) -> chunk (-1, -1)
             entries = [be for be in chunk["block_entities"]
                        if (int(be["x"]), int(be["y"]), int(be["z"])) == (-1, 65, -1)]
@@ -92,19 +92,23 @@ class SchemToWorldTests(unittest.TestCase):
         # offset y = -(city_ground_y + 1); city_ground_y = 0 -> ground seats at y=64.
         grid, inv, block_entities = _sample_grid()
         palette = {state: idx for idx, state in inv.items()}
-        write_sponge_schem_grid(
+        write_schem_grid(
             grid, palette, path, DATA_VERSION,
             offset=(0, -1, 0), block_entities=block_entities,
         )
 
     def _export(self, tmp, **kwargs):
         """Write the sample schem and export it, from the bundled world by default; return the output world dir."""
-        kwargs = {"source_world": DEFAULT_WORLD, "world_name": WORLD_NAME, **kwargs}
-        schem = os.path.join(tmp, "city.schem")
         out = os.path.join(tmp, "world")
+        schem = os.path.join(tmp, "city.schem")
         self._write_schem(schem)
-        world_writer.schem_to_world(schem, out, **kwargs)
+        self._convert(schem, out, **kwargs)
         return out
+
+    def _convert(self, schem, out, *, source_world=DEFAULT_WORLD, world_name=WORLD_NAME, progress=lambda *_report: None):
+        world_writer.schem_to_world(
+            schem, out, source_world=source_world, world_name=world_name, icon_path=WORLD_ICON, progress=progress,
+        )
 
     def test_exported_world_is_stamped_with_the_schematic_data_version(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -126,7 +130,7 @@ class SchemToWorldTests(unittest.TestCase):
 
     def test_exported_world_writes_the_given_icon_at_64px(self):
         with tempfile.TemporaryDirectory() as tmp:
-            out = self._export(tmp, icon_path=WORLD_ICON)
+            out = self._export(tmp)
             with Image.open(os.path.join(out, "icon.png")) as im:
                 size = im.size
 
@@ -226,7 +230,7 @@ class SchemToWorldTests(unittest.TestCase):
             out = os.path.join(tmp, "world")
             self._write_schem(schem)
 
-            world_writer.schem_to_world(schem, out, source_world=source, world_name="MC CityGen World 9")  # must not raise
+            self._convert(schem, out, source_world=source, world_name="MC CityGen World 9")  # must not raise
 
             data = nbtlib.load(os.path.join(out, "level.dat"))["Data"]
             self.assertEqual(str(data["LevelName"]), "MC CityGen World 9")
@@ -240,7 +244,7 @@ class SchemToWorldTests(unittest.TestCase):
             out = os.path.join(tmp, "world")
             self._write_schem(schem)
 
-            world_writer.schem_to_world(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
 
             region_dir = resolve_region_dir(out)
             self.assertEqual(region_dir, os.path.join(out, "dimensions", "minecraft", "overworld", "region"))
@@ -260,7 +264,7 @@ class SchemToWorldTests(unittest.TestCase):
             with open(os.path.join(out, "stale.txt"), "w", encoding="utf-8") as fh:
                 fh.write("junk")
 
-            world_writer.schem_to_world(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
             self.assertFalse(os.path.exists(os.path.join(out, "stale.txt")))
             self.assertTrue(os.path.exists(os.path.join(out, "data", "marker.txt")))
 
@@ -272,7 +276,7 @@ class SchemToWorldTests(unittest.TestCase):
 
             missing = os.path.join(tmp, "missing")
             with self.assertRaisesRegex(FileNotFoundError, "Source world not found"):
-                world_writer.schem_to_world(schem, out, source_world=missing, world_name=WORLD_NAME)
+                self._convert(schem, out, source_world=missing, world_name=WORLD_NAME)
 
     def test_source_data_version_is_clamped_to_sponge_v3_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -281,7 +285,7 @@ class SchemToWorldTests(unittest.TestCase):
             out = os.path.join(tmp, "world")
             self._write_schem(schem)
 
-            world_writer.schem_to_world(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
 
             data = nbtlib.load(os.path.join(out, "level.dat"))["Data"]
             self.assertEqual(int(data["DataVersion"]), HARD_FLOOR_DATA_VERSION)
@@ -304,17 +308,18 @@ class SchemToWorldTests(unittest.TestCase):
             for source_world, out, message in cases:
                 with self.subTest(source_world=source_world, out=out):
                     with self.assertRaisesRegex(ValueError, message):
-                        world_writer.schem_to_world(schem, out, source_world=source_world, world_name=WORLD_NAME)
+                        self._convert(schem, out, source_world=source_world, world_name=WORLD_NAME)
 
+    def test_an_export_reports_its_share_of_the_way_as_it_goes(self):
+        reports = []
+        with tempfile.TemporaryDirectory() as tmp:
+            schem = os.path.join(tmp, "city.schem")
+            grid = np.ones((2, 80, 80), dtype=np.int16)   # five chunks a side
+            write_schem_grid(grid, {"minecraft:air": 0, STONE: 1}, schem, DATA_VERSION, offset=(0, -1, 0))
+            self._convert(schem, os.path.join(tmp, "world"),
+                          progress=lambda completed, total: reports.append(completed / total))
 
-def test_an_export_reports_its_share_of_the_way_as_it_goes(tmp_path, monkeypatch):
-    monkeypatch.setattr(world_writer, "_write_level_dat", lambda *args: None)
-    grid = np.ones((2, 80, 80), dtype=np.int16)   # five chunks a side
-    reports = []
-    world_writer.write_world(
-        grid, {0: "minecraft:air", 1: "minecraft:stone"}, [], str(tmp_path), 4903, 64, source_world="", world_name="",
-        region_dir=str(tmp_path), progress=lambda completed, total, _detail: reports.append(completed / total),
-    )
-
-    assert reports == sorted(reports) and reports[-1] == 1
-    assert max(after - before for before, after in zip(reports, reports[1:])) < 0.1
+        self.assertEqual(reports, sorted(reports))
+        self.assertEqual((reports[0], reports[-1]), (0, 1))
+        composing = [report for report in reports if 0.23 <= report <= 0.91]
+        self.assertLess(max(after - before for before, after in zip(composing, composing[1:])), 0.1)

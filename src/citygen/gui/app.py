@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import functools
 import json
 import os
 import re
@@ -21,9 +22,9 @@ from citygen.gui.extract_tab import extraction_is_current
 from citygen.paths import APP_ICON, APP_NAME
 
 # The window opens at its smallest size, and can only grow from there.
-APP_WIDTH = 1280
-APP_HEIGHT = 800
-WEBVIEW2_DOWNLOAD = "https://developer.microsoft.com/microsoft-edge/webview2/"
+_APP_WIDTH = 1280
+_APP_HEIGHT = 800
+_WEBVIEW2_DOWNLOAD = "https://developer.microsoft.com/microsoft-edge/webview2/"
 
 
 # --- The native title bar: the sky's colours, and no title or icon, which the page's header shows
@@ -38,7 +39,6 @@ _WTA_NONCLIENT = 1
 _WTNCA_NODRAWCAPTION = 0x1
 _WTNCA_NODRAWICON = 0x2
 
-
 _WM_SETICON = 0x0080
 _ICON_SMALL = 0
 
@@ -47,22 +47,15 @@ class _WtaOptions(ctypes.Structure):
     _fields_ = [("dwFlags", ctypes.c_uint32), ("dwMask", ctypes.c_uint32)]
 
 
-_blank_icon = None   # kept for the process's life: the window draws it
-
-
+@functools.cache   # kept for the process's life: the window draws it
 def _blank_small_icon():
     """A 16x16 icon that's all transparent: AND mask all ones, colour bits all zeros."""
-    global _blank_icon
-    if _blank_icon is None:
-        user32 = ctypes.windll.user32
-        user32.CreateIcon.restype = ctypes.c_void_p
-        and_mask = (ctypes.c_ubyte * 32)(*([0xFF] * 32))
-        xor_mask = (ctypes.c_ubyte * 32)()
-        _blank_icon = user32.CreateIcon(None, 16, 16, 1, 1, and_mask, xor_mask)
-    return _blank_icon
+    user32 = ctypes.windll.user32
+    user32.CreateIcon.restype = ctypes.c_void_p
+    return user32.CreateIcon(None, 16, 16, 1, 1, (ctypes.c_ubyte * 32)(*([0xFF] * 32)), (ctypes.c_ubyte * 32)())
 
 
-def hide_title_and_icon(hwnd: int) -> None:
+def _hide_title_and_icon(hwnd: int) -> None:
     """Leave the title and icon out of window ``hwnd``'s title bar.
 
     The window keeps both: the taskbar, Alt+Tab and Task Manager still show them.
@@ -70,8 +63,6 @@ def hide_title_and_icon(hwnd: int) -> None:
     title bar's own icon, the small one, is also swapped for a blank; the
     taskbar and Alt+Tab show the big one.
     """
-    if sys.platform != "win32":
-        return
     flags = _WTNCA_NODRAWCAPTION | _WTNCA_NODRAWICON
     options = _WtaOptions(flags, flags)
     try:
@@ -87,14 +78,11 @@ def hide_title_and_icon(hwnd: int) -> None:
         pass
 
 
-def set_title_bar_colors(hwnd: int, caption: str, text: str) -> None:
+def _set_title_bar_colors(hwnd: int, caption: str, text: str) -> None:
     """Paint the title bar and border of window ``hwnd`` in ``caption``, with its title in ``text``.
 
     Windows 11 only; older Windows and other systems keep their own title bar.
     """
-    if sys.platform != "win32":
-        return
-
     def colorref(color: str) -> ctypes.c_uint:  # COLORREF is 0x00BBGGRR
         r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
         return ctypes.c_uint(r | g << 8 | b << 16)
@@ -165,7 +153,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{APP_NAME} needs the Microsoft Edge WebView2 Runtime, which comes with Windows 11 and most of "
                 "Windows 10. The download page opens next."
             )
-            webbrowser.open(WEBVIEW2_DOWNLOAD)
+            webbrowser.open(_WEBVIEW2_DOWNLOAD)
             return 1
 
         files.clear_pipeline_artifacts(keep_extraction=extraction_is_current())  # else a clean slate each launch
@@ -184,17 +172,17 @@ def main(argv: list[str] | None = None) -> int:
             APP_NAME,
             url=server.app,
             js_api=Api(emit, pick_folder=pick_folder),
-            width=APP_WIDTH,
-            height=APP_HEIGHT,
-            min_size=(APP_WIDTH, APP_HEIGHT),
+            width=_APP_WIDTH,
+            height=_APP_HEIGHT,
+            min_size=(_APP_WIDTH, _APP_HEIGHT),
             background_color=app_bg,
         )
         if sys.platform == "win32":
             # ``native`` is the WinForms form that holds the page.
             def style_title_bar():
                 hwnd = window.native.Handle.ToInt64()
-                set_title_bar_colors(hwnd, sky, sky_text)
-                hide_title_and_icon(hwnd)   # the page's header shows both
+                _set_title_bar_colors(hwnd, sky, sky_text)
+                _hide_title_and_icon(hwnd)   # the page's header shows both
 
             window.events.shown += style_title_bar
         threading.Thread(target=_warm_up_renderer, daemon=True).start()

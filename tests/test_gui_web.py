@@ -24,7 +24,7 @@ from citygen.gui import files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
-from citygen.settings import ALGO, BlockRegion, CHUNK_SIZE
+from citygen.settings import ALGO, Area, CHUNK_SIZE
 
 
 class _ImmediateThread:
@@ -58,8 +58,8 @@ class _ApiTestCase(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         patches = [
             mock.patch.object(extract_module, "EXTRACTION_STAMP", os.path.join(temp.name, "extraction.json")),
-            mock.patch.object(files, "load_saved_gui_config", return_value=dict(self.saved_config)),
-            mock.patch.object(files, "save_saved_gui_config", side_effect=lambda c: self.saved.append(dict(c))),
+            mock.patch.object(files, "load_settings", return_value=dict(self.saved_config)),
+            mock.patch.object(files, "save_settings", side_effect=lambda c: self.saved.append(dict(c))),
             mock.patch.object(files, "extracted_assets_ready", return_value=True),
         ]
         for patch in patches:
@@ -96,22 +96,23 @@ class ExtractTests(_ApiTestCase):
     def test_extraction_run_passes_the_source_world_and_its_areas(self):
         calls = []
 
-        def fake_run(save, road_box, build_types, on_progress):
-            calls.append((save, road_box, build_types))
+        def fake_run(save, areas, on_progress):
+            calls.append((save, areas))
             on_progress("scan_roads", 1, 1)
             on_progress("landmark_sheet", 1, 1)
 
         with mock.patch.object(step1_extract, "run", side_effect=fake_run):
             self.assertEqual(self.api.run_extract(), {})
 
-        save, road_box, build_types = calls[0]
-        self.assertEqual(save, extract_module.default_extraction_tab_config()["world_path"])
-        self.assertIsInstance(road_box, BlockRegion)
-        self.assertEqual([region.build_type for region in build_types], [1, 2])
+        save, areas = calls[0]
+        self.assertEqual(save, extract_module.default_extraction()["world_path"])
+        self.assertEqual(areas, {
+            "road": Area(-80, -17, 16, 127), "house": Area(-384, -17, -192, -17), "landmark": Area(16, 351, -320, 143),
+        })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):
         with tempfile.TemporaryDirectory() as renders:
-            def fake_run(_save, _road_box, _build_types, on_progress):
+            def fake_run(_save, _areas, on_progress):
                 Path(renders, "07_small_1x1_I.png").write_bytes(b"png")
                 on_progress("road_sheet", 1, 3, "07_small_1x1_I")
                 on_progress("road_sheet", 3, 3)
@@ -123,13 +124,13 @@ class ExtractTests(_ApiTestCase):
                 self.api.run_extract()
 
         pieces = [payload for event, payload in self.events if event == "piece"]
-        self.assertEqual([(p["tab"], p["viewer"], p["index"]) for p in pieces], [("extract", "roads", 1)])
+        self.assertEqual([(p["viewer"], p["index"]) for p in pieces], [("roads", 1)])
 
     def test_extract_needs_all_three_areas(self):
         self.api.set_area("road", [0, 0, 0], [15, 64, 15])
         state = self.saved[-1]["extraction"]
         state["house"] = {"start": None, "end": None}
-        with mock.patch.object(files, "load_saved_gui_config", return_value={"extraction": state}):
+        with mock.patch.object(files, "load_settings", return_value={"extraction": state}):
             api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
         self.assertFalse(api.bootstrap()["gates"]["extract"])
@@ -166,7 +167,7 @@ class ExtractTests(_ApiTestCase):
             self.api.browse_world()
             answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
 
-        default = extract_module.default_extraction_tab_config()
+        default = extract_module.default_extraction()
         self.assertTrue(answer["changed"])
         self.assertEqual(answer["extraction"]["worldPath"], default["world_path"])
         self.assertTrue(all(answer["extraction"]["areas"].values()))
@@ -193,10 +194,10 @@ class ExtractTests(_ApiTestCase):
 
         clear.assert_called_once()
         self.assertTrue(answer["changed"])
-        self.assertEqual(self.saved[-1]["extraction"], extract_module.default_extraction_tab_config())
+        self.assertEqual(self.saved[-1]["extraction"], extract_module.default_extraction())
 
     def test_choosing_the_world_in_use_keeps_its_areas_and_pieces(self):
-        world = extract_module.default_extraction_tab_config()["world_path"]
+        world = extract_module.default_extraction()["world_path"]
         with mock.patch.object(files, "clear_pipeline_artifacts") as clear:
             answer = self.api.choose_world(world + os.sep)
 
@@ -243,12 +244,12 @@ class ExtractTests(_ApiTestCase):
         self.assertEqual(list(worlds.find_saves([tempfile.gettempdir()], stopped=lambda: True)), [])
 
     def test_region_map_opens_on_the_default_area_when_none_is_saved(self):
-        state = extract_module.default_extraction_tab_config()
+        state = extract_module.default_extraction()
         state["landmark"] = {"start": None, "end": None}
-        with mock.patch.object(files, "load_saved_gui_config", return_value={"extraction": state}):
+        with mock.patch.object(files, "load_settings", return_value={"extraction": state}):
             api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
-        default = extract_module.default_extraction_tab_config()["landmark"]
+        default = extract_module.default_extraction()["landmark"]
         self.assertEqual(api.area_bounds("landmark"), {"start": default["start"], "end": default["end"]})
 
     def test_the_map_so_far_says_how_far_down_it_is_drawn(self):
@@ -288,12 +289,12 @@ class KeptExtractionTests(unittest.TestCase):
         self.region = self.root / "world" / "region" / "r.0.0.mca"
         self.region.parent.mkdir(parents=True)
         self.region.write_bytes(b"as extracted")
-        self.saved = {**extract_module.default_extraction_tab_config(), "world_path": str(self.root / "world")}
+        self.saved = {**extract_module.default_extraction(), "world_path": str(self.root / "world")}
         for patch in (
             mock.patch.object(extract_module, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
             mock.patch.object(files, "extracted_assets_ready", return_value=True),
-            mock.patch.object(files, "load_saved_gui_config", side_effect=lambda: {"extraction": self.saved}),
-            mock.patch.object(files, "save_saved_gui_config"),
+            mock.patch.object(files, "load_settings", side_effect=lambda: {"extraction": self.saved}),
+            mock.patch.object(files, "save_settings"),
         ):
             patch.start()
             self.addCleanup(patch.stop)
@@ -387,7 +388,7 @@ class ShowCityTests(_ApiTestCase):
 
 
 class BuildTests(_ApiTestCase):
-    saved_config = {"extraction": {**extract_module.default_extraction_tab_config(), "world_path": "C:/mc/source-world"}}
+    saved_config = {"extraction": {**extract_module.default_extraction(), "world_path": "C:/mc/source-world"}}
 
     def test_build_run_exports_city_using_the_selected_source_world(self):
         calls = []
@@ -463,8 +464,7 @@ class BuildSceneTests(_ApiTestCase):
 
         plan_scene.assert_called_once_with(9, "network", "placements", "catalog", "road pieces", {})
         self.assertEqual(self.last("scene"), {
-            "tab": "build", "viewer": "city", "plan": "/files/seed_9.json", "sheet": "/files/pieces.png",
-            "building": True,
+            "plan": "/files/seed_9.json", "sheet": "/files/pieces.png", "building": True,
         })
 
     def test_a_build_goes_on_without_it(self):
@@ -574,7 +574,7 @@ class PageMirrorTests(unittest.TestCase):
     def test_the_language_files_word_every_code_python_sends(self):
         form = _language("en")["form"]
         self.assertEqual(set(form["knobs"]), set(form_module.KNOBS))
-        self.assertEqual(set(form["groups"]), {code for code, _names in form_module.GROUPS})
+        self.assertEqual(set(form["groups"]), set(form_module.GROUPS))
         for name, options in form_module.SELECTOR_OPTIONS.items():
             self.assertEqual(sorted(form["options"][name]), sorted(options), name)
 
@@ -702,7 +702,7 @@ class LanguageTests(_ApiTestCase):
         self.assertEqual(self.saved[-1]["language"], {"code": "de"})
 
     def test_a_chosen_language_comes_back_on_load(self):
-        with mock.patch.object(files, "load_saved_gui_config", return_value={"language": {"code": "ja"}}):
+        with mock.patch.object(files, "load_settings", return_value={"language": {"code": "ja"}}):
             api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
         self.assertEqual(api.bootstrap()["language"], "ja")

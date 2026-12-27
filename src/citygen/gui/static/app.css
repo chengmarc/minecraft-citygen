@@ -55,7 +55,6 @@ h2, h3, p { margin: 0; }
   height: 18px;
   background: currentColor;
   -webkit-mask: var(--icon) center / contain no-repeat;
-  mask: var(--icon) center / contain no-repeat;
 }
 .icon-extract { --icon: url(/icons/extract.svg); }
 .icon-check { --icon: url(/icons/check.svg); }
@@ -121,15 +120,14 @@ h2, h3, p { margin: 0; }
   overflow: hidden;
   pointer-events: none;
   -webkit-mask: linear-gradient(to right, transparent, #000 30%, #000 85%, transparent);
-  mask: linear-gradient(to right, transparent, #000 30%, #000 85%, transparent);
 }
-/* A pixel cloud, 8px pixels, drawn as one shape (cloud.svg): built from separate squares, the seams between them
+/* A pixel cloud, 8px pixels, drawn as one shape (../../../shared/cloud.svg): built from separate squares, the seams between them
    showed whenever a cloud sat between whole pixels or was scaled. */
 .cloud {
   position: absolute;
   width: 72px;
   height: 24px;
-  background: url(/cloud.svg) center / 100% 100% no-repeat;
+  background: url(/shared/cloud.svg) center / 100% 100% no-repeat;
   animation: drift 30s linear infinite;
 }
 /* Each at its own height, size and speed, and part-way through its crossing, so they never move in step. */
@@ -166,9 +164,8 @@ h2, h3, p { margin: 0; }
 .step-text small { font-size: 12px; opacity: 0.75; }
 .step[aria-selected="true"] .step-text b { color: var(--accent-text); }
 
+.step-num, .area-mark, .error-mark { flex: none; display: grid; place-items: center; }
 .step-num {
-  display: grid;
-  place-items: center;
   width: 26px;
   height: 26px;
   border-radius: 8px;
@@ -186,7 +183,6 @@ h2, h3, p { margin: 0; }
   inset: 0;
   background: var(--accent);
   -webkit-mask: url(/icons/check.svg) center / 16px no-repeat;
-  mask: url(/icons/check.svg) center / 16px no-repeat;
 }
 .step[aria-selected="true"].done .step-num { background: var(--accent); }
 .step[aria-selected="true"].done .step-num::after { background: #fff; }
@@ -208,6 +204,13 @@ h2, h3, p { margin: 0; }
 
 .stage { position: relative; flex: 1; min-height: 0; display: flex; gap: 12px; }
 
+/* A panel on the dock: an area's card, or a group of the form's settings. */
+.area-card, fieldset {
+  border-radius: var(--radius-md);
+  background: var(--surface-panel);
+  box-shadow: var(--lift), 0 0 0 1px rgba(74, 52, 30, 0.06), var(--shadow-sm);
+}
+
 /* --- The dock: a tab's settings and actions. Its runs show in the ground strip along the window's bottom. */
 .dock {
   display: flex;
@@ -221,13 +224,13 @@ h2, h3, p { margin: 0; }
 .dock-row { display: flex; align-items: flex-end; gap: 12px; }
 .dock-row .spacer { flex: 1; }
 /* While a city is built, what would make it another one waits. */
-.dock.held :is(.select-field, .disclosure, .advanced, .areas) { opacity: 0.45; }
+.dock.held :is(.selectors .field, .disclosure, .advanced, .areas) { opacity: 0.45; }
 
 /* Fields: the label above its control. */
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.field label, .selectors label { color: var(--muted); font-size: 12px; font-weight: 600; }
+.field label { color: var(--muted); font-size: 12px; font-weight: 600; }
 .selectors { display: contents; }
-.select-field { display: flex; flex-direction: column; gap: 5px; }
+.selectors .field { min-width: auto; }
 
 select, input[type="text"] {
   height: 38px;
@@ -250,7 +253,6 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 .world-field { flex: 0 1 200px; }
 .world-field input { width: 100%; text-overflow: ellipsis; }
 #source-version, #target-version { width: 120px; font-variant-numeric: tabular-nums; }
-
 
 /* --- Buttons: the big ones all grass, one style; the smaller ones secondary, in the window's own colours. */
 .btn {
@@ -321,17 +323,12 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
   align-items: center;
   gap: 0 10px;
   padding: 12px 12px 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--surface-panel);
-  box-shadow: var(--lift), 0 0 0 1px rgba(74, 52, 30, 0.06), var(--shadow-sm);
 }
 .area-card h3 { grid-area: name; align-self: end; font: 650 14px var(--font-display); }
 .area-state { grid-area: state; align-self: start; color: var(--muted); font-size: 12px; font-weight: 600; }
 .area-card .btn { grid-area: button; }
 .area-mark {
   grid-area: mark;
-  display: grid;
-  place-items: center;
   width: 22px;
   height: 22px;
   border: 2px solid var(--border-strong);
@@ -359,8 +356,10 @@ dialog h2 { font: 650 17px var(--font-display); letter-spacing: -0.01em; }
 
 .dialog-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
+/* The region map and the list of worlds: a heading, what's to choose from, and the buttons under it. */
+:is(.region-dialog, .worlds-dialog)[open] { display: flex; flex-direction: column; }
+:is(.region-dialog, .worlds-dialog) .dialog-foot { padding: 14px 20px 18px; }
 .region-dialog { width: min(1040px, 94vw); height: min(760px, 92vh); }
-.region-dialog[open] { display: flex; flex-direction: column; }
 .dialog-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 18px 20px 12px; }
 .hints { color: var(--muted); font-size: 12px; }
 .hints .dot { margin: 0 8px; }
@@ -379,11 +378,8 @@ kbd {
 .foot-info:has(.runbar.active) > .status { display: none; }   /* drawing: the run bar in its place */
 .map-run { margin-right: 12px; }
 .map-run .status { font-size: 12px; }
-.region-dialog .dialog-foot { padding: 14px 20px 18px; }
 
 .worlds-dialog { width: min(640px, 94vw); height: min(560px, 92vh); }
-.worlds-dialog[open] { display: flex; flex-direction: column; }
-.worlds-dialog .dialog-foot { padding: 14px 20px 18px; }
 .worlds-dialog .foot-info { display: flex; align-items: center; gap: 8px; }
 .worlds-dialog:not(.searching) .spinner { display: none; }
 .world-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 20px; }
@@ -398,10 +394,7 @@ kbd {
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
-  color: var(--text);
-  font: inherit;
   text-align: left;
-  cursor: pointer;
 }
 .world-row:hover, .world-row:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
 .world-icon { grid-area: icon; width: 48px; height: 48px; border-radius: var(--radius-sm); }
@@ -411,14 +404,11 @@ span.world-icon { background: var(--surface-muted); }   /* no icon; behind one, 
 .world-path-line { grid-area: path; direction: rtl; text-align: left; color: var(--muted); font-size: 12px; }   /* rtl: cut at its start */
 .world-name, .world-path-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.error-dialog { display: none; max-width: 460px; }
+.error-dialog { max-width: 460px; }
 .error-dialog[open] { display: flex; gap: 14px; padding: 20px 22px 18px; }
 .error-dialog h2 { margin-bottom: 6px; }
 .error-dialog p { margin-bottom: 18px; color: var(--text-soft); white-space: pre-wrap; user-select: text; }
 .error-mark {
-  flex: none;
-  display: grid;
-  place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 50%;

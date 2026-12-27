@@ -8,8 +8,7 @@ import tempfile
 from pathlib import Path
 
 APP_NAME = "MC CityGen"
-SOURCE_ROOT = str(Path(__file__).resolve().parents[1])  # src/, which holds the citygen package and the app icon
-_REQUIRED_PACKAGE_DIRS = ("citygen",)
+_SOURCE_ROOT = str(Path(__file__).resolve().parents[1])  # src/, which holds the citygen package and the app icon
 _REPO_MARKERS = (".git", "pyproject.toml")
 
 
@@ -17,23 +16,10 @@ def _norm(path: os.PathLike[str] | str) -> str:
     return os.path.normpath(str(path))
 
 
-def _resource_root() -> str:
-    base = getattr(sys, "_MEIPASS", None)
-    if base:
-        return _norm(base)
-    return _norm(SOURCE_ROOT)
-
-
-def _repo_checkout_root(path: str) -> str:
-    package_root = Path(path).resolve()
-    if not all((package_root / name).is_dir() for name in _REQUIRED_PACKAGE_DIRS):
-        return ""
-    if any((package_root / marker).exists() for marker in _REPO_MARKERS):
-        return _norm(package_root)
-    parent = package_root.parent
-    if any((parent / marker).exists() for marker in _REPO_MARKERS):
-        return _norm(parent)
-    return ""
+def _checkout_root(source_root: str) -> str:
+    """The repo that ``source_root`` is the src/ of, or '' for an installed copy."""
+    parent = Path(source_root).resolve().parent
+    return _norm(parent) if any((parent / marker).exists() for marker in _REPO_MARKERS) else ""
 
 
 def _user_data_root() -> str:
@@ -104,20 +90,17 @@ def _frozen_app_root() -> str:
 def _app_root() -> str:
     if getattr(sys, "frozen", False):
         return _frozen_app_root()
-    repo_root = _repo_checkout_root(SOURCE_ROOT)
-    if repo_root:
-        return repo_root
-    return _user_data_root()
+    return _checkout_root(_SOURCE_ROOT) or _user_data_root()
 
 
 def _app_data() -> str:
     """Everything the app writes: beside the installed app or in the user's data folder; from a checkout, in the package,
     where git ignores it."""
-    in_checkout = not getattr(sys, "frozen", False) and _repo_checkout_root(SOURCE_ROOT)
-    return str(Path(SOURCE_ROOT) / "citygen" / "appdata" if in_checkout else Path(ROOT) / "appdata")
+    in_checkout = not getattr(sys, "frozen", False) and _checkout_root(_SOURCE_ROOT)
+    return str(Path(_SOURCE_ROOT) / "citygen" / "appdata" if in_checkout else Path(ROOT) / "appdata")
 
 
-RESOURCE_ROOT = _resource_root()
+RESOURCE_ROOT = _norm(getattr(sys, "_MEIPASS", _SOURCE_ROOT))
 ROOT = _app_root()
 DATA = str(Path(RESOURCE_ROOT) / "citygen" / "data")  # what ships with the app: the sample world, block colours
 # The window icon: an .ico the release build renders from src/shared/app-icon.svg and bundles beside the app; from a
@@ -206,24 +189,22 @@ CONTACT_SHEETS = {
     "landmarks": str(Path(BUILDS_RENDERS) / "_landmarks.png"),
 }
 
-CITY_SCHEM = _data_dir("build", "schem")
-CITY_RENDERS = _data_dir("build", "renders")
+_CITY_SCHEM = _data_dir("build", "schem")
+_CITY_RENDERS = _data_dir("build", "renders")
 CITY_SCENE = _data_dir("build", "scene")  # what the Build tab puts up while it runs: the pieces' pictures and the plan
 
 # Standalone MC worlds exported from the final city (one folder per seed).
 SAVES = _data_dir("worlds")
 LEGACY_SAVES = _data_dir("05_world")  # where they were until 2.1.0: only what couldn't be moved is still there
-EXPORTED_WORLD_NAME = f"{APP_NAME} World"
+_EXPORTED_WORLD_NAME = f"{APP_NAME} World"
 
 # Cached top-down world renders for the GUI region selector.
 WORLD_PREVIEW_CACHE = _data_dir("extract", "map")
 
-COLOR_RENDER_CSV = str(Path(DATA) / "color_render.csv")
-
 
 # Per-seed artifacts: every stage and the GUI derive these names from here.
 def city_schem_path(seed) -> str:
-    return str(Path(CITY_SCHEM) / f"seed_{seed}.schem")
+    return str(Path(_CITY_SCHEM) / f"seed_{seed}.schem")
 
 
 def city_scene_path(seed) -> str:
@@ -231,11 +212,11 @@ def city_scene_path(seed) -> str:
 
 
 def city_render_path(seed) -> str:
-    return str(Path(CITY_RENDERS) / f"seed_{seed}.png")
+    return str(Path(_CITY_RENDERS) / f"seed_{seed}.png")
 
 
 def exported_world_name(seed) -> str:
-    return f"{EXPORTED_WORLD_NAME} {seed}"
+    return f"{_EXPORTED_WORLD_NAME} {seed}"
 
 
 def exported_world_path(seed) -> str:

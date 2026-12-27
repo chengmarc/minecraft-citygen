@@ -26,12 +26,11 @@ class Api:
         self._extract = ExtractTab(
             self._settings, self._runner, emit, pick_folder=pick_folder, thread_factory=thread_factory,
         )
-        self._algo = BuildTab(self._settings, self._runner, world_path=self._extract.world_path)
+        self._build = BuildTab(self._settings, self._runner, emit, world_path=self._extract.world_path)
 
     def _gates(self):
-        """Whether each tab's run can start: Extract needs a world and its areas, the others the extracted assets."""
-        assets = files.extracted_assets_ready()
-        return {"extract": self._extract.ready(), "build": assets}
+        """Whether each tab's run can start: Extract needs a world and its areas, Build the extracted assets."""
+        return {"extract": self._extract.ready(), "build": files.extracted_assets_ready()}
 
     def _extraction(self):
         return {"extraction": self._extract.view(), "gates": self._gates()}
@@ -40,7 +39,7 @@ class Api:
 
     def bootstrap(self):
         return {
-            "algo": self._algo.state(),
+            "algo": self._build.state(),
             "form": form_spec(),
             "sheets": self._extract.sheets(),
             "language": (self._settings.get("language") or {}).get("code"),   # None: the page follows the system's
@@ -54,16 +53,16 @@ class Api:
     # Build
 
     def save_algo(self, state):
-        self._algo.save(state)
+        self._build.save(state)
 
     def show_city(self, state, fresh):
-        return self._algo.show_city(state, fresh)
+        return self._build.show_city(state, fresh)
 
     def run_build(self, state):
-        return self._algo.run_build(state)
+        return self._build.run_build(state)
 
     def show_world(self):
-        return self._algo.show_world()
+        return self._build.show_world()
 
     # Extract
 

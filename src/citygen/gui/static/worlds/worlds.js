@@ -11,7 +11,6 @@ class WorldList {
     this.list = $(".world-list", dialog);
     this.status = $(".status", dialog);
     this.search = 0;   // which search the events belong to: a closed list's are over
-    $('[data-action="cancel"]', dialog).addEventListener("click", () => dialog.close());
     $('[data-action="folder"]', dialog).addEventListener("click", async () => {
       const answer = await api.browse_world();
       if (answer.worlds) this.show(answer.worlds);
@@ -64,31 +63,14 @@ class WorldList {
 
   /** A world to choose, with ``note`` in place of when it was played and where it is. */
   row({ path, name, version, played, icon }, note = "") {
-    const row = document.createElement("button");
-    row.type = "button";
-    row.className = "world-row";
-    row.dataset.played = played;
-    row.title = path;
-    const picture = document.createElement(icon ? "img" : "span");
-    picture.className = "world-icon";
-    if (icon) Object.assign(picture, { src: icon, alt: "" });
-    const part = (className, text) => {
-      const element = document.createElement("span");
-      element.className = className;
-      element.textContent = text;
-      return element;
-    };
-    const place = part("world-path-line", "");   // its start is what's cut when it's long (app.css)
-    const whole = document.createElement("bdi");
-    whole.dir = "ltr";
-    whole.textContent = note || path;
-    place.append(whole);
+    const part = (className, ...children) => make("span", { className }, ...children);
     const date = played && !note ? new Date(played).toLocaleDateString(document.documentElement.lang, { dateStyle: "medium" }) : "";
-    row.append(
-      picture,
+    const row = make(
+      "button", { type: "button", className: "world-row", title: path, data: { played } },
+      icon ? make("img", { className: "world-icon", src: icon, alt: "" }) : part("world-icon"),
       part("world-name", name),
       part("world-facts", [version, date && fill(TEXT.page.worlds.played, { date })].filter(Boolean).join(" · ")),
-      place,
+      part("world-path-line", make("bdi", { dir: "ltr" }, note || path)),   // its start is what's cut when it's long (app.css)
     );
     row.addEventListener("click", async () => this.answer(await this.api.choose_world(path)));
     return row;

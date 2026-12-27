@@ -17,7 +17,7 @@ from citygen.paths import (
     BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_RENDERS,
     WORLD_PREVIEW_CACHE,
 )
-from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS
+from citygen.settings import Area, SAMPLE_AREAS
 from citygen.tools.world_reader import (
     detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES, resolve_region_dir,
 )
@@ -26,19 +26,19 @@ from citygen.tools.world_reader import (
 # --- Settings: source world, sample areas, and the version stamp
 
 # Sentinel meaning "no explicit paste target chosen" in the selector.
-AUTO_VERSION = "auto"
+_AUTO_VERSION = "auto"
 
 
-def default_extraction_tab_config():
+def default_extraction():
     return {
         "world_path": DEFAULT_WORLD,
-        "target_version": AUTO_VERSION,
+        "target_version": _AUTO_VERSION,
         **{key: {"start": list(start), "end": list(end)} for key, (start, end) in SAMPLE_AREAS.items()},
     }
 
 
-def version_selector_items(min_data_version):
-    """The paste-target dropdown's values, newest first after ``AUTO_VERSION`` (which the page words).
+def _version_selector_items(min_data_version):
+    """The paste-target dropdown's values, newest first after ``_AUTO_VERSION`` (which the page words).
 
     Indicator only: it lists the MC versions the output can be pasted into
     -- the source version and newer -- so the user can confirm the target. It
@@ -46,7 +46,7 @@ def version_selector_items(min_data_version):
     world_reader.source_data_version). When min_data_version is given, only versions at
     or above it are listed.
     """
-    return [AUTO_VERSION] + [
+    return [_AUTO_VERSION] + [
         name
         for dv, name in sorted(RELEASE_NAMES.items(), reverse=True)
         if min_data_version is None or dv >= min_data_version
@@ -55,7 +55,7 @@ def version_selector_items(min_data_version):
 
 # --- The tab
 
-AREAS = tuple(SAMPLE_AREAS)   # road, house, landmark
+_AREAS = tuple(SAMPLE_AREAS)   # road, house, landmark
 
 # Extract's reports are coalesced into this many buckets per step, so the page isn't sent events that don't move its bar.
 PROGRESS_BUCKETS = 100
@@ -64,18 +64,14 @@ PROGRESS_BUCKETS = 100
 def coalesce(report):
     """Extract's ``report(step, completed, total)``, dropping the reports that wouldn't move the bar but keeping each
     step's completion."""
-    last_key = None
+    last = None
 
     def on_progress(step, completed, total):
-        nonlocal last_key
-        total_i = max(int(total), 1)
-        completed_i = max(0, min(int(completed), total_i))
-        bucket = PROGRESS_BUCKETS if completed_i >= total_i else int((completed_i * PROGRESS_BUCKETS) / total_i)
-        key = (step, total_i, bucket)
-        if key == last_key:
-            return
-        last_key = key
-        report(step, completed_i, total_i)
+        nonlocal last
+        reached = step, total, completed * PROGRESS_BUCKETS // total
+        if reached != last:
+            last = reached
+            report(step, completed, total)
 
     return on_progress
 
@@ -106,13 +102,13 @@ def _extraction_stamp(saved):
         "app": as_it_is(sys.executable if getattr(sys, "frozen", False) else step1_extract.__file__),
         "world": world,
         "regions": [as_it_is(path) for path in regions],
-        "areas": {key: saved.get(key) for key in AREAS},
+        "areas": {key: saved.get(key) for key in _AREAS},
     }
 
 
 def extraction_is_current():
     """Whether the pieces in ``appdata/``, from an earlier launch, are what extracting again would make."""
-    saved = files.load_saved_gui_config().get("extraction") or default_extraction_tab_config()
+    saved = files.load_settings().get("extraction") or default_extraction()
     try:
         with open(EXTRACTION_STAMP, encoding="utf-8") as fh:
             return files.extracted_assets_ready() and json.load(fh) == _extraction_stamp(saved)
@@ -135,7 +131,7 @@ class ExtractTab:
         self._search = None   # the search for worlds under way, by the page's number for it
 
     def _saved(self):
-        return self._settings.get("extraction") or default_extraction_tab_config()
+        return self._settings.get("extraction") or default_extraction()
 
     def _save(self, state):
         self._settings.set("extraction", state)
@@ -150,17 +146,17 @@ class ExtractTab:
 
     def ready(self):
         saved = self._saved()
-        return self.world_ready() and all(_area_pair(saved.get(key)) for key in AREAS)
+        return self.world_ready() and all(_area_pair(saved.get(key)) for key in _AREAS)
 
     def view(self):
         """The tab as the page draws it: the saved state plus what's derived from the world."""
         saved = self._saved()
         path = self.world_path()
         version = detect_world_data_version(path) if path else None
-        versions = version_selector_items(version)
-        target = saved.get("target_version", AUTO_VERSION)
+        versions = _version_selector_items(version)
+        target = saved.get("target_version", _AUTO_VERSION)
         if target not in versions:
-            target = AUTO_VERSION
+            target = _AUTO_VERSION
         return {
             "worldPath": path,
             "worldName": worlds.world_name(path),
@@ -169,7 +165,7 @@ class ExtractTab:
             "sourceVersion": release_name_for(version) if version is not None else "",
             "versions": versions,
             "targetVersion": target,
-            "areas": {key: _area_pair(saved.get(key)) is not None for key in AREAS},   # whether each is chosen
+            "areas": {key: _area_pair(saved.get(key)) is not None for key in _AREAS},   # whether each is chosen
         }
 
     def sheets(self):
@@ -228,16 +224,16 @@ class ExtractTab:
         """
         if not has_region_files(folder):
             return {"warning": {"code": "not_a_world", "detail": folder}}
-        saved, sample = self._saved(), default_extraction_tab_config()
+        saved, sample = self._saved(), default_extraction()
         is_sample = worlds.same_folder(folder, DEFAULT_WORLD)
         if worlds.same_folder(folder, self.world_path()) and (
-            not is_sample or all(saved.get(key) == sample[key] for key in AREAS)
+            not is_sample or all(saved.get(key) == sample[key] for key in _AREAS)
         ):
             return {}
         if is_sample:
             state = sample
         else:
-            state = {**saved, "world_path": folder, **{key: {"start": None, "end": None} for key in AREAS}}
+            state = {**saved, "world_path": folder, **{key: {"start": None, "end": None} for key in _AREAS}}
         self._save(state)
         files.clear_pipeline_artifacts()
         return {"changed": True}
@@ -264,11 +260,8 @@ class ExtractTab:
 
     def area_bounds(self, key):
         """The area the region map opens on: the saved selection, or the default sample area."""
-        pair = _area_pair(self._saved().get(key))
-        if pair is None:
-            default = default_extraction_tab_config()[key]
-            pair = tuple(default["start"]), tuple(default["end"])
-        return {"start": list(pair[0]), "end": list(pair[1])}
+        start, end = _area_pair(self._saved().get(key)) or SAMPLE_AREAS[key]
+        return {"start": list(start), "end": list(end)}
 
     def set_area(self, key, start, end):
         self._save({**self._saved(), key: {"start": [int(v) for v in start], "end": [int(v) for v in end]}})
@@ -284,7 +277,7 @@ class ExtractTab:
 
         def on_progress(done, total):
             nonlocal drawn
-            drawn = done / total if total else 1.0
+            drawn = done / total
             self._emit("worldMap", {"completed": done, "total": total})
 
         def on_partial(path, meta):
@@ -308,15 +301,11 @@ class ExtractTab:
         if self._runner.is_running("extract"):
             return {"error": {"code": "running"}}
         saved = self._saved()
-        pairs = {key: _area_pair(saved.get(key)) for key in AREAS}
+        pairs = {key: _area_pair(saved.get(key)) for key in _AREAS}
         if not self.world_ready() or not all(pairs.values()):
             return {"error": {"code": "areas_missing"}}
         save = self.world_path()
-        road_box = BlockRegion.from_xyz_pair(*pairs["road"])
-        build_types = (
-            BuildRegion(1, BlockRegion.from_xyz_pair(*pairs["house"])),
-            BuildRegion(2, BlockRegion.from_xyz_pair(*pairs["landmark"])),
-        )
+        areas = {key: Area.between(*pair) for key, pair in pairs.items()}
 
         # Each piece's render is saved as <its name>.png before its progress names it: shown as it lands.
         renders = {
@@ -332,12 +321,12 @@ class ExtractTab:
                     viewer, folder = renders[step]
                     piece = Path(folder) / f"{detail}.png"
                     if piece.is_file():
-                        self._runner.piece("extract", viewer, int(completed), image(piece))
+                        self._emit("piece", {"viewer": viewer, "index": completed, **image(piece)})
                 coalesced(step, completed, total)
 
             stamp = _extraction_stamp(saved)
             Path(EXTRACTION_STAMP).unlink(missing_ok=True)
-            step1_extract.run(save, road_box, build_types, on_progress)
+            step1_extract.run(save, areas, on_progress)
             os.makedirs(os.path.dirname(EXTRACTION_STAMP), exist_ok=True)
             with open(EXTRACTION_STAMP, "w", encoding="utf-8") as fh:
                 json.dump(stamp, fh)

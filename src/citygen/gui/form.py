@@ -16,51 +16,22 @@ class ConfigError(ValueError):
     """A knob's value is invalid. Its message is the knob's name, which the page words."""
 
 
-# Every knob, in the order the form's values are kept.
-KNOBS = [
-    "FINE",
-    "GAP_MIXED",
-    "GAP_BIG",
-    "PAD_BIG",
-    "GAP_SMALL",
-    "PAD_SMALL",
-    "N_BIG_CORNERS",
-    "N_BIG_TEES",
-    "N_SMALL_CORNERS",
-    "N_SMALL_TEES",
-    "BANNED_BUILDINGS",
-    "TYPE1_TOP_FIT_CHOICES",
-    "LANDMARK_SPACING",
-]
-
 # The header's selectors: knobs chosen from a few values, which the language files name.
 SELECTOR_OPTIONS = {
     "FINE": ("40", "60", "80", "100", "120"),
     "GAP_MIXED": ("3", "4", "5", "6", "7"),
 }
 
-# The advanced panel's groups, by code; it builds fields only for grouped knobs.
-GROUPS = [
-    ("spacing", ["GAP_BIG", "PAD_BIG", "GAP_SMALL", "PAD_SMALL"]),
-    ("shape", ["N_BIG_CORNERS", "N_BIG_TEES", "N_SMALL_CORNERS", "N_SMALL_TEES"]),
-    ("buildings", ["TYPE1_TOP_FIT_CHOICES", "LANDMARK_SPACING", "BANNED_BUILDINGS"]),
-]
-
-SLIDER_RANGES = {
-    "GAP_BIG": (2, 10),
-    "GAP_SMALL": (2, 10),
-    "PAD_BIG": (2, 10),
-    "PAD_SMALL": (2, 10),
-    "N_BIG_CORNERS": (0, 10),
-    "N_SMALL_CORNERS": (0, 10),
-    "N_BIG_TEES": (0, 10),
-    "N_SMALL_TEES": (0, 10),
-    "TYPE1_TOP_FIT_CHOICES": (1, 10),
-    "LANDMARK_SPACING": (1, 10),
+# The advanced panel's groups, by code, and each one's knobs: a slider's least and most, or None for one typed as text,
+# a comma-separated set, which becomes a ``frozenset`` field.
+GROUPS = {
+    "spacing": {"GAP_BIG": (2, 10), "PAD_BIG": (2, 10), "GAP_SMALL": (2, 10), "PAD_SMALL": (2, 10)},
+    "shape": {"N_BIG_CORNERS": (0, 10), "N_BIG_TEES": (0, 10), "N_SMALL_CORNERS": (0, 10), "N_SMALL_TEES": (0, 10)},
+    "buildings": {"TYPE1_TOP_FIT_CHOICES": (1, 10), "LANDMARK_SPACING": (1, 10), "BANNED_BUILDINGS": None},
 }
 
-# Knobs typed as text: a comma-separated set, which becomes a ``frozenset`` field.
-SET_KNOBS = {"BANNED_BUILDINGS"}
+_FIELDS = {name: span for fields in GROUPS.values() for name, span in fields.items()}
+KNOBS = [*SELECTOR_OPTIONS, *_FIELDS]
 
 
 def _default(name):
@@ -87,7 +58,7 @@ def build_algo(values):
     knobs = {}
     for name in KNOBS:
         value = values[name]
-        if name in SET_KNOBS:
+        if name in _FIELDS and _FIELDS[name] is None:
             knobs[name.lower()] = frozenset(part.strip() for part in value.replace(";", ",").split(",") if part.strip())
             continue
         if name in SELECTOR_OPTIONS and value not in SELECTOR_OPTIONS[name]:
@@ -107,13 +78,14 @@ def default_state():
 def form_spec():
     """The form the page builds: the header's selectors and the advanced panel's groups."""
 
-    def field(name):
-        if name in SET_KNOBS:
+    def field(name, span):
+        if span is None:
             return {"name": name, "kind": "text"}
-        minimum, maximum = SLIDER_RANGES[name]
-        return {"name": name, "kind": "slider", "min": minimum, "max": maximum}
+        return {"name": name, "kind": "slider", "min": span[0], "max": span[1]}
 
     return {
         "selectors": [{"name": name, "options": list(options)} for name, options in SELECTOR_OPTIONS.items()],
-        "groups": [{"code": code, "fields": [field(name) for name in names]} for code, names in GROUPS],
+        "groups": [
+            {"code": code, "fields": [field(*knob) for knob in fields.items()]} for code, fields in GROUPS.items()
+        ],
     }

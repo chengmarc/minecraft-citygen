@@ -1,133 +1,75 @@
 """Core generation engine: road networks, city layout, isometric rendering."""
-import random
 import unittest
 
 import numpy as np
 
+from citygen.core.city_layout import plan_city
+from citygen.core.road_network import gen_networks, RoadNetwork
 from citygen.settings import Algo
-from citygen.core import city_layout as C
-from citygen.core import road_network as R
-from citygen.tools.render_isometric import render_grid_visible_iso
-
-
-def _network_snapshot(net):
-    return {key: sorted(net[key].items() if isinstance(net[key], dict) else net[key]) for key in (
-        "big_rows", "big_cols", "big_rows_ext", "big_cols_ext",
-        "small_rows", "small_cols", "small_rows_ext", "small_cols_ext",
-        "road_cells",
-    )}
+from citygen.tools.render_isometric import IsoScale, render_grid_visible_iso
 
 
 class RoadNetworkTests(unittest.TestCase):
     def test_seeded_generation_is_stable(self):
-        size = R.make_size(40)
-        first = _network_snapshot(R.gen_networks(17, size, Algo()))
-        second = _network_snapshot(R.gen_networks(17, size, Algo()))
-        different = _network_snapshot(R.gen_networks(18, size, Algo()))
-
-        self.assertEqual(first, second)
-        self.assertNotEqual(first, different)
+        self.assertEqual(gen_networks(17, Algo(fine=40)), gen_networks(17, Algo(fine=40)))
+        self.assertNotEqual(gen_networks(17, Algo(fine=40)), gen_networks(18, Algo(fine=40)))
 
     def test_generation_follows_the_algo_argument(self):
-        size = R.make_size(40)
-        default = _network_snapshot(R.gen_networks(17, size, Algo()))
-        sparse = _network_snapshot(R.gen_networks(17, size, Algo(gap_small=10)))
+        default, sparse = gen_networks(17, Algo(fine=40)), gen_networks(17, Algo(fine=40, gap_small=10))
 
-        self.assertNotEqual(default["small_rows"], sparse["small_rows"])
+        self.assertNotEqual(default.small_rows.keys(), sparse.small_rows.keys())
+
+    def test_an_odd_size_is_rounded_down(self):
+        self.assertEqual(gen_networks(17, Algo(fine=41)), gen_networks(17, Algo(fine=40)))
+
+
+def _entry(build_type, *size):
+    return {"type": build_type, "size": list(size)}
+
+
+def _plan(catalog, *, fine=6, avenue=True, **algo):
+    """The placements on an empty ``fine`` x ``fine`` city with one road down its west side."""
+    road = {(0, y) for y in range(fine)}
+    net = RoadNetwork(fine, fine // 2, {}, {}, {}, {}, set(), road if avenue else set(), set(), road)
+    return plan_city(5, net, catalog, Algo(**algo))
 
 
 class CityLayoutTests(unittest.TestCase):
-    def test_generated_placements_validate(self):
-        fine = 6
-        road_cells = {(0, y) for y in range(fine)}
-        lots = C.find_lots(road_cells, fine)
-        catalog = [C.Building("001", 1, 9, 9, {"type": 1})]
+    def test_no_building_is_on_a_road_on_another_or_outside_the_city(self):
+        catalog = {"001": _entry(1, 9, 9), "002": _entry(1, 12, 20), "003": _entry(2, 30, 18), "004": _entry(2, 9, 27)}
+        for seed in range(12):
+            net = gen_networks(seed, Algo(fine=40))
+            placements = plan_city(seed, net, catalog, Algo(fine=40))
+            cells = [cell for placement in placements for cell in placement.rect.cells()]
 
-        placements = C.place_city(
-            road_cells, lots, catalog, fine,
-            rng=random.Random(5), type2_frontage_cells=road_cells,
-        )
+            self.assertGreater(len(placements), 20)
+            self.assertEqual(len(cells), len(set(cells)))
+            self.assertLessEqual(set(cells), {(x, y) for x in range(40) for y in range(40)} - net.road_cells)
 
-        self.assertGreater(len(placements), 0)
-        C.validate_placements(road_cells, placements, fine)
+    def test_a_landmark_is_placed_once_and_a_house_as_often_as_it_fits(self):
+        placed = [placement.building.num for placement in _plan({"001": _entry(1, 9, 9), "010": _entry(2, 9, 9)})]
 
-    def test_validate_placements_rejects_overlaps(self):
-        building = C.Building("001", 1, 9, 9, {"type": 1})
-        placements = [
-            C.CityPlacement(building, "N", C.PlacementRect(1, 1, 1, 1)),
-            C.CityPlacement(building, "S", C.PlacementRect(1, 1, 1, 1)),
-        ]
-        with self.assertRaisesRegex(ValueError, "overlaps"):
-            C.validate_placements(set(), placements, fine=4)
+        self.assertEqual(placed.count("010"), 1)
+        self.assertEqual(placed.count("001"), 5)
 
-    def test_type2_building_places_at_most_once(self):
-        fine = 5
-        road_cells = {(0, y) for y in range(fine)}
-        lots = C.find_lots(road_cells, fine)
-        building = C.Building("010", 2, 9, 9, {"type": 2})
+    def test_a_landmark_needs_an_avenue(self):
+        self.assertEqual(_plan({"010": _entry(2, 9, 9)}, avenue=False), [])
 
-        placements = C.place_city(
-            road_cells,
-            lots,
-            [building],
-            fine,
-            rng=random.Random(5),
-            type2_frontage_cells=road_cells,
-        )
+    def test_landmarks_are_placed_largest_first(self):
+        placements = _plan({"010": _entry(2, 9, 9), "020": _entry(2, 18, 18)}, landmark_spacing=0)
 
-        self.assertEqual(len([p for p in placements if p.building.num == "010"]), 1)
+        self.assertEqual([p.building.num for p in placements], ["020", "010"])
+        self.assertEqual(placements[0].rect, (1, 0, 2, 2))
 
-    def test_type2_buildings_place_largest_first(self):
-        fine = 6
-        road_cells = {(0, y) for y in range(fine)}
-        lots = C.find_lots(road_cells, fine)
-        small = C.Building("010", 2, 9, 9, {"type": 2})
-        large = C.Building("020", 2, 18, 18, {"type": 2})
+    def test_landmarks_keep_their_distance(self):
+        placements = _plan({num: _entry(2, 9, 9) for num in ("010", "011", "012")}, landmark_spacing=3)
 
-        placements = C.place_city(
-            road_cells,
-            lots,
-            [small, large],
-            fine,
-            rng=random.Random(5),
-            type2_frontage_cells=road_cells,
-            algo=Algo(landmark_spacing=0),
-        )
+        self.assertEqual([(p.building.num, p.rect) for p in placements], [("012", (1, 0, 1, 1)), ("011", (1, 3, 1, 1))])
 
-        self.assertEqual([p.building.num for p in placements if p.building.type == 2], ["020", "010"])
-        self.assertEqual(placements[0].rect, C.PlacementRect(1, 0, 2, 2))
+    def test_a_banned_building_is_left_out_however_its_id_is_typed(self):
+        placements = _plan({"001": _entry(1, 9, 9), "002": _entry(1, 9, 9)}, banned_buildings=frozenset({"1"}))
 
-    def test_type2_landmark_spacing_rejects_nearby_placements(self):
-        fine = 5
-        road_cells = {(0, y) for y in range(fine)}
-        lots = C.find_lots(road_cells, fine)
-        catalog = [
-            C.Building("010", 2, 9, 9, {"type": 2}),
-            C.Building("011", 2, 9, 9, {"type": 2}),
-            C.Building("012", 2, 9, 9, {"type": 2}),
-        ]
-
-        placements = C.place_city(
-            road_cells,
-            lots,
-            catalog,
-            fine,
-            rng=random.Random(5),
-            type2_frontage_cells=road_cells,
-            algo=Algo(landmark_spacing=3),
-        )
-
-        type2 = [p for p in placements if p.building.type == 2]
-        self.assertEqual([p.building.num for p in type2], ["012", "011"])
-        self.assertEqual([p.rect for p in type2], [C.PlacementRect(1, 0, 1, 1), C.PlacementRect(1, 3, 1, 1)])
-
-
-    def test_load_catalog_skips_banned_ids_in_any_spelling(self):
-        catalog_meta = {"001": {"type": 1, "size": [9, 9]}, "002": {"type": 1, "size": [9, 9]}}
-
-        buildings = C.load_catalog(catalog_meta, banned_buildings={"1"})
-
-        self.assertEqual([b.num for b in buildings], ["002"])
+        self.assertEqual({p.building.num for p in placements}, {"002"})
 
 
 class IsometricRendererTests(unittest.TestCase):
@@ -136,7 +78,7 @@ class IsometricRendererTests(unittest.TestCase):
         grid = np.zeros((2, 2, 2), dtype=np.int32)
         grid[0, 0, 0] = 1
         grid[0, 1, 0] = 1
-        image = render_grid_visible_iso(grid, inv, tile_w=8, tile_h=4, block_h=4)
+        image = render_grid_visible_iso(grid, inv, IsoScale(8, 4, 4))
 
         self.assertGreater(image.getchannel("A").getextrema()[1], 0)
 
@@ -163,11 +105,12 @@ def test_contact_sheet_is_transparent_between_thumbnails(tmp_path):
 
     from citygen.tools.contact_sheet import write_contact
 
-    thumb = Image.new("RGBA", (20, 20), (200, 40, 40, 255))
-    sheet = write_contact([("a", thumb)], tmp_path / "sheet.png", cols=2, cell_w=60, cell_h=60)
+    Image.new("RGBA", (20, 20), (200, 40, 40, 255)).save(tmp_path / "a.png")
+    write_contact([("a", tmp_path / "a.png")], tmp_path / "sheet.png", lambda _done: None)
 
-    assert sheet.getpixel((sheet.width - 1, sheet.height - 1))[3] == 0   # the empty second cell
-    assert Image.open(tmp_path / "sheet.png").mode == "RGBA"
+    with Image.open(tmp_path / "sheet.png") as sheet:
+        assert sheet.mode == "RGBA"
+        assert sheet.getpixel((sheet.width - 1, sheet.height - 1))[3] == 0   # an empty cell
 
 
 def test_city_render_is_trimmed_to_what_is_drawn_with_its_margin():
