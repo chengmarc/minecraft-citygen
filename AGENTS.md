@@ -7,9 +7,9 @@ A version moves from left to right. Checked on 2026-12-27; update the table at e
 | Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
 |---|---|---|---|
 | GitHub release | 2.2.0 | 2.2.0 | 2.2.0 |
-| Microsoft Store | 2.2.0 | 2.1.0 | 2.1.0 |
+| Microsoft Store | 2.2.0 | 2.2.0 | 2.1.0 |
 
-- The user is submitting 2.2.0 to the Store, with the `dist/` package built and tested on 2026-12-27.
+- 2.2.0 was submitted to the Store on 2026-12-27 and is in certification.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 
