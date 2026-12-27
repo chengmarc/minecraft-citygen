@@ -6,12 +6,13 @@ A version moves from left to right. Checked on 2026-12-27; update the table at e
 
 | Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
 |---|---|---|---|
-| GitHub release | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
-| Microsoft Store | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
+| GitHub release | 2.2.0, built, unreleased | 2.1.0 | 2.1.0 |
+| Microsoft Store | 2.2.0, built, unreleased | 2.1.0 | 2.1.0 |
 
-- What 2.2.0 holds is under `[Unreleased]` in `releasing/CHANGELOG.md`. No 2.2.0 package is built in `dist/` yet.
-- To release it, follow [releasing/README.md](releasing/README.md): date its CHANGELOG section and add
-  `releasing/release-notes/2.2.0.md`.
+- 2.2.0 is in `dist/`, its CHANGELOG section and release notes are dated 2026-12-27, and the packaged app has been run
+  through Extract and Build. If it's released on another day, change both dates.
+- Left, from step 4 of [releasing/README.md](releasing/README.md): try the installer and the Store package, tag, publish,
+  and submit. If the app changes first, build again.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 

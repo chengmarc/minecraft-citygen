@@ -42,6 +42,8 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 
 ```text
 Two steps instead of three: Extract, then Build.
+• Browse lists the MC worlds on this PC, so there's no folder to hunt for.
+• The map of your world draws far faster, for worlds from every version since MC 1.2.
 • The Build tab shows the plan of a city at once, its streets or the whole of it. Press Preview for another.
 • Watch the city go up, piece by piece, while it's built.
 • When it's done, Open world takes you to its folder.

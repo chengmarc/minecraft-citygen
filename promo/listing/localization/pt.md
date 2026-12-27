@@ -42,6 +42,8 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 
 ```text
 Duas etapas em vez de três: Extrair e Construir.
+• Procurar lista os mundos de MC deste PC, sem precisar caçar pastas.
+• O mapa do seu mundo aparece muito mais rápido, para mundos de qualquer versão desde o MC 1.2.
 • A aba Construir mostra na hora a planta de uma cidade, só as ruas ou inteira. Clique em Prévia para ver outra.
 • Veja a cidade subir, peça por peça, enquanto é construída.
 • No fim, Abrir mundo leva você à pasta dela.

@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-27
+
 ### Added
 
 - MC 26.3, 26.4 and 26.4.1 among the versions, and colours for the 143 blocks new since 26.1.2; beds are drawn in their
@@ -83,6 +85,9 @@ The format is based on Keep a Changelog, and versions should match the release v
   order, and once what's the same in every language, which each language's page repeated
 - the Store's screenshots are four, were five: a modern city and a medieval town on the Build tab, and the houses and
   the landmarks on the Extract tab
+
+- the name on the website and GitHub is "MC CityGen - Minecraft City Generator"; the app and its Store listing keep to
+  "MC", and the listing's website is citygen.chengmarc.com, was the GitHub repo
 
 ## [2.1.0] - 2026-10-31
 
