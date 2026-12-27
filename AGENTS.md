@@ -35,7 +35,7 @@ In this order; the first two are the big ones.
 1. **The layering animation in the app.** Done on 2026-12-26: the city goes up on the Build tab as it's built.
 2. **A visual revamp.** Done on 2026-12-27, waiting for the user's look: the pages stand on full-size pictures taken in the
    game (`src/site/photos/`), and the drawn sky, dirt and stone are gone.
-   The first screen is the city going up, over empty land; the second, one building becoming a city.
+   The first screen is the city going up over the skyline; the second, one building becoming a city.
 3. **Links.** Update the Minecraft Forum and Planet Minecraft pages, and make citygen.chengmarc.com the website (home
    page) on the Microsoft Store listing and everywhere else that links to the app.
 4. **Repositioning.** No "Minecraft" in the product name, but the word must be in the short description and the site's
