@@ -83,8 +83,9 @@ h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
 .home .back { object-position: 50% 0; }
 .home::before { background: linear-gradient(rgba(10,28,48,.55), transparent 150px), linear-gradient(0deg, rgba(8,20,34,.82), transparent 130px), linear-gradient(90deg, rgba(8,20,34,.76), rgba(8,20,34,.52) 32%, transparent 58%); }
 .home { overflow: hidden; }
-.home .words { position: relative; z-index: 2; width: min(680px, 48vw); padding: 40px 0 0 var(--edge); }
+.home .words { position: relative; z-index: 2; width: min(820px, 48vw); padding: 40px 0 0 var(--edge); }
 .home h1 { font-size: var(--headline); line-height: .92; }
+:lang(zh) .home h1, :lang(zh) .pitch h2 { word-break: keep-all; overflow-wrap: anywhere; }   /* lines end at the punctuation, not inside a word */
 .home .words p { max-width: 25em; }
 .dock { position: relative; z-index: 2; width: min(600px, 41vw); margin: clamp(24px, 5svh, 52px) 0 auto; padding-left: var(--edge); }
 .dock p { max-width: 34vw; font-weight: 600; line-height: 1.4; }

@@ -70,8 +70,8 @@ discussing direction over a fixed checklist.
 ### The name (to-do 4)
 
 - "CityGen" alone collides with other procedural city generators (t-mw/citygen, Blender's Medieval CityGen, a commercial
-  Citygen). "Minecraft City Generator" is what people search for, so every title has it after the name. The landing
-  page's `h1` and description don't have the phrase yet.
+  Citygen). "Minecraft City Generator" is what people search for, so every title has it after the name, and the
+  landing page's `h1` says "Minecraft city".
 - The edge over the competition is "a whole city from your own buildings": Arnis builds real-world cities, mods like
   Lost Cities fill worlds with ready-made ones, AI generators make single builds from prompts.
 - A "TheoTown Style Minecraft City Generator" appears on Minecraft Forum under the same thread number as this app's
