@@ -1,4 +1,4 @@
-/* The landing page: the city planner, and one building becoming a city. rendered/ is made by
+/* The landing page: the city in the hero, and one building becoming a city. rendered/ is made by
    promo/generator/landing_page.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../shared/city.js, as in
    the app. */
 import { backToFront, CELL, eachCell, planCity } from "./planner.js";
@@ -78,8 +78,7 @@ let seed = 1068557444;
 $("dock").addEventListener("submit", e => { e.preventDefault(); build(seed = newSeed()); });
 for (const id of ["set", "size", "density"]) $(id).addEventListener("change", () => build(seed));
 if (matchMedia("(max-width: 1000px)").matches) $("size").value = 60;   // bigger buildings on a small screen
-/* It loads and goes up once it's about to be seen. */
-new IntersectionObserver(([seen], observer) => { if (seen.isIntersecting) { observer.disconnect(); build(seed); } }, { rootMargin: "0px 0px -15%" }).observe(view.parentNode);
+build(seed);
 
 /* ---------- One building, a whole city ---------- */
 /* One shot: a building stands alone, a tower puts its pieces together and grows to its height, and the camera draws back
