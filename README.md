@@ -21,7 +21,7 @@
 - **Try it locally:** clone the repository, run `python -m pip install -e .`, then
   `pythonw src/citygen/application.pyw`.
 
-## Mark your own buildings
+### Mark your own buildings
 
 1. Build it facing **south**.
 2. Put a **gold block** at the bottom south-east corner and a **diamond block** at the top north-west one.
