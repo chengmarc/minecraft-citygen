@@ -31,7 +31,7 @@ The format is based on Keep a Changelog, and versions should match the release v
   themselves: chunks with no heightmap or a wrong one, as other tools make, were blank or in pieces, and one old or
   damaged chunk kept the whole map from showing. Empty region files far away no longer shrink the world to a speck
 - Extract has one big picture with a switch, like Build: Roads, Houses and Landmarks, was two side by side with the
-  houses and landmarks together
+  houses and landmarks together. The switch shows once there are pieces to switch between
 - extraction does the roads, then the houses, then the landmarks, and its bar has those three steps, was six, and says
   what it's doing on the way
 - the Build bar starts at Buildings, was at Roads and Placement: a build goes on from the plan of the city on show, which

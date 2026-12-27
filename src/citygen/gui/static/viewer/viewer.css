@@ -119,7 +119,9 @@
   background: rgba(255, 255, 255, 0.8);
   box-shadow: var(--shadow-sm);
 }
-.viewer.planned + .plan-switch, .plan-switch.always { display: flex; }
+.viewer.planned + .plan-switch { display: flex; }
+/* Extract's comes with its first piece: once any of its viewers shows something in place of its message. */
+.viewer:has(.viewer-placeholder[hidden]) ~ .plan-switch.pieces { display: flex; }
 .plan-switch button {
   padding: 6px 16px;
   border: 0;
