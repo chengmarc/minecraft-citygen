@@ -1,10 +1,8 @@
-# Store listing — 日本語 (ja-jp)
+# 日本語
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 街づくりの一番大変な作業を、アプリにおまかせ。
 
 MC CityGen は、MC で建てた数軒の建物をお手本に、街全体を自動で作るアプリです。道路を引き、家を並べ、ランドマークを配置するところまで、すべて任せられます。
@@ -27,9 +25,9 @@ MC CityGen は、MC で建てた数軒の建物をお手本に、街全体を自
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 3 ステップが 2 ステップになりました。「取り込み」のあとは「建設」だけです。
 • 「建設」タブを開くと、すぐに街の完成予定図が表示されます。道路だけでも、街全体でも確認できます。「プレビュー」を押すと別の街になります。
 • 建設中は、街が少しずつできあがる様子を見られます。
@@ -38,9 +36,9 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 • 最新の MC バージョンに対応し、新しいブロックの色も追加しました。
 ```
 
-### Product features
+## Product features
 
-```
+```text
 数軒の建物から街全体を自動で生成
 現代風・中世風の素材セットとサンプルワールドが付属
 3 種類のブロックで印を付けるだけで自分の建物を利用可能
@@ -55,44 +53,20 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Apache 2.0 のオープンソース
 ```
 
-### Short description
+## Short description
 
-```
+```text
 MC で建てた数軒の建物をお手本に、街全体を自動で作るアプリです。付属の現代風・中世風セットですぐに試せます。完成した街はワールドとして遊べるほか、.schem でも持ち出せます。Java Edition 26.1.2 以降に対応。オフラインで動作します。
 ```
 
-### Keywords
+## Keywords
 
-```
-街づくり
-都市 自動生成
-建築 自動化
-ワールド生成
-schem
-中世の街
-Java版
+```text
+街づくり · 都市 自動生成 · 建築 自動化 · ワールド生成 · schem · 中世の街 · Java版
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 作った街で遊ぶには MC Java Edition 26.1.2 以降が必要です（アプリの実行には不要です）。
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

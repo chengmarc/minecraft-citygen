@@ -1,10 +1,8 @@
-# Store listing — Français (fr-fr)
+# Français
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 Vous voulez toute une ville MC sans placer chaque bâtiment à la main ?
 
 Construisez quelques bâtiments dans votre propre monde MC, marquez chacun avec trois blocs et obtenez une ville complète dans leur style : avenues et rues, maisons dans chaque quartier et monuments répartis dans la ville. Ouvrez-la comme un monde prêt à jouer, ou emportez le schematic .schem dans l'un de vos mondes.
@@ -40,9 +38,9 @@ Configuration et limites
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 Deux étapes au lieu de trois : Extraire, puis Construire.
 • L'onglet Construire montre aussitôt le plan d'une ville, ses rues ou l'ensemble. Cliquez sur Aperçu pour en voir une autre.
 • Regardez la ville s'élever, pièce par pièce, pendant sa construction.
@@ -51,9 +49,9 @@ Deux étapes au lieu de trois : Extraire, puis Construire.
 • Les dernières versions de MC sont prises en charge, avec des couleurs pour leurs nouveaux blocs.
 ```
 
-### Product features
+## Product features
 
-```
+```text
 Faire naître toute une ville à partir de quelques bâtiments de votre création
 Obtenir des avenues, des rues, des maisons et des monuments déjà disposés
 Commencer tout de suite avec des sets modernes et médiévaux faits main
@@ -69,44 +67,20 @@ Travailler hors ligne, sans compte, sans publicité et sans suivi
 Lire et modifier le code : open source sous Apache 2.0
 ```
 
-### Short description
+## Short description
 
-```
+```text
 Transformez quelques bâtiments de votre monde MC en toute une ville : rues, maisons et monuments à votre style, ou commencez avec les sets moderne et médiéval fournis. Jouez-y comme un monde ou exportez un .schem. Pour Java Edition 26.1.2+. Fonctionne hors ligne.
 ```
 
-### Keywords
+## Keywords
 
-```
-générateur de ville
-ville procédurale
-constructeur de ville
-générateur de schematic
-générateur de monde
-ville médiévale
-Java Edition
+```text
+générateur de ville · ville procédurale · constructeur de ville · générateur de schematic · générateur de monde · ville médiévale · Java Edition
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 MC : Java Edition 26.1.2 ou version ultérieure, pour ouvrir les mondes créés. Inutile pour lancer l'application.
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

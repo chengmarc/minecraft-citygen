@@ -1,10 +1,8 @@
-# Store listing — English (en-us)
+# English
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 Want a whole MC city, without placing every building by hand?
 
 Build a handful of buildings in your own MC world, mark each one with three blocks, and get back a complete city in their style: avenues and streets, houses along every block, and landmarks spaced through it. Open it as a ready-to-play world, or take the .schem schematic into a world of your own.
@@ -40,9 +38,9 @@ Requirements and limits
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 Two steps instead of three: Extract, then Build.
 • The Build tab shows the plan of a city at once, its streets or the whole of it. Press Preview for another.
 • Watch the city go up, piece by piece, while it's built.
@@ -51,9 +49,9 @@ Two steps instead of three: Extract, then Build.
 • The newest MC versions are supported, with colors for their new blocks.
 ```
 
-### Product features
+## Product features
 
-```
+```text
 Grow a whole city from a handful of buildings you make
 Get avenues, streets, houses and landmarks laid out for you
 Start right away with hand-built modern and medieval asset sets
@@ -69,44 +67,20 @@ Work offline, with no account, no ads and no tracking
 Read and change the code: open source under Apache 2.0
 ```
 
-### Short description
+## Short description
 
-```
+```text
 Turn a handful of buildings from your MC world into a whole city: streets, houses and landmarks in your style, or start with the built-in modern and medieval sets. Play it as a world or export a .schem. For Java Edition 26.1.2+. Works offline.
 ```
 
-### Keywords
+## Keywords
 
-```
-city generator
-procedural city
-city builder
-schematic generator
-world generator
-medieval town
-Java Edition
+```text
+city generator · procedural city · city builder · schematic generator · world generator · medieval town · Java Edition
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 MC: Java Edition 26.1.2 or later, to open the worlds it makes. Not needed to run the app.
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

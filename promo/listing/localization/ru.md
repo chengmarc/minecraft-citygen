@@ -1,10 +1,8 @@
-# Store listing — Русский (ru-ru)
+# Русский
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 Постройте несколько зданий в MC, а целый город MC CityGen соберёт за вас.
 
 Строить город вручную долго: дороги, кварталы, сотни домов. Здесь достаточно показать программе несколько своих построек. Она сама проложит проспекты и улицы, застроит кварталы и расставит знаковые здания, а весь город будет выдержан в вашем стиле.
@@ -27,9 +25,9 @@ This language's Store listing, every field that has text, to paste as [SUBMISSIO
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 Теперь два шага вместо трёх: «Импорт» и «Строительство».
 • Вкладка «Строительство» сразу показывает план города: только дороги или всё целиком. Кнопка «Просмотр» покажет другой.
 • Во время строительства видно, как город растёт по частям.
@@ -38,9 +36,9 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 • Поддерживаются новейшие версии MC, добавлены цвета для новых блоков.
 ```
 
-### Product features
+## Product features
 
-```
+```text
 Целый город из нескольких ваших построек
 Два готовых набора зданий и мир-пример в комплекте
 Свои здания можно добавить, отметив их тремя блоками
@@ -55,44 +53,20 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Открытый исходный код (Apache 2.0)
 ```
 
-### Short description
+## Short description
 
-```
+```text
 Постройте несколько зданий в MC, а целый город программа соберёт сама: дороги, кварталы, знаковые здания в вашем стиле. Есть готовые современный и средневековый наборы. Результат можно открыть как мир или сохранить в .schem. Java Edition 26.1.2+. Работает без интернета.
 ```
 
-### Keywords
+## Keywords
 
-```
-генератор городов
-процедурный город
-постройка города
-генератор миров
-schem
-средневековый город
-Java Edition
+```text
+генератор городов · процедурный город · постройка города · генератор миров · schem · средневековый город · Java Edition
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 Чтобы открыть готовый мир, нужна MC: Java Edition 26.1.2 или новее. Для работы самой программы она не нужна.
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

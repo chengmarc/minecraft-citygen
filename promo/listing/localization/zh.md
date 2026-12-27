@@ -1,10 +1,8 @@
-# Store listing — 简体中文 (zh-hans)
+# 简体中文
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 想要一整座 MC 城市，又不想一栋一栋手动摆？
 
 在存档里建几栋建筑，每栋用三个方块做好标记，MC CityGen 就能按这个风格生成一座完整的城市：主干道和街道纵横交错，房屋沿街排列，地标点缀其间。生成后可以直接作为存档打开游玩，也可以导出 .schem 文件，放进自己的世界。
@@ -40,9 +38,9 @@ This language's Store listing, every field that has text, to paste as [SUBMISSIO
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 三步变两步：先提取，再建造。
 • 打开“建造”页就能看到城市的黑白预览，可以只看路网，也可以看整座城市。点击“预览”换一座。
 • 建造时，可以看着城市一块一块建起来。
@@ -51,9 +49,9 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 • 支持最新的 MC 版本，并为新方块补上了颜色。
 ```
 
-### Product features
+## Product features
 
-```
+```text
 用几栋自建建筑生成一整座城市
 自动规划主干道、街道、房屋和地标
 自带现代和中世纪手工素材包，上手即用
@@ -69,44 +67,20 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 基于 Apache 2.0 开源，代码可自由查看和修改
 ```
 
-### Short description
+## Short description
 
-```
+```text
 用几栋自己的建筑生成一整座 MC 城市：街道、房屋、地标都是你的风格，也可以直接用自带的现代和中世纪素材包。可作为存档游玩，也可导出 .schem 文件。适用于 Java 版 26.1.2+，可离线使用。
 ```
 
-### Keywords
+## Keywords
 
-```
-城市生成器
-程序化城市
-城市建造
-schem 生成器
-世界生成器
-中世纪小镇
-Java 版
+```text
+城市生成器 · 程序化城市 · 城市建造 · schem 生成器 · 世界生成器 · 中世纪小镇 · Java 版
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 MC：打开生成的存档需要 Java 版 26.1.2 或更高版本。运行本应用不需要安装 MC。
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

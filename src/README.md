@@ -122,8 +122,8 @@ one, with an **emerald** beside the gold at ground level. An asset with malforme
 a `whole` building; three stacked cuboids with the same footprint are `bottom`/`middle`/`top`, the middle repeating to
 vary height. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
 
-![One-layer convention](../docs/pics/type1.png)
-![Three-layer convention](../docs/pics/type2.png)
+![One-layer convention](site/photos/mark-one.webp)
+![Three-layer convention](site/photos/mark-three.webp)
 
 `appdata/extract/buildings/catalog.json` is the catalog everything after extraction places from
 ([tools/catalog.py](citygen/tools/catalog.py)). Keys are `"001"`, `"002"`, …; each entry has `type` (1 or 2), `size`

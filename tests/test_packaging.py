@@ -72,7 +72,7 @@ def test_msix_manifest_renders_to_valid_xml_with_the_store_identity(monkeypatch)
 
 PROMO = Path(__file__).resolve().parents[1] / "promo"
 GENERATOR = PROMO / "generator"
-LOCALIZATION = PROMO / "listing" / "localization"
+LISTING = PROMO / "listing"
 
 
 def load_render_script():
@@ -94,25 +94,27 @@ def captions():
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
-def field(listing, heading):
-    return re.search(rf"^### {heading}\n+```\n(.*?)\n```", listing, re.S | re.M).group(1)
+def listing_page(code):
+    """The Store listing's text on the page of the language ``code``, by field."""
+    text = (LISTING / "localization" / f"{code}.md").read_text(encoding="utf-8")
+    return dict(re.findall(r"^## ([^\n]+)\n\n```text\n(.*?)\n```", text, re.S | re.M))
 
 
 def test_every_app_language_has_its_listing_and_screenshots():
     render = load_render_script()
 
     assert sorted(render.LANGUAGES) == app_languages()
-    assert sorted(path.stem for path in LOCALIZATION.glob("*.md")) == app_languages()
+    assert sorted(path.stem for path in (LISTING / "localization").glob("*.md")) == app_languages()
     assert sorted(captions()) == app_languages()
     for code in app_languages():
         images = [name for name, *_rest in render.IMAGES if name.startswith(f"{render.STORE}/{code}/")]
-        assert len(images) == 5 + 3, code
+        assert len(images) == 4 + 3, code
 
 
 def test_the_app_icon_png_is_rendered_from_the_svg():
     render = load_render_script()
 
-    assert ("docs/app-icon.png", "logo.html#en.tile.180", 180, 180, 1) in render.IMAGES
+    assert ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1) in render.IMAGES
 
 
 def test_every_language_captions_every_shot():
@@ -125,31 +127,42 @@ def test_every_language_captions_every_shot():
 
 
 def test_each_listing_keeps_to_partner_centers_limits():
-    english = (LOCALIZATION / "en.md").read_text(encoding="utf-8")
-    disclaimer = re.search(r"^NOT AN OFFICIAL.*$", english, re.M).group(0)
-    for path in LOCALIZATION.glob("*.md"):
-        listing = path.read_text(encoding="utf-8")
-        description = field(listing, "Description")
-        features = field(listing, "Product features").splitlines()
-        keywords = field(listing, "Keywords").splitlines()
+    english = listing_page("en")
+    disclaimer = english["Description"].splitlines()[-1]
+    assert disclaimer.startswith("NOT AN OFFICIAL")
+    checklist = (LISTING / "microsoft.md").read_text(encoding="utf-8")
+    assert all(f"\n### {field}\n" in checklist for field in english)
 
-        assert len(description) <= 10_000, path.stem
-        assert description.endswith(disclaimer), path.stem
-        assert len(field(listing, "What's new in this version")) <= 1500, path.stem
-        assert len(field(listing, "Short description")) <= 270, path.stem
-        assert len(features) <= 20 and all(len(feature) <= 200 for feature in features), path.stem
-        assert len(keywords) <= 7 and all(len(keyword) <= 40 for keyword in keywords), path.stem
-        assert sum(len(keyword.split()) for keyword in keywords) <= 21, path.stem
-        assert len(field(listing, "Additional system requirements")) <= 200, path.stem
-        for shared in ("Copyright and trademark info", "Additional license terms", "Developed by"):
-            assert field(listing, shared) == field(english, shared), path.stem
+    for code in app_languages():
+        page = listing_page(code)
+        features = page["Product features"].splitlines()
+        keywords = page["Keywords"].split(" · ")
+
+        assert list(page) == list(english), code
+        assert f"(localization/{code}.md)" in checklist, code
+        assert len(page["Description"]) <= 10_000, code
+        assert page["Description"].endswith(disclaimer), code
+        assert len(page["What's new in this version"]) <= 1500, code
+        assert len(page["Short description"]) <= 270, code
+        assert len(features) <= 20 and all(len(feature) <= 200 for feature in features), code
+        assert len(keywords) <= 7 and all(len(keyword) <= 40 for keyword in keywords), code
+        assert sum(len(keyword.split()) for keyword in keywords) <= 21, code
+        assert len(page["Additional system requirements"]) <= 200, code
+
+
+def test_the_store_listing_names_every_image():
+    render = load_render_script()
+    text = (LISTING / "microsoft.md").read_text(encoding="utf-8")
+
+    for name, *_rest in render.STORE_IMAGES:
+        assert f"\n{name.rsplit('/', 1)[1]}\n" in text, name
 
 
 def test_the_games_name_appears_only_in_the_disclaimer_the_trademark_credit_and_the_repos_address():
-    # The Store has turned down submissions that used it: see SUBMISSION.md.
+    # The Store has turned down submissions that used it: see microsoft.md.
     from citygen.gui import server
 
-    texts = [path.read_text(encoding="utf-8") for path in LOCALIZATION.glob("*.md")]
+    texts = [path.read_text(encoding="utf-8") for path in LISTING.rglob("*.md") if path.name != "PRIVACY.md"]
     texts += [path.read_text(encoding="utf-8") for path in (server.STATIC / "i18n").glob("*.json")]
     texts.append((GENERATOR / "captions.js").read_text(encoding="utf-8"))
 
@@ -171,7 +184,7 @@ def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
     recorded = json.loads((GENERATOR / "scenes.json").read_text(encoding="utf-8"))
 
     assert tuple(SHOTS) == load_render_script().SHOTS
-    assert {name for name, _tab, _height in SHOTS.values()} | set(SETS.values()) == set(recorded)
+    assert {name for name, *_rest in SHOTS.values()} | set(SETS.values()) == set(recorded)
 
 
 def load_replay():
@@ -218,20 +231,25 @@ def test_the_cities_are_not_rebuilt_under_an_open_app(monkeypatch):
         replay_scenes.main(["promo"])
 
 
-def test_the_readme_shows_the_english_screenshots_git_tracks(tmp_path, monkeypatch):
+def test_the_site_has_every_english_screenshot_and_the_first_is_the_readmes_and_the_link_preview(tmp_path):
+    from PIL import Image
+
     render = load_render_script()
-    monkeypatch.setattr(render, "ROOT", tmp_path)
-    english = tmp_path / "en"
-    english.mkdir()
     for number, shot in enumerate(render.SHOTS, 1):
-        (english / f"screenshot-{number}-{shot}.png").write_bytes(shot.encode())
+        Image.new("RGB", (2732, 1536)).save(tmp_path / f"screenshot-{number}-{shot}.png")
 
-    render.copy_readme_screenshots(english, tmp_path / "screenshots")
+    render.save_site_screenshots(tmp_path, tmp_path / "site")
 
-    copied = sorted(path.name for path in (tmp_path / "screenshots").iterdir())
-    assert copied == ["screenshot-1-promo.png"]
-    readme = (PROMO.parent / "README.md").read_text(encoding="utf-8")
-    assert [name for name in copied if f"docs/screenshots/{name}" in readme] == copied
+    saved = sorted(path.name for path in (tmp_path / "site").iterdir())
+    assert saved == sorted(path.name for path in (render.SITE / "screenshots").iterdir())
+    first = f"site/screenshots/{saved[0]}"
+    assert f"src/{first}" in (PROMO.parent / "README.md").read_text(encoding="utf-8")
+    with Image.open(tmp_path / "site" / saved[0]) as image:
+        width, height = image.size
+    for page in ("index.html", "tutorial.html"):
+        text = (render.SITE / page).read_text(encoding="utf-8")
+        assert f'og:image" content="https://citygen.chengmarc.com/{first}"' in text
+        assert f'og:image:width" content="{width}"' in text and f'og:image:height" content="{height}"' in text
 
 
 def load_recorder():

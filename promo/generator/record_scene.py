@@ -1,6 +1,6 @@
 """Record the city the app just built, so it can be built again without the app.
 
-Three cities make the five screenshots: ``promo`` (1, and 4 and 5 from the same seed), ``size`` (2) and ``styles`` (3).
+Two cities make the four screenshots: ``promo`` (1, and the pieces on 3 and 4) and ``styles`` (2).
 Each is kept in scenes.json as what sets it apart from a fresh install: its seed, and any settings, areas or world that
 differ. The same values make the same city: everything random in the pipeline is drawn from the seed.
 
@@ -22,7 +22,7 @@ from citygen.paths import DEFAULT_WORLD, SETTINGS   # noqa: E402
 from citygen.settings import SAMPLE_AREAS   # noqa: E402
 
 SCENES = Path(__file__).with_name("scenes.json")
-NAMES = ("promo", "size", "styles")
+NAMES = ("promo", "styles")
 
 
 def _same_path(first, second):

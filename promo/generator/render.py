@@ -1,20 +1,21 @@
 """Render every designed image of the app, by where it goes:
 
     promo/out/store/microsoft-store/<code>/  uploaded to Partner Center, one folder per language: the logos and the
-                                             screenshots (../listing/SUBMISSION.md says where each goes)
+                                             screenshots (../listing/microsoft.md says where each goes)
     promo/out/social-preview.png             GitHub's social preview, uploaded in the repo's Settings -> Social preview
     promo/out/portfolio.png                  a square tile for the portfolio section of a job profile
-    docs/app-icon.png, docs/screenshots/     what the README shows: the icon, and the first English screenshot
+    src/site/app-icon.png, screenshots/      the icon and the English screenshots, smaller, for the README and the site,
+                                             whose address any post can show them from
 
 They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html) from the app's
-own files: its icon, the pictures in docs/pics/, and its window in each language, which capture_windows.py shoots
+own files: its icon, the pictures in promo/pics/, and its window in each language, which capture_windows.py shoots
 first from the cities replay_scenes.py builds. Uses Microsoft Edge, which comes with Windows, in headless mode.
 
-Git keeps only the README's images. Everything in promo/out/ is uploaded by hand, so it's made again whenever
+Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, so it's made again whenever
 it's needed, and never kept.
 
 Run from the repo root: python promo/generator/render.py
-With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile and the README's
+With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile and the site's
 icon, in a few seconds.
 """
 
@@ -22,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import struct
 import subprocess
 import sys
@@ -35,11 +35,10 @@ EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a runn
 
 # Every image is in every language, with captions.js's words, each in its own folder.
 LANGUAGES = ("en", "de", "es", "fr", "ja", "pt", "ru", "zh")
-SHOTS = ("promo", "size", "styles", "extract", "preview")
+SHOTS = ("promo", "styles", "houses", "landmarks")
 
-# What the README shows: the first screenshot in English, copied where git tracks it.
-README_SCREENSHOTS = ROOT / "docs" / "screenshots"
-README_SHOTS = 1
+SITE = ROOT / "src" / "site"
+SITE_SCREENSHOT = (1600, 900)
 
 # Each image: file (from the repo root), page (with its hash), its size in CSS pixels, and its scale.
 # Partner Center's sizes: screenshots 1366 x 768 or larger, box art 2160 x 2160, poster art 1440 x 2160, tile 300 x 300.
@@ -57,7 +56,7 @@ STORE_IMAGES = [
 OTHER_IMAGES = [
     ("promo/out/social-preview.png", "social.html", 1280, 640, 1),
     ("promo/out/portfolio.png", "portfolio.html", 1080, 1080, 1),
-    ("docs/app-icon.png", "logo.html#en.tile.180", 180, 180, 1),
+    ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1),
 ]
 IMAGES = STORE_IMAGES + OTHER_IMAGES
 # Most bytes a file may have, where a site limits it.
@@ -118,7 +117,7 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-store", action="store_true",
-                        help="only the social preview, the portfolio tile and the README's icon")
+                        help="only the social preview, the portfolio tile and the site's icon")
     no_store = parser.parse_args().no_store
 
     edge = find_edge()
@@ -135,16 +134,20 @@ def main() -> None:
         render(edge, *image)
 
     if not no_store:
-        copy_readme_screenshots(ROOT / STORE / "en", README_SCREENSHOTS)
+        save_site_screenshots(ROOT / STORE / "en", SITE / "screenshots")
 
 
-def copy_readme_screenshots(english: Path, folder: Path) -> None:
-    """Copy the screenshots the README shows from ``english`` into ``folder``."""
+def save_site_screenshots(english: Path, folder: Path) -> None:
+    """Save the screenshots in ``english`` into ``folder``, smaller and as JPEG."""
+    from PIL import Image
+
     folder.mkdir(parents=True, exist_ok=True)
-    for number, shot in enumerate(SHOTS[:README_SHOTS], 1):
-        name = f"screenshot-{number}-{shot}.png"
-        shutil.copyfile(english / name, folder / name)
-        print(f"{(folder / name).relative_to(ROOT).as_posix()}")
+    for number, shot in enumerate(SHOTS, 1):
+        file = folder / f"screenshot-{number}-{shot}.jpg"
+        with Image.open(english / f"{file.stem}.png") as image:
+            image.convert("RGB").resize(SITE_SCREENSHOT, Image.Resampling.LANCZOS).save(
+                file, quality=88, optimize=True, progressive=True)
+        print(f"site/screenshots/{file.name}  {file.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":

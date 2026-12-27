@@ -27,17 +27,17 @@ BUILD = Path(__file__).resolve().parents[2] / "build"
 WINDOWS = BUILD / "windows"
 EDGE_PROFILE = BUILD / "edge-capture"
 
-# Each screenshot: the scene its pictures come from, the tab showing ("plan" is Build before it's built), and the
-# window's height. The width is the app's.
-WIDTH = 1266
+# Each screenshot: the scene its pictures come from, the tab showing, and which pieces Extract's
+# switch is on.
 SHOTS = {
-    "promo": ("promo", "build", 946),
-    "size": ("size", "build", 946),
-    "styles": ("styles", "build", 946),
-    "extract": ("promo", "extract", 846),
-    "preview": ("promo", "plan", 846),
+    "promo": ("promo", "build", "houses"),
+    "styles": ("styles", "build", "houses"),
+    "houses": ("promo", "extract", "houses"),
+    "landmarks": ("promo", "extract", "landmarks"),
 }
+WIDTH, HEIGHT = 1266, 880   # the window, the same on every screenshot; the width is the app's
 TITLE_BAR = 32
+BLANK_BYTES = 200_000   # a window with nothing drawn is far smaller than this, and any real one far larger
 # Stands in for the user's own path, which has no place on a screenshot.
 WORLD_PATH = "C:\\MC\\saves\\CityGen"
 
@@ -105,7 +105,7 @@ STAND_IN = """
       if (!document.body.classList.contains("ready")) return;
       clearInterval(started);
       finish("extract", { roads: PICTURE("roads"), houses: PICTURE("houses"), landmarks: PICTURE("landmarks") });
-      document.querySelector('#extract .plan-switch [data-view="houses"]').click();
+      document.querySelector('#extract .plan-switch [data-view="%(view)s"]').click();
       if ("%(tab)s" === "extract") settle();
       else build();
     }, 20);
@@ -123,10 +123,8 @@ STAND_IN = """
       plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
     });
     while (!document.querySelector(".city-scene .plan.city")) await fetch("/tick");
-    if ("%(tab)s" === "build") {
-      finish("build", { city: PICTURE("city-render") });
-      while (document.querySelector(".city-scene")) await fetch("/tick");
-    }
+    finish("build", { city: PICTURE("city-render") });
+    while (document.querySelector(".city-scene")) await fetch("/tick");
     settle();
   }
   // Edge's clock for the shot skips ahead of a picture being decoded, but stops for a request. So ask, again and again,
@@ -156,8 +154,8 @@ def app(environ, start_response):
         return server.app(environ, start_response)
     query = parse_qs(environ.get("QUERY_STRING", ""))
     shot, language = query["shot"][0], query["language"][0]
-    name, tab, _height = SHOTS[shot]
-    inject = STAND_IN % {"bar": TITLE_BAR, "boot": json.dumps(boot(name, language)), "scene": name, "tab": tab}
+    name, tab, view = SHOTS[shot]
+    inject = STAND_IN % {"bar": TITLE_BAR, "boot": json.dumps(boot(name, language)), "scene": name, "tab": tab, "view": view}
     page = (server.STATIC / "index.html").read_text(encoding="utf-8").replace("</body>", inject + "</body>")
     body = page.encode("utf-8")
     start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body)))])
@@ -181,17 +179,21 @@ def capture(edge, languages):
     try:
         for language in languages:
             (WINDOWS / language).mkdir(parents=True)
-            for shot, (_name, _tab, height) in SHOTS.items():
+            for shot in SHOTS:
                 file = WINDOWS / language / f"{shot}.png"
-                # --virtual-time-budget lets the pictures load and the page settle, without waiting in real time.
-                subprocess.run([
-                    edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={EDGE_PROFILE}",
-                    "--force-device-scale-factor=2", f"--window-size={WIDTH},{height}", "--virtual-time-budget=20000",
-                    "--run-all-compositor-stages-before-draw",
-                    f"--screenshot={file}", f"http://127.0.0.1:{httpd.server_port}/?shot={shot}&language={language}",
-                ], check=False, capture_output=True)
-                if not file.is_file():
-                    raise SystemExit(f"Edge didn't write {file}.")
+                # --virtual-time-budget lets the pictures load and the page settle, without waiting in real time. On a
+                # busy computer Edge can still shoot the page before it has drawn, so a blank window is shot again.
+                for _attempt in range(3):
+                    subprocess.run([
+                        edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={EDGE_PROFILE}",
+                        "--force-device-scale-factor=2", f"--window-size={WIDTH},{HEIGHT}", "--virtual-time-budget=20000",
+                        "--run-all-compositor-stages-before-draw",
+                        f"--screenshot={file}", f"http://127.0.0.1:{httpd.server_port}/?shot={shot}&language={language}",
+                    ], check=False, capture_output=True)
+                    if file.is_file() and file.stat().st_size > BLANK_BYTES:
+                        break
+                else:
+                    raise SystemExit(f"Edge didn't write {file}, or left it blank.")
             print(f"windows/{language}", flush=True)
     finally:
         httpd.shutdown()

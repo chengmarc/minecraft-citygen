@@ -1,10 +1,8 @@
-# Store listing — Português (pt-br)
+# Português
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 Quer uma cidade inteira de MC sem colocar cada construção à mão?
 
 Construa algumas construções no seu próprio mundo de MC, marque cada uma com três blocos e receba uma cidade completa no estilo delas: avenidas e ruas, casas em cada quarteirão e marcos espalhados por ela. Abra como um mundo pronto para jogar ou leve o schematic .schem para um mundo seu.
@@ -40,9 +38,9 @@ Requisitos e limites
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 Duas etapas em vez de três: Extrair e Construir.
 • A aba Construir mostra na hora a planta de uma cidade, só as ruas ou inteira. Clique em Prévia para ver outra.
 • Veja a cidade subir, peça por peça, enquanto é construída.
@@ -51,9 +49,9 @@ Duas etapas em vez de três: Extrair e Construir.
 • Compatível com as versões mais recentes do MC, com cores para os blocos novos.
 ```
 
-### Product features
+## Product features
 
-```
+```text
 Fazer uma cidade inteira crescer a partir de algumas construções suas
 Receber avenidas, ruas, casas e marcos já organizados
 Começar agora com sets modernos e medievais feitos à mão
@@ -69,44 +67,20 @@ Trabalhar offline, sem conta, sem anúncios e sem rastreamento
 Ler e alterar o código: código aberto sob Apache 2.0
 ```
 
-### Short description
+## Short description
 
-```
+```text
 Transforme algumas construções do seu mundo de MC em uma cidade inteira: ruas, casas e marcos no seu estilo, ou comece com os sets moderno e medieval incluídos. Jogue como um mundo ou exporte um .schem. Para Java Edition 26.1.2+. Funciona offline.
 ```
 
-### Keywords
+## Keywords
 
-```
-gerador de cidades
-cidade procedural
-construtor de cidades
-gerador de schematic
-gerador de mundos
-vila medieval
-Java Edition
+```text
+gerador de cidades · cidade procedural · construtor de cidades · gerador de schematic · gerador de mundos · vila medieval · Java Edition
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 MC: Java Edition 26.1.2 ou mais recente, para abrir os mundos criados. Não é necessário para usar o app.
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

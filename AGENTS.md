@@ -59,8 +59,8 @@ prefers discussing direction over a fixed checklist.
   `.facts`, filled by `site.js` in the page's language). Words were matched to the Store listings in
   `promo/listing/localization/`. On `/ja/`, `word-break: auto-phrase`; Russian uses Модерн / Средневек. because the
   full words don't fit the dropdown.
-- `robots.txt` with a `Sitemap:` line, `og:site_name`, a self-hosted link preview (`src/site/og.jpg`, from
-  `docs/screenshots/screenshot-1-promo.png`), and structured data: `WebSite`, `SoftwareApplication` (free, Apache-2.0,
+- `robots.txt` with a `Sitemap:` line, `og:site_name`, a self-hosted link preview (the first of
+  `src/site/screenshots/`), and structured data: `WebSite`, `SoftwareApplication` (free, Apache-2.0,
   download and Store links, author) and the author's `Person`.
 
 ### Waiting for the repositioning (to-do 4)

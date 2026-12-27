@@ -100,16 +100,15 @@ with the GitHub release.
    and the saves folder should open in Explorer. Remove it afterwards with
    `Get-AppxPackage chengmarc.167357377D6E6 | Remove-AppxPackage`.
 4. Upload the `.msix` in a new Partner Center submission. If the app's look or
-   words, or the pictures in `docs/pics/`, changed, re-render the listing images
+   words, or the pictures in `promo/pics/`, changed, re-render the listing images
    first (below).
 
 ### Fill in the Partner Center submission
 
-[`promo/listing/SUBMISSION.md`](../promo/listing/SUBMISSION.md) goes through the
-submission in Partner Center's order, with what's entered once: the properties,
-the wording for the `runFullTrust` restricted capability and the notes for
-certification. Each language's Store listing is its text, such as
-`promo/listing/localization/en.md`, and its images, in `promo/out/store/microsoft-store/en/`.
+[`promo/listing/microsoft.md`](../promo/listing/microsoft.md) has every field in
+Partner Center's order. What's translated is on a page per language, such as
+[`localization/en.md`](../promo/listing/localization/en.md), and the images are in
+`promo/out/store/microsoft-store/`, a folder per language.
 
 ### Re-render the listing images
 
@@ -117,8 +116,8 @@ certification. Each language's Store listing is its text, such as
 python promo/generator/render.py   # about 3 minutes, and 40 seconds more to rebuild the cities
 ```
 
-Three cities make the five screenshots: `promo` (1, 4, 5), `size` (2) and `styles` (3).
-The landing page uses `promo` too, and a fourth, `town`.
+Two cities make the four screenshots: `promo` (1, and the pieces on 3 and 4) and `styles` (2).
+The landing page uses `promo` too, and a third, `town`.
 `promo/generator/scenes.json` keeps each as its seed and whatever differs from a fresh
 install, and `replay_scenes.py` builds them again, pixel for pixel, without the app and
 without exporting a world. To change one, build the city you want in the app, then run
@@ -131,9 +130,8 @@ It shoots the app's real page in each language over those pictures, with
 Microsoft Edge in headless mode (`capture_windows.py`), then draws each language's images
 in `promo/out/store/microsoft-store/<code>/` from `promo/generator/logo.html` (box art, poster art, tile icon) and
 `promo/generator/shots.html` (the screenshots). Git keeps none of these, only
-`scenes.json` and the README's English screenshot, the promo shot, which this command copies into
-`docs/screenshots/`. Every changed screenshot stays in git history, about 3 MB each, so commit them
-for a release, not for every render. Change the captions in
+`scenes.json` and the English screenshots, which this command also saves into `src/site/screenshots/`, as JPEG at
+1600 x 900: the README shows the first, and it's the site's link preview. Change the captions in
 `promo/generator/captions.js`, and the matching claims in
 `promo/listing/localization/` with them.
 
@@ -141,7 +139,7 @@ The same command draws the images uploaded by hand elsewhere, which git doesn't 
 `promo/out/social-preview.png` (from `social.html`; upload it again in the repo's
 Settings → Social preview when it changes) and `promo/out/portfolio.png` (from
 `portfolio.html`, a square tile for a job profile's portfolio). `--no-store` draws just those
-and `docs/app-icon.png`, in a few seconds, without the app's window.
+and `src/site/app-icon.png`, in a few seconds, without the app's window.
 
 ### Update the landing page
 
@@ -165,14 +163,15 @@ python -m http.server -d dist/site   # then open http://localhost:8000 (and /ja/
 | `src/site/site.css`, `site.js` | the page's look, and everything on it that moves |
 | `src/site/tutorial.css`, `langs.js` | what only the tutorial has, over `site.css`; the language menu on both pages |
 | `src/site/i18n.json`, `i18n-tutorial.json` | the pages' words in the app's other languages |
-| `src/site/og.jpg` | the link preview: `docs/screenshots/screenshot-1-promo.png` at 1200 px wide |
+| `src/site/screenshots/`, `app-icon.png` | the English screenshots and the icon, made by `promo/generator/render.py`; the first screenshot is the link preview |
+| `src/site/badges/` | the download, Store and MC badges: SVG for the README and the page, PNG for posts elsewhere |
 | `src/shared/app-icon.svg`, `cloud.svg` | the icon and the clouds in the sky, the app's own |
 | `src/shared/tokens.css` | the colours and shadows, the app's own: the app's window loads the same file |
 | `src/shared/city.js` | how a city goes up, the app's own too: the Build tab and both of the page's animations draw with it |
 | `src/site/planner.js` | the app's city planner again, in JavaScript: the same seed gives the same city. The road tiles come from the app's table, in each set's `rendered/city-*.json` |
 | `src/site/rendered/` | the building sets and pictures, made by `promo/generator/landing_page.py`; never edited by hand |
 | `src/site/blocks/` | the marker blocks and the facing-south block, made by the same script, which leaves the folder standing |
-| `src/site/photos/` | the in-game pictures from `docs/pics/`, made smaller by the same script |
+| `src/site/photos/` | the in-game pictures from `promo/pics/`, made smaller by the same script |
 | `src/site/fonts/` | Big Shoulders Display for headlines, Public Sans for the rest, each with its licence |
 
 **The planner is written twice.** `planner.js` mirrors `road_network.py` and `city_layout.py` in `src/citygen/core/`, and
@@ -180,27 +179,28 @@ the lot fill in `assemble.py`. After changing how the app plans a city, change i
 `tests/test_site_planner.py` compares the two over many seeds, and needs Node.js.
 
 **The pieces are the app's.** After changing the sample world, the block colours, the isometric renderer or
-`docs/pics/ingame*.png` or `type*.png`, make them again, with the app closed, and commit what changed:
+`promo/pics/ingame*.png` or `type*.png`, make them again, with the app closed, and commit what changed:
 
 ```bash
 python promo/generator/landing_page.py   # about a minute; it clears appdata/, like replay_scenes.py
 ```
 
-### Update the pictures in docs/
+### Update the pictures
 
-No script makes `docs/pics/`; each picture was chosen and copied in by hand. The forum post shows the pictures in `docs/`
-from the main branch, by their addresses, so one can't be moved or deleted before the post is edited.
+No script makes `promo/pics/`; each picture was chosen and copied in by hand. The site's smaller copies of them are in
+`src/site/photos/`, which the READMEs show too.
 
-| Pictures | Where they came from | Who shows them, besides the forum post |
+| `promo/pics/` | Where they came from | Who uses them |
 |---|---|---|
 | `modern_iso.png`, `medieval_iso.png` | the build: `appdata/build/renders/seed_<n>.png` | the README; the modern one, `promo/generator/` too |
-| `base.png` | an in-game screenshot | not the post: only `promo/generator/`, so re-render the listing images (above) if it changes |
-| `ingame*.png` | in-game screenshots | the README (1 and 3); the landing page, as `src/site/photos/` |
-| `type1.png`, `type2.png` | in-game screenshots, annotated with the marker blocks | `src/README.md`; the tutorial, as `src/site/photos/` |
-| `assets_*.png` | extraction, when the houses and landmarks were on one sheet | nobody |
+| `base.png` | an in-game screenshot | `promo/generator/`, so re-render the listing images (above) if it changes |
+| `ingame*.png` | in-game screenshots | the landing page and the README (1 and 3), as `src/site/photos/` |
+| `type1.png`, `type2.png` | in-game screenshots, annotated with the marker blocks | the tutorial and `src/README.md`, as `src/site/photos/mark-*.webp` |
 
-`docs/badges/` has the badges as PNG for the post, which can't show SVG; the README and the website use
-`src/site/badges/`.
+**For a post elsewhere**, such as on a forum, link the pictures from the site: everything in `src/site/` is at
+`https://citygen.chengmarc.com/site/`, such as `site/app-icon.png`, `site/badges/badge-download.png`,
+`site/screenshots/screenshot-1-promo.jpg` and `site/photos/ingame1.webp`. The badges are there as PNG too, for places
+that can't show SVG.
 
 ## Explanation
 
@@ -229,7 +229,7 @@ renders it to `build/packaging/app-icon.png` with headless Microsoft Edge, then
 makes the Store package logos, `app-icon.ico` and the bundled world's 64 px
 `icon.png` from that PNG; the `.ico` is both the installer's icon and the bundled
 window icon. `promo/generator/render.py` draws the Store logos and
-`docs/app-icon.png` from the SVG itself. The world icon is the one rendered icon that is tracked, because the
+`src/site/app-icon.png` from the SVG itself. The world icon is the one rendered icon that is tracked, because the
 app reads it from the source tree. It uses Edge because most
 SVG renderers ignore the clip path that rounds the tile and the blur filters.
 From a checkout, `python packaging/build_windows_release.py --icon-only` makes
@@ -271,7 +271,7 @@ not required.
 | [build_windows_release.py](../packaging/build_windows_release.py) | Builds the app folder, the installer, an optional one-file exe, and the optional Store MSIX (`--clean`, `--include-standalone`, `--msix`) |
 | [windows_installer.iss](../packaging/windows_installer.iss) | Inno Setup script; receives version and output directory from the build script |
 | [AppxManifest.xml](../packaging/AppxManifest.xml) | MSIX manifest template; the build script fills in the Store identity and version |
-| [promo/listing/SUBMISSION.md](../promo/listing/SUBMISSION.md) | What to enter in Partner Center, in its order: the properties and submission options, and how to fill in each listing |
-| [promo/listing/localization/](../promo/listing/localization/) | The Store listing's text, one file per language |
+| [promo/listing/microsoft.md](../promo/listing/microsoft.md) | What to enter in Partner Center, field by field in its order |
+| [promo/listing/localization/](../promo/listing/localization/) | The Store listing's translated text, a page per language |
 | [promo/listing/PRIVACY.md](../promo/listing/PRIVACY.md) | The privacy policy; its GitHub address is the listing's privacy policy URL |
 | [promo/generator/render.py](../promo/generator/render.py) | Renders the listing's images into `promo/out/store/`, the social preview and the portfolio tile |

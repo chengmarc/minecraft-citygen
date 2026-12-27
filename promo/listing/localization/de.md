@@ -1,10 +1,8 @@
-# Store listing — Deutsch (de-de)
+# Deutsch
 
-This language's Store listing, every field that has text, to paste as [SUBMISSION.md](../SUBMISSION.md) describes.
+## Description
 
-### Description
-
-```
+```text
 Du willst eine ganze MC-Stadt, ohne jedes Gebäude von Hand zu setzen?
 
 Baue ein paar Gebäude in deiner eigenen MC-Welt, markiere jedes mit drei Blöcken und erhalte eine komplette Stadt in ihrem Stil: Haupt- und Nebenstraßen, Häuser in jedem Block und Wahrzeichen über die Stadt verteilt. Öffne sie als spielfertige Welt oder nimm die .schem-Schematic mit in deine eigene Welt.
@@ -40,9 +38,9 @@ Voraussetzungen und Grenzen
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
 
-### What's new in this version
+## What's new in this version
 
-```
+```text
 Zwei Schritte statt drei: Extrahieren, dann Bauen.
 • Der Tab „Bauen“ zeigt sofort den Plan einer Stadt, nur die Straßen oder alles. „Vorschau“ zeigt eine andere.
 • Sieh beim Bauen zu, wie die Stadt Stück für Stück entsteht.
@@ -51,9 +49,9 @@ Zwei Schritte statt drei: Extrahieren, dann Bauen.
 • Die neuesten MC-Versionen werden unterstützt, mit Farben für ihre neuen Blöcke.
 ```
 
-### Product features
+## Product features
 
-```
+```text
 Aus wenigen selbst gebauten Gebäuden eine ganze Stadt wachsen lassen
 Haupt- und Nebenstraßen, Häuser und Wahrzeichen automatisch anlegen lassen
 Sofort mit handgebauten modernen und mittelalterlichen Sets loslegen
@@ -69,44 +67,20 @@ Offline arbeiten, ohne Konto, Werbung und Tracking
 Den Code lesen und ändern: Open Source unter Apache 2.0
 ```
 
-### Short description
+## Short description
 
-```
+```text
 Mach aus ein paar Gebäuden deiner MC-Welt eine ganze Stadt: Straßen, Häuser und Wahrzeichen in deinem Stil, oder starte mit den modernen und mittelalterlichen Sets. Als Welt spielen oder als .schem exportieren. Für Java Edition 26.1.2+. Funktioniert offline.
 ```
 
-### Keywords
+## Keywords
 
-```
-Stadtgenerator
-prozedurale Stadt
-Städtebau
-Schematic Generator
-Weltgenerator
-Mittelalter Stadt
-Java Edition
+```text
+Stadtgenerator · prozedurale Stadt · Städtebau · Schematic Generator · Weltgenerator · Mittelalter Stadt · Java Edition
 ```
 
-### Additional system requirements
+## Additional system requirements
 
-```
+```text
 MC: Java Edition 26.1.2 oder neuer, um die erstellten Welten zu öffnen. Für die App nicht nötig.
-```
-
-### Copyright and trademark info
-
-```
-© 2026 chengmarc. Minecraft is a trademark of Mojang Synergies AB.
-```
-
-### Additional license terms
-
-```
-Apache License 2.0: https://github.com/chengmarc/minecraft-citygen/blob/main/LICENSE
-```
-
-### Developed by
-
-```
-chengmarc
 ```

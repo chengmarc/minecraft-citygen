@@ -51,8 +51,8 @@ The format is based on Keep a Changelog, and versions should match the release v
   takes, report as they go, where the bar stood still at two thirds and then jumped to the end
 - a shorter README, with Demo, Description, marking and License sections
 - the Store listing and every designed image are in `promo/`, was `store-listing/`: the pages and
-  `render.py` that draw them in `promo/generator/`, the listing's text, `SUBMISSION.md` and
-  `PRIVACY.md` in `promo/listing/`, and the images in `promo/out/`, by where each goes
+  `render.py` that draw them in `promo/generator/`, the listing's text in `promo/listing/`, and the
+  images in `promo/out/`, by where each goes
 - the Store's images are rendered into `promo/out/store/microsoft-store/<code>/`, was `dist/<code>/`,
   so `dist/` holds only what ships
 - nothing in `promo/out/` is kept in git: the Store's images, the social preview and the portfolio tile
@@ -76,6 +76,14 @@ The format is based on Keep a Changelog, and versions should match the release v
   the app
 - the website's links to Minecraft Forum and Planet Minecraft are in its footer, were in the row along the top, and
   its photos no longer push the page down as they load
+- the pictures the site and the promo images are made from are in `promo/pics/`, were in `docs/pics/`, and the READMEs show
+  the site's smaller copies
+- the icon, the PNG badges and the English screenshots are in `src/site/`, were in `docs/`, so any post can show them from
+  citygen.chengmarc.com; `docs/` has only documents
+- the Store listing's checklist is `promo/listing/microsoft.md`, was `SUBMISSION.md`: every field in Partner Center's
+  order, and once what's the same in every language, which each language's page repeated
+- the Store's screenshots are four, were five: a modern city and a medieval town on the Build tab, and the houses and the
+  landmarks on the Extract tab
 
 ## [2.1.0] - 2026-10-31
 
