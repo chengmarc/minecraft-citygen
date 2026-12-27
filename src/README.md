@@ -46,7 +46,7 @@ file formats and renderers they use in `tools/`.
 `src/` holds three things. The app: the `citygen` package, with `citygen/application.pyw`, its way in. The website,
 not part of the app: `site/`, its two pages and all they use. And what both use: `shared/` (`app-icon.svg`, `cloud.svg`, `tokens.css`, the
 colours, and `city.js`, how a city goes up piece by piece; the app's local server serves it at `/shared/`, and the release build bundles it beside the package). Only
-`site/` and `shared/` go on the web; `site/planner.js` mirrors `core/` and has to change with it ([how](../docs/RELEASING.md#update-the-landing-page)).
+`site/` and `shared/` go on the web; `site/planner.js` mirrors `core/` and has to change with it ([how](../releasing/RELEASING.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py`
 are the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm
@@ -169,4 +169,4 @@ matter relative to each other.
 `python packaging/color_render_update.py [--version 26.4.1]`: it downloads the client JAR into `build/` and
 rewrites `src/citygen/data/color_render.csv`. `--vivid-only` re-derives the saturated colours without downloading.
 
-Releases, the installer and the Store package are in the [release guide](../docs/RELEASING.md).
+Releases, the installer and the Store package are in the [release guide](../releasing/RELEASING.md).

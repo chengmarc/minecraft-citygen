@@ -18,7 +18,7 @@ for GitHub Releases and an MSIX package for the Microsoft Store — built by
    - nothing in the root [README.md](../README.md): its download badge
      carries no version and links to `releases/latest`
 3. Update [CHANGELOG.md](CHANGELOG.md) with the release date and
-   the final changes, and add `docs/release-notes/RELEASE_NOTES_<version>.md`.
+   the final changes, and add `releasing/release-notes/RELEASE_NOTES_<version>.md`.
 4. Run the test suite:
 
    ```bash

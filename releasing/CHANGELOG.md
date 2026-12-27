@@ -17,7 +17,7 @@ The format is based on Keep a Changelog, and versions should match the release v
   buildings come down onto it, as far along as the build is, until the finished render takes its place
 - a square portfolio tile, `promo/out/portfolio.png`, for a job profile's portfolio
 - `promo/generator/render.py --no-store` draws just the social preview, the portfolio tile and
-  `docs/app-icon.png`, in a few seconds, without the app's window
+  `src/site/app-icon.png`, in a few seconds, without the app's window
 
 ### Changed
 
@@ -79,7 +79,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the pictures the site and the promo images are made from are in `promo/pics/`, were in `docs/pics/`, and the READMEs show
   the site's smaller copies
 - the icon, the PNG badges and the English screenshots are in `src/site/`, were in `docs/`, so any post can show them from
-  citygen.chengmarc.com; `docs/` has only documents
+  citygen.chengmarc.com
+- the changelog, the release guide and the release notes are in `releasing/`, was `docs/`
 - the Store listing's checklist is `promo/listing/microsoft.md`, was `SUBMISSION.md`: every field in Partner Center's
   order, and once what's the same in every language, which each language's page repeated
 - the Store's screenshots are four, were five: a modern city and a medieval town on the Build tab, and the houses and the

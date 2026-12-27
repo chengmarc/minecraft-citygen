@@ -9,9 +9,9 @@ A version moves from left to right. Checked on 2026-12-27; update the table at e
 | GitHub release | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
 | Microsoft Store | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
 
-- What 2.2.0 holds is under `[Unreleased]` in `docs/CHANGELOG.md`. No 2.2.0 package is built in `dist/` yet.
-- To release it, follow [docs/RELEASING.md](docs/RELEASING.md): date its CHANGELOG section and add
-  `docs/release-notes/RELEASE_NOTES_2.2.0.md`.
+- What 2.2.0 holds is under `[Unreleased]` in `releasing/CHANGELOG.md`. No 2.2.0 package is built in `dist/` yet.
+- To release it, follow [releasing/RELEASING.md](releasing/RELEASING.md): date its CHANGELOG section and add
+  `releasing/release-notes/RELEASE_NOTES_2.2.0.md`.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs
   `python3 packaging/build_site.py` and deploys `dist/site/`.
 
@@ -22,7 +22,7 @@ released or submitted to a store:
 
 1. Bump the version, in `pyproject.toml`.
 2. Mark the new version as unreleased, in the table above, with the change under `[Unreleased]` in
-   `docs/CHANGELOG.md`.
+   `releasing/CHANGELOG.md`.
 
 If the current version is already marked unreleased, don't bump again; add the change to its notes. `dist/site/` is the
 website, not a release: a change only there needs no bump. Never rebuild a released version's package from changed code
