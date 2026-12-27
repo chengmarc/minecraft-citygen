@@ -115,7 +115,7 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 .picks button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
 
 /* ---------- Another style: two pictures of a medieval city, side by side ---------- */
-.styles { padding-top: clamp(40px, 7svh, 88px); }
+.styles { padding: clamp(40px, 7svh, 88px) 0 clamp(24px, 4.5svh, 48px); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: clamp(28px, 5svh, 56px); }
 .pair img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
 
