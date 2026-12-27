@@ -58,10 +58,10 @@ h2, h3, p { margin: 0; }
   mask: var(--icon) center / contain no-repeat;
 }
 .icon-extract { --icon: url(/icons/extract.svg); }
+.icon-check { --icon: url(/icons/check.svg); }
 .icon-folder { --icon: url(/icons/folder.svg); }
 .icon-refresh { --icon: url(/icons/refresh.svg); }
 .icon-render { --icon: url(/icons/render.svg); }
-.icon-reset { --icon: url(/icons/reset.svg); }
 .icon-map { --icon: url(/icons/map.svg); }
 .icon-language { --icon: url(/icons/language.svg); }
 
@@ -221,7 +221,7 @@ h2, h3, p { margin: 0; }
 .dock-row { display: flex; align-items: flex-end; gap: 12px; }
 .dock-row .spacer { flex: 1; }
 /* While a city is built, what would make it another one waits. */
-.dock.building :is(.select-field, .disclosure, .advanced) { opacity: 0.45; }
+.dock.held :is(.select-field, .disclosure, .advanced, .areas) { opacity: 0.45; }
 
 /* Fields: the label above its control. */
 .field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
@@ -247,12 +247,10 @@ select:focus, input[type="text"]:focus {
 select { padding-right: 6px; }
 input[readonly] { background: var(--surface-panel); border-color: var(--border); color: var(--text-soft); }
 input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-shadow: none; }
-.world-path { width: 400px; min-width: 120px; flex-shrink: 1; user-select: text; }
-.source-version { width: 8em; font-variant-numeric: tabular-nums; }
+.world-field { flex: 0 1 200px; }
+.world-field input { width: 100%; text-overflow: ellipsis; }
+#source-version, #target-version { width: 120px; font-variant-numeric: tabular-nums; }
 
-.input-group { display: flex; }
-.input-group input { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-.input-group .btn { margin-left: -1px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 
 /* --- Buttons: the big ones all grass, one style; the smaller ones secondary, in the window's own colours. */
 .btn {
@@ -306,51 +304,44 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 .btn.secondary:disabled { color: var(--muted); opacity: 0.55; box-shadow: none; }
 
 /* All one size, in every language: a word has to fit the button, not the button the word. */
-.btn.big { gap: 6px; width: 176px; height: 54px; padding: 0; border-radius: var(--radius-md); font-size: 20px; font-weight: 700; }
+.btn.big { flex: none; gap: 6px; width: 176px; height: 54px; padding: 0; border-radius: var(--radius-md); font-size: 20px; font-weight: 700; }
 .btn.big .icon { width: 30px; height: 30px; }
 
 /* --- Extract */
 
-/* A world of one's own, in two steps. */
-.own-world { flex-direction: column; gap: 18px; }
-.own-step h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font: 650 15px var(--font-display); }
-.own-step .step-num { width: 24px; height: 24px; font-size: 13px; background: var(--accent-soft); color: var(--accent-text); }
-.how { margin-left: auto; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
+.how { padding: 10px 8px; white-space: nowrap; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
 
-/* One card per sample area. */
+/* One card per sample area: its mark is an empty ring until it's chosen, then a green tick. */
 .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 .area-card {
   display: grid;
-  grid-template-columns: 1fr auto;
-  grid-template-areas: "top button" "detail button";
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "mark name button" "mark state button";
   align-items: center;
-  gap: 2px 12px;
-  padding: 12px 12px 12px 16px;
+  gap: 0 10px;
+  padding: 12px 12px 12px 14px;
   border-radius: var(--radius-md);
   background: var(--surface-panel);
   box-shadow: var(--lift), 0 0 0 1px rgba(74, 52, 30, 0.06), var(--shadow-sm);
 }
-.area-top { grid-area: top; display: flex; align-items: center; gap: 8px; }
-.area-top h3 { font: 650 14px var(--font-display); }
-.area-detail { grid-area: detail; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.area-card h3 { grid-area: name; align-self: end; font: 650 14px var(--font-display); }
+.area-state { grid-area: state; align-self: start; color: var(--muted); font-size: 12px; font-weight: 600; }
 .area-card .btn { grid-area: button; }
-
-.chip {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-  padding: 1px 8px 1px 6px;
-  border-radius: 999px;
-  background: var(--surface-muted);
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 650;
-  white-space: nowrap;
+.area-mark {
+  grid-area: mark;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  color: transparent;
 }
-.chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.chip.selected { background: var(--accent-soft); color: var(--accent-text); }
+.area-mark .icon { width: 16px; height: 16px; }
+
+.area-card.selected .area-mark { border: 0; background: var(--accent); color: #fff; }
+.area-card.selected .area-state { color: var(--accent-text); }
 
 /* --- Dialogs */
 dialog {
@@ -389,6 +380,36 @@ kbd {
 .map-run { margin-right: 12px; }
 .map-run .status { font-size: 12px; }
 .region-dialog .dialog-foot { padding: 14px 20px 18px; }
+
+.worlds-dialog { width: min(640px, 94vw); height: min(560px, 92vh); }
+.worlds-dialog[open] { display: flex; flex-direction: column; }
+.worlds-dialog .dialog-foot { padding: 14px 20px 18px; }
+.worlds-dialog .foot-info { display: flex; align-items: center; gap: 8px; }
+.worlds-dialog:not(.searching) .spinner { display: none; }
+.world-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 20px; }
+.world-row {
+  flex: none;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas: "icon name facts" "icon path path";
+  align-items: center;
+  gap: 2px 12px;
+  padding: 8px 14px 8px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.world-row:hover, .world-row:focus-visible { border-color: var(--accent); background: var(--accent-soft); }
+.world-icon { grid-area: icon; width: 48px; height: 48px; border-radius: var(--radius-sm); }
+span.world-icon { background: var(--surface-muted); }   /* no icon; behind one, it would show through where it's clear */
+.world-name { grid-area: name; font-weight: 650; }
+.world-facts { grid-area: facts; color: var(--text-soft); font-size: 12px; white-space: nowrap; }
+.world-path-line { grid-area: path; direction: rtl; text-align: left; color: var(--muted); font-size: 12px; }   /* rtl: cut at its start */
+.world-name, .world-path-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .error-dialog { display: none; max-width: 460px; }
 .error-dialog[open] { display: flex; gap: 14px; padding: 20px 22px 18px; }

@@ -44,6 +44,18 @@ class TabRun {
     this.button.title = this.ready ? this.text.ready : this.text.blocked;
   }
 
+  /** Back to bare ground: nothing of the run is done. */
+  clear() {
+    this.ground.classList.remove("active");
+    this.progress.reset();
+  }
+
+  /** The run is done already, from an earlier launch. */
+  alreadyDone() {
+    this.ground.classList.add("active");
+    this.progress.finish();
+  }
+
   /** Call ``start()``, which answers ``{error}`` if the run couldn't start. */
   async run(start) {
     this.running = true;
@@ -128,88 +140,80 @@ async function start() {
   };
 
   // --- Extract
-  const worldPath = $("#world-path");
+  const worldName = $("#world-name");
   const sourceVersion = $("#source-version");
   const targetVersion = $("#target-version");
   const regionMap = new RegionMap($("#region-dialog"), api);
 
-  // The sample world is ready as it is; a world of one's own opens the panel until it's ready too.
-  const ownWorld = $("#own-world");
-  const openOwnWorld = (open) => {
-    ownWorld.setAttribute("aria-expanded", String(open));
-    $("#own-world-panel").classList.toggle("open", open);
-    $("#own-world-panel").inert = !open;
-  };
-  ownWorld.addEventListener("click", () => openOwnWorld(ownWorld.getAttribute("aria-expanded") !== "true"));
-
   const showExtraction = ({ extraction, gates }) => {
     const code = document.documentElement.lang;
     $("#tutorial-link").href = `https://citygen.chengmarc.com/${TUTORIAL[code] ?? `${code}/`}tutorial/`;
-    if (document.activeElement !== worldPath) worldPath.value = extraction.worldPath;
+    worldName.value = extraction.sampleWorld ? TEXT.page.worlds.sample : extraction.worldName;
+    worldName.title = extraction.worldPath;
     sourceVersion.value = extraction.sourceVersion;
     targetVersion.replaceChildren(
       ...extraction.versions.map((value) => new Option(value === "auto" ? TEXT.autoVersion : value, value)),
     );
     targetVersion.value = extraction.targetVersion;
     for (const card of $$(".area-card")) {
-      const { chunks } = extraction.areas[card.dataset.area];
-      const chip = $(".chip", card);
-      chip.textContent = chunks ? TEXT.areaSelected : TEXT.areaNotSelected;
-      chip.classList.toggle("selected", Boolean(chunks));
-      $(".area-detail", card).textContent = chunks ? fill(TEXT.area, { x: chunks[0], z: chunks[1] }) : TEXT.noArea;
+      const selected = extraction.areas[card.dataset.area];
+      card.classList.toggle("selected", selected);
+      $(".area-state", card).textContent = selected ? TEXT.areaSelected : TEXT.areaNotSelected;
       $("button", card).disabled = !extraction.worldReady;
     }
     setGates(gates);
   };
   showExtraction(boot);
-  openOwnWorld(!boot.gates.extract);
 
-  let worldTimer = null;
-  worldPath.addEventListener("input", () => {
-    clearTimeout(worldTimer);
-    worldTimer = setTimeout(async () => showExtraction(await api.set_world_path(worldPath.value)), 300);
-  });
-  worldPath.addEventListener("blur", async () => {
-    clearTimeout(worldTimer);
-    showExtraction(await api.set_world_path(worldPath.value));
-  });
   targetVersion.addEventListener("change", async () => showExtraction(await api.set_target_version(targetVersion.value)));
 
-  // Browse to a world, or reset to the default one.
+  /** While a run uses the world and its files, they can't be changed for another's. */
+  const holdWorld = () => {
+    const held = runs.extract.running || runs.build.running;
+    const extractDock = $("#extract .dock");
+    extractDock.classList.toggle("held", held);
+    $(".areas", extractDock).inert = held;
+    $("#browse-button").disabled = held;
+  };
+
+  // Browse to a world, or back to the sample one.
   const worldAnswer = (answer) => {
     if (answer.warning) showError(describeError(answer.warning, "extract"));
-    if (answer.changed) {   // a new world: its artifacts were cleared, so nothing is done yet
-      worldPath.value = answer.extraction.worldPath;
+    if (answer.changed) {
+      // a new world: its artifacts were cleared, so nothing is done yet
       viewers.roads.reset();
       viewers.builds.reset();
-      runs.extract.ground.classList.remove("active");
-      runs.extract.progress.reset();
+      runs.extract.clear();
       cityChanged();
       viewers["city-render"].reset();
     }
     showExtraction(answer);
   };
-  $("#browse-button").addEventListener("click", async () => worldAnswer(await api.browse_world()));
-  $("#reset-world-button").addEventListener("click", async () => {
-    worldAnswer(await api.use_default_world());
-    openOwnWorld(false);
-  });
+  const worldList = new WorldList($("#worlds-dialog"), api, worldAnswer);
+  citygen.handlers.worlds = (payload) => worldList.receive(payload);
+  $("#browse-button").addEventListener("click", () => worldList.find());
 
   for (const card of $$(".area-card")) {
     const key = card.dataset.area;
     $("button", card).addEventListener("click", async () => {
       const bounds = await api.area_bounds(key);
-      regionMap.open(TEXT.areaTitles[key], bounds, async (start, end) => showExtraction(await api.set_area(key, start, end)));
+      regionMap.open(TEXT.areaTitles[key], bounds, async (start, end) => {
+        showExtraction(await api.set_area(key, start, end));
+        if (JSON.stringify([start, end]) !== JSON.stringify([bounds.start, bounds.end])) runs.extract.clear();   // to extract again
+      });
     });
   }
 
-  runs.extract.button.addEventListener("click", () => runs.extract.run(() => api.run_extract()));
+  runs.extract.button.addEventListener("click", () => {
+    runs.extract.run(() => api.run_extract()).then(holdWorld);
+    holdWorld();
+  });
 
   // --- Build: the city of the settings is shown as they change, and built when it's asked for.
   const dock = $("#build .dock");
   /** While a city is built, what would make it another one can't be used. */
   function holdDock(held) {
-    dock.classList.toggle("building", held);
+    dock.classList.toggle("held", held);
     for (const part of $$(".selectors, .disclosure", dock)) part.inert = held;
     $(".advanced", dock).inert = held || $(".disclosure", dock).getAttribute("aria-expanded") !== "true";
     $('[data-action="fresh"]', dock).disabled = held || !runs.build.ready;
@@ -248,8 +252,7 @@ async function start() {
     setBuilt(false);
     clearTimeout(showTimer);
     steps.build.classList.remove("done");
-    runs.build.ground.classList.remove("active");
-    runs.build.progress.reset();
+    runs.build.clear();
     if (!$("#build").hidden) showTimer = setTimeout(showCity, wait);
   }
   let settings = "";   // the form's, as last seen: opening its panel changes nothing in the city
@@ -266,11 +269,6 @@ async function start() {
   $('#build [data-action="fresh"]').addEventListener("click", () => {
     cityChanged();
     showCity(true);
-  });
-  $('#build [data-action="reset"]').addEventListener("click", async () => {
-    form.setState(await api.reset_algo());
-    settings = seen();
-    cityChanged();
   });
 
   // The plan's streets or the whole city: it stays as it's set, for the next city too.
@@ -295,9 +293,11 @@ async function start() {
     viewers["city-render"].setBusy(true);
     runs.build.run(() => api.run_build(state)).then((answer) => {
       if (!answer.error) return;
+      holdWorld();
       holdDock(false);
       setBusy(false);
     });
+    holdWorld();
   });
 
   // --- What the runs report
@@ -341,9 +341,11 @@ async function start() {
       Object.values(shows[payload.tab]).forEach((viewer) => viewer.stopScene());
       if (payload.tab === "build") setBusy(false);
       runs[payload.tab].failed(payload);
+      if (!runs[payload.tab].running) runs[payload.tab].clear();   // a city that couldn't be shown: no run of its own
     },
     finished: (payload) => {
       runs[payload.tab].finished();
+      holdWorld();
       setGates(payload.gates);
       if (payload.tab === "build") {
         holdDock(false);
@@ -357,6 +359,7 @@ async function start() {
   // The last launch's pieces, if they're still what there is to extract: straight to the city.
   if (boot.sheets) {
     for (const [name, sheet] of Object.entries(boot.sheets)) shows.extract[name].load(sheet);
+    runs.extract.alreadyDone();
     steps.build.click();
   }
 

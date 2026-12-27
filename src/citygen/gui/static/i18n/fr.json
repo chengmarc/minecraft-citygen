@@ -24,22 +24,28 @@
         "message": "Cliquez sur Extraire, et les bâtiments apparaîtront ici."
       },
       "cityRender": {
-        "caption": "Ville finale",
+        "caption": "Votre ville",
         "message": "Extrayez d’abord vos pièces, et votre ville apparaîtra ici."
       }
     },
+    "worlds": {
+      "sample": "Monde d’exemple",
+      "sampleNote": "Fourni avec MC CityGen, ses trois zones déjà choisies",
+      "folder": "Autre dossier…",
+      "searching": "Recherche de vos mondes…",
+      "done": "Il n’y est pas ? Choisissez son dossier.",
+      "none": "Aucun monde trouvé. Choisissez le dossier du vôtre.",
+      "several": "Ce dossier contient plusieurs mondes. Choisissez-en un.",
+      "played": "Joué : {date}"
+    },
     "world": {
-      "own": "Utiliser mon propre monde",
       "choose": "Choisissez votre monde MC",
       "label": "Monde MC",
-      "placeholder": "Sélectionnez le dossier d'un monde MC",
       "browse": "Parcourir",
       "source": "Version source",
       "sourceTip": "La version de MC du monde sélectionné.",
       "target": "Version cible",
       "targetTip": "Permet de confirmer la version de MC dans laquelle vous comptez coller. MC CityGen marque quand même les fichiers exportés avec la version du monde source.",
-      "reset": "Réinitialiser",
-      "resetTip": "Revenir au monde d'exemple fourni avec MC CityGen et à ses trois zones.",
       "run": "Extraire"
     },
     "areas": {
@@ -55,17 +61,15 @@
         "name": "Zone de monuments",
         "tip": "Choisissez une zone d'exemple avec des bâtiments hauts ou spéciaux qui doivent se démarquer dans la ville."
       },
-      "where": "Indiquez où se trouve chaque chose",
-      "how": "Comment marquer mes bâtiments ?",
+      "how": "Comment marquer ?",
       "choose": "Sur la carte"
     },
     "build": {
       "streets": "Rues",
       "city": "Ville",
-      "reset": "Réinitialiser",
       "open": "Ouvrir",
       "preview": "Aperçu",
-      "openTip": "Ouvre le dossier des mondes exportés, pour en copier un dans votre dossier saves de MC.",
+      "openTip": "Affiche le dossier de ce monde, pour le copier dans votre dossier saves de MC.",
       "run": "Construire"
     },
     "map": {
@@ -86,9 +90,9 @@
       "running": { "title": "Extraction en cours", "message": "Une extraction est déjà en cours." }
     },
     "build": {
-      "ready": "Créer le schematic final, le rendu et le monde exporté.",
-      "blocked": "Terminez d'abord l'extraction.",
-      "preparing": "Création du plan de la ville",
+      "ready": "Construire cette ville, et un monde MC qui la contient.",
+      "blocked": "Extrayez d’abord vos pièces.",
+      "preparing": "Préparation du chantier",
       "failed": "Échec de la génération",
       "running": { "title": "Construction en cours", "message": "Une construction est déjà en cours." },
       "invalidConfig": "Réglages de ville non valides"
@@ -99,8 +103,6 @@
     "house": "Choisissez la zone de maisons",
     "landmark": "Choisissez la zone de monuments"
   },
-  "area": "{x} x {z} chunks",
-  "noArea": "Aucune zone choisie",
   "areaSelected": "Choisie",
   "areaNotSelected": "Non choisie",
   "imageMissing": "Image introuvable :\n{path}",
@@ -115,16 +117,12 @@
   "autoVersion": "Auto",
   "segments": {
     "extract": {
-      "scan_roads": "Analyse des routes",
-      "road_pieces": "Pièces de routes",
-      "road_sheet": "Planche des routes",
-      "scan_builds": "Analyse des bâtiments",
-      "build_pieces": "Pièces de bâtiments",
-      "build_sheet": "Planche des bâtiments"
+      "roads": "Routes",
+      "scan": "Recherche",
+      "buildings": "Bâtiments",
+      "pictures": "Images"
     },
     "build": {
-      "roads": "Routes",
-      "placement": "Placement",
       "buildings": "Bâtiments",
       "schematic": "Schematic",
       "render": "Rendu",
@@ -132,6 +130,16 @@
     }
   },
   "stepDetails": {
+    "extract": [
+      "Recherche des pièces de routes",
+      "Copie des pièces de routes",
+      "Dessin des pièces de routes",
+      "Mise en page des routes",
+      "Recherche des bâtiments",
+      "Copie des bâtiments",
+      "Dessin des bâtiments",
+      "Mise en page des bâtiments"
+    ],
     "build": {
       "construct": [
         "Génération du réseau",
@@ -179,7 +187,7 @@
   "errors": {
     "invalid_config": "« {name} » n'est pas un réglage valide.",
     "invalid_seed": { "title": "Graine non valide", "message": "La graine doit être un nombre entier." },
-    "worlds_folder": { "title": "Impossible d'ouvrir le dossier des mondes" },
+    "worlds_folder": { "title": "Impossible d'ouvrir le dossier du monde" },
     "not_a_world": {
       "title": "Ce n'est pas un monde MC",
       "message": "Aucun fichier de région (.mca) trouvé dans :\n{detail}\n\nSélectionnez un dossier de monde MC valide."

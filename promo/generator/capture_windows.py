@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 import replay_scenes
-from replay_scenes import PICTURES, regions, SCENES
+from replay_scenes import PICTURES, SCENES
 
 from citygen.gui import form, server
 
@@ -42,17 +42,17 @@ TITLE_BAR = 32
 WORLD_PATH = "C:\\MC\\saves\\CityGen"
 
 
-def extraction(scene):
+def extraction():
     """The Extract tab as the bridge would describe it."""
-    road_box, build_types = regions(scene)
-    boxes = {"road": road_box, "house": build_types[0].bounds, "landmark": build_types[1].bounds}
     return {
         "worldPath": WORLD_PATH,
+        "worldName": "",
+        "sampleWorld": True,
         "worldReady": True,
         "sourceVersion": "26.1.2",
         "versions": ["auto", "26.1.2"],
         "targetVersion": "auto",
-        "areas": {key: {"chunks": list(box.chunk_span())} for key, box in boxes.items()},
+        "areas": {"road": True, "house": True, "landmark": True},
     }
 
 
@@ -62,7 +62,7 @@ def boot(name, language):
         "algo": {"seed": scene["seed"], "algo": form.form_values(scene.get("algo"))},
         "form": form.form_spec(),
         "language": language,
-        "extraction": extraction(scene),
+        "extraction": extraction(),
         "sheets": None,
         "gates": {"extract": True, "build": True},
     }

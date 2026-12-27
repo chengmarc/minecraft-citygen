@@ -73,7 +73,7 @@ def app_words(lang: str) -> dict:
     return {
         'extract': page['world']['run'], 'browse': page['world']['browse'], 'preview': page['build']['preview'],
         'build': page['build']['run'], 'buildTab': page['steps']['build']['name'], 'city': page['build']['city'],
-        'open': page['build']['open'], 'own': page['world']['own'], 'choose': page['areas']['choose'],
+        'open': page['build']['open'], 'choose': page['areas']['choose'],
         **{area: page['areas'][area]['name'] for area in ('road', 'house', 'landmark')},
         'error': re.split(r'[.。]', text['failures']['no_road_pieces'])[0],
     }

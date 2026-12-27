@@ -20,7 +20,7 @@ from citygen.tools import render_topdown
 from citygen.gui import app as app_module
 from citygen.gui import build_tab as build_tab_module
 from citygen.gui import extract_tab as extract_module
-from citygen.gui import files, server
+from citygen.gui import files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
@@ -34,6 +34,15 @@ class _ImmediateThread:
 
     def start(self):
         self._target(*self._args)
+
+
+def _make_world(*parts):
+    """A folder with what makes it a world, its level.dat unreadable: it goes by its folder's name."""
+    world = Path(*parts)
+    (world / "region").mkdir(parents=True)
+    (world / "level.dat").write_bytes(b"")
+    (world / "region" / "r.0.0.mca").write_bytes(b"")
+    return str(world)
 
 
 class _ApiTestCase(unittest.TestCase):
@@ -145,7 +154,7 @@ class ExtractTests(_ApiTestCase):
         clear.assert_called_once()
         self.assertTrue(answer["changed"])
         self.assertEqual(answer["extraction"]["worldPath"], "C:/mc/new-world")
-        self.assertFalse(any(area["chunks"] for area in answer["extraction"]["areas"].values()))
+        self.assertFalse(any(answer["extraction"]["areas"].values()))
         self.assertFalse(answer["gates"]["extract"])
 
     def test_default_brings_back_the_bundled_world_and_its_areas(self):
@@ -155,12 +164,12 @@ class ExtractTests(_ApiTestCase):
             mock.patch.object(files, "clear_pipeline_artifacts") as clear,
         ):
             self.api.browse_world()
-            answer = self.api.use_default_world()
+            answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
 
         default = extract_module.default_extraction_tab_config()
         self.assertTrue(answer["changed"])
         self.assertEqual(answer["extraction"]["worldPath"], default["world_path"])
-        self.assertTrue(all(area["chunks"] for area in answer["extraction"]["areas"].values()))
+        self.assertTrue(all(answer["extraction"]["areas"].values()))
         self.assertEqual(clear.call_count, 2)   # the browse, then the default
 
     def test_cancelling_the_folder_picker_changes_nothing(self):
@@ -168,6 +177,70 @@ class ExtractTests(_ApiTestCase):
 
         self.assertNotIn("changed", answer)
         self.assertEqual(self.saved, [])
+
+    def test_choosing_the_sample_world_brings_its_areas(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            self.assertFalse(self.api.choose_world(_make_world(folder, "A"))["gates"]["extract"])
+            answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
+
+        self.assertTrue(answer["changed"])
+        self.assertTrue(answer["gates"]["extract"])
+
+    def test_choosing_the_sample_world_again_brings_back_the_areas_that_were_moved(self):
+        self.api.set_area("house", [0, 0, 0], [15, 64, 15])
+        with mock.patch.object(files, "clear_pipeline_artifacts") as clear:
+            answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
+
+        clear.assert_called_once()
+        self.assertTrue(answer["changed"])
+        self.assertEqual(self.saved[-1]["extraction"], extract_module.default_extraction_tab_config())
+
+    def test_choosing_the_world_in_use_keeps_its_areas_and_pieces(self):
+        world = extract_module.default_extraction_tab_config()["world_path"]
+        with mock.patch.object(files, "clear_pipeline_artifacts") as clear:
+            answer = self.api.choose_world(world + os.sep)
+
+        clear.assert_not_called()
+        self.assertNotIn("changed", answer)
+        self.assertTrue(answer["gates"]["extract"])
+
+    def test_the_picker_finds_the_world_from_a_folder_above_or_inside_it(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            one = _make_world(folder, "one", "minecraft", "saves", "A")
+            for picked in (os.path.join(folder, "one"), one, os.path.join(one, "region")):
+                self.api.choose_world(extract_module.DEFAULT_WORLD)
+                self.picked = picked
+                self.assertEqual(self.api.browse_world()["extraction"]["worldPath"], one)
+
+            _make_world(folder, "two", "saves", "B")
+            self.picked = folder
+            answer = self.api.browse_world()
+
+        self.assertNotIn("changed", answer)
+        self.assertEqual(sorted(os.path.basename(world["path"]) for world in answer["worlds"]), ["A", "B"])
+
+    def test_the_search_finds_worlds_by_how_they_are_kept_and_remembers_where(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _make_world(folder, "any launcher", "x", "saves", "A")
+            _make_world(folder, "ours", "saves", "B")
+            _make_world(folder, "not in saves", "C")
+            Path(folder, "empty", "saves", "D").mkdir(parents=True)
+            with (
+                mock.patch.object(worlds, "search_starts", return_value=[folder, folder]),
+                mock.patch.object(worlds, "skipped_folders", return_value=[os.path.join(folder, "ours")]),
+            ):
+                self.api.find_worlds(1)
+                self.api.find_worlds(2)   # from what's remembered, and once
+
+        for search in (1, 2):
+            sent = [payload for name, payload in self.events if name == "worlds" and payload["search"] == search]
+            self.assertEqual([[w["name"] for w in payload.get("worlds", [])] for payload in sent], [[], ["A"], []])
+            self.assertIn("sample", sent[0])
+            self.assertTrue(sent[-1]["done"])
+        self.assertEqual(self.saved[-1]["worlds"], {"saves": [os.path.join(folder, "any launcher", "x", "saves")]})
+
+    def test_a_stopped_search_ends(self):
+        self.assertEqual(list(worlds.find_saves([tempfile.gettempdir()], stopped=lambda: True)), [])
 
     def test_region_map_opens_on_the_default_area_when_none_is_saved(self):
         state = extract_module.default_extraction_tab_config()
@@ -319,7 +392,7 @@ class BuildTests(_ApiTestCase):
     def test_build_run_exports_city_using_the_selected_source_world(self):
         calls = []
 
-        def fake_build(seed, algo, save, on_progress, planned):
+        def fake_build(seed, algo, save, on_progress, planned, known):
             calls.append((seed, algo, save))
             on_progress("construct", 5, 8)
             on_progress("world", 1, 1)
@@ -336,6 +409,19 @@ class BuildTests(_ApiTestCase):
         )
         self.assertEqual(self.event_names()[-2:], ["done", "finished"])
 
+
+    def test_a_build_goes_on_from_the_plan_of_the_city_on_show(self):
+        state = {**form_module.default_state(), "seed": "9"}
+        with (
+            mock.patch.object(step2_build, "plan", return_value=("the", "plan")),
+            mock.patch.object(BuildTab, "_send_scene"),
+            mock.patch.object(step2_build, "run") as run,
+        ):
+            self.api.show_city(state, False)
+            self.api.run_build(state)
+            self.api.run_build({**state, "seed": "10"})   # another city: not that plan
+
+        self.assertEqual([call.kwargs["known"] for call in run.call_args_list], [("the", "plan"), None])
 
     def test_the_built_world_is_shown_when_the_page_asks(self):
         with mock.patch.object(step2_build, "run"):
@@ -355,7 +441,7 @@ class BuildTests(_ApiTestCase):
 class BuildSceneTests(_ApiTestCase):
     def build(self, **patches):
         """A build that gets as far as its plan, with the scene's own work stubbed out."""
-        def fake_build(seed, algo, save, on_progress, planned):
+        def fake_build(seed, algo, save, on_progress, planned, known):
             planned("network", "placements", "catalog", "road pieces")
 
         with (
@@ -519,6 +605,15 @@ class PageMirrorTests(unittest.TestCase):
         rest = re.search(r"render: (\d+), world: (\d+),", self.read("progress/steps.js")).groups()
         self.assertEqual(sum(map(int, [*weights.split(","), *rest])), 100)
 
+    def test_the_language_files_word_what_every_extraction_step_does(self):
+        details = re.search(r"const EXTRACT_DETAILS = \{([^}]*)\};", self.read("progress/steps.js")).group(1)
+        weights = re.search(r"weights: \{([^}]*scan_roads[^}]*)\}", self.read("progress/steps.js")).group(1)
+        first = {step: int(at) for step, at in re.findall(r"(\w+): (\d+)", details)}
+
+        self.assertEqual(list(first), re.findall(r"(\w+):", weights))
+        used = [at + more for step, at in first.items() for more in range(2 if step.endswith("_sheet") else 1)]
+        self.assertEqual(used, list(range(len(_language("en")["stepDetails"]["extract"]))))
+
     def test_the_language_files_word_every_construction_step(self):
         self.assertEqual(len(_language("en")["stepDetails"]["build"]["construct"]), step2_build.CONSTRUCT_STEPS)
 
@@ -574,7 +669,7 @@ class LanguageTests(_ApiTestCase):
     def test_the_translations_are_translated(self):
         english = dict(_strings(_language("en")))
         borrowed = {
-            "area", "autoVersion", "form.options.GAP_MIXED.4", "page.ok", "segments.build.placement",
+            "autoVersion", "form.options.GAP_MIXED.4", "page.ok",
             "segments.build.schematic",
         }
         for code in set(self.codes()) - {"en"}:

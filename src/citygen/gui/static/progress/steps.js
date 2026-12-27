@@ -10,7 +10,12 @@
 // Construction reports each of its eight steps (citygen.step2_build.CONSTRUCT_STEPS) by index as it starts it,
 // and a fraction more on the way to the next;
 // the language files word each one (TEXT.stepDetails.build.construct).
-const CONSTRUCT_WEIGHTS = [1, 1, 1, 1, 23, 5, 4, 17];
+// The first four work out what goes where, which showing the city has done by the time it's built: no share of the bar.
+const CONSTRUCT_WEIGHTS = [0, 0, 0, 0, 25, 5, 4, 19];
+
+// What Extract says it's doing (TEXT.stepDetails.extract), by the step it reports. A sheet's step goes on to the next:
+// each piece is drawn, then they're arranged on the sheet.
+const EXTRACT_DETAILS = { scan_roads: 0, road_pieces: 1, road_sheet: 2, scan_builds: 4, build_pieces: 5, build_sheet: 6 };
 
 // Between reports the bar creeps toward the next milestone: up to ``headroom`` of the way there, moving every ``tickMs``
 // by this share of what's left.
@@ -21,6 +26,7 @@ const CREEP_SHARE = 0.4;   // percent of the run a tick, at most
 const RUN_STEPS = {
   extract: {
     weights: { scan_roads: 1, road_pieces: 5, road_sheet: 3, scan_builds: 8, build_pieces: 50, build_sheet: 33 },
+    segments: [["roads", 3], ["scan", 1], ["buildings", 1], ["pictures", 1]],
     headroom: 0.90,
     tickMs: 120,
   },
@@ -28,9 +34,8 @@ const RUN_STEPS = {
     weights: {
       ...Object.fromEntries(CONSTRUCT_WEIGHTS.map((weight, n) => [`construct.${n}`, weight])), render: 7, world: 40,
     },
-    // Construction's eight steps grouped: road network and grid; catalog and placements; assembly, voxels and trees;
-    // the schematic. Then the render and the world export.
-    segments: [["roads", 2], ["placement", 2], ["buildings", 3], ["schematic", 1], ["render", 1], ["world", 1]],
+    // Construction's eight steps grouped: all up to the trees; the schematic. Then the render and the world export.
+    segments: [["buildings", 7], ["schematic", 1], ["render", 1], ["world", 1]],
     headroom: 0.90,
     tickMs: 120,
   },
@@ -86,5 +91,11 @@ function runReport(tab, { step, completed, total }) {
     if (completed > current) position.softTarget = null;   // it's being told how far it is
     return { ...moving(position), detail: done ? null : TEXT.stepDetails.build.construct[current] };
   }
-  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail: null };
+  let detail = null;
+  if (step in EXTRACT_DETAILS) {
+    // A sheet reports each of its n pieces twice, drawn and arranged, and its end: 2n + 1 (tools/contact_sheet.py).
+    const arranging = step.endsWith("_sheet") && completed >= (total - 1) / 2;
+    detail = TEXT.stepDetails.extract[EXTRACT_DETAILS[step] + (arranging ? 1 : 0)];
+  }
+  return { ...moving(stepPosition(run, steps.indexOf(step), completed, total)), detail };
 }

@@ -65,7 +65,7 @@ language files name the bar's segments by the same codes (`TEXT.segments`).
 | Tab | Runs | Steps |
 |---|---|---|
 | Extract | `step1_extract.run(save, road_box, build_types, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, `scan_builds`, `build_pieces`, `build_sheet` |
-| Build | `step2_build.run(seed, algo, save, progress, planned)` | `construct` (eight steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
+| Build | `step2_build.run(seed, algo, save, progress, planned, known)` | `construct` (eight steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
 
 Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction's two contact
 sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and the saved

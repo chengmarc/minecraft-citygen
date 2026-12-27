@@ -24,22 +24,28 @@
         "message": "「取り込み」を押すと、住宅とランドマークの範囲にある建物がここに並びます。"
       },
       "cityRender": {
-        "caption": "完成イメージ",
+        "caption": "あなたの街",
         "message": "先にパーツを取り込むと、ここに街が表示されます。"
       }
     },
+    "worlds": {
+      "sample": "サンプルワールド",
+      "sampleNote": "MC CityGen に付属。3 つの範囲は選択済みです",
+      "folder": "別のフォルダー…",
+      "searching": "ワールドを探しています…",
+      "done": "見つからないときは、フォルダーを選んでください。",
+      "none": "ワールドが見つかりません。フォルダーを選んでください。",
+      "several": "このフォルダーには複数のワールドがあります。1つ選んでください。",
+      "played": "最終プレイ：{date}"
+    },
     "world": {
-      "own": "自分のワールドを使う",
       "choose": "MC ワールドを選ぶ",
       "label": "MC ワールド",
-      "placeholder": "MC ワールドのフォルダーを選択",
       "browse": "参照",
       "source": "ワールドのバージョン",
       "sourceTip": "選択中のワールドの MC バージョンです。",
       "target": "貼り付け先",
       "targetTip": "貼り付ける予定の MC バージョンの確認用です。出力ファイルには元のワールドのバージョンが記録されます。",
-      "reset": "リセット",
-      "resetTip": "付属のサンプルワールドと 3 つの範囲に戻します。",
       "run": "取り込み"
     },
     "areas": {
@@ -55,17 +61,15 @@
         "name": "ランドマークの範囲",
         "tip": "街の目玉にしたい、高層ビルや特別な建物が置いてある範囲を選びます。"
       },
-      "where": "どこに何があるかを指定する",
       "how": "建物のマークのしかた",
       "choose": "マップで選ぶ"
     },
     "build": {
       "streets": "道路",
       "city": "街",
-      "reset": "リセット",
       "open": "ワールドを開く",
       "preview": "プレビュー",
-      "openTip": "出力したワールドのフォルダーを開きます。MC の saves フォルダーにコピーすると遊べます。",
+      "openTip": "このワールドのフォルダーを表示します。MC の saves フォルダーにコピーすると遊べます。",
       "run": "建設"
     },
     "map": {
@@ -86,9 +90,9 @@
       "running": { "title": "取り込み中です", "message": "完了するまでお待ちください。" }
     },
     "build": {
-      "ready": "schem ファイル、完成イメージ、ワールドを作ります。",
-      "blocked": "先に取り込みを済ませてください。",
-      "preparing": "街を計画中",
+      "ready": "この街を建設し、MC ワールドに書き出します。",
+      "blocked": "先にパーツを取り込んでください。",
+      "preparing": "建設を準備中",
       "failed": "建設に失敗しました",
       "running": { "title": "建設中です", "message": "完了するまでお待ちください。" },
       "invalidConfig": "街の設定に誤りがあります"
@@ -99,8 +103,6 @@
     "house": "住宅の範囲を選ぶ",
     "landmark": "ランドマークの範囲を選ぶ"
   },
-  "area": "{x} × {z} チャンク",
-  "noArea": "範囲が未選択です",
   "areaSelected": "選択済み",
   "areaNotSelected": "未選択",
   "imageMissing": "画像が見つかりません：\n{path}",
@@ -115,16 +117,12 @@
   "autoVersion": "自動",
   "segments": {
     "extract": {
-      "scan_roads": "道路を検索",
-      "road_pieces": "道路パーツ",
-      "road_sheet": "道路一覧",
-      "scan_builds": "建物を検索",
-      "build_pieces": "建物パーツ",
-      "build_sheet": "建物一覧"
+      "roads": "道路",
+      "scan": "検索",
+      "buildings": "建物",
+      "pictures": "画像"
     },
     "build": {
-      "roads": "道路",
-      "placement": "配置",
       "buildings": "建物",
       "schematic": "schem",
       "render": "完成イメージ",
@@ -132,6 +130,16 @@
     }
   },
   "stepDetails": {
+    "extract": [
+      "道路パーツを検索中",
+      "道路パーツをコピー中",
+      "道路パーツを描画中",
+      "道路パーツを整列中",
+      "建物を検索中",
+      "建物をコピー中",
+      "建物を描画中",
+      "建物を整列中"
+    ],
     "build": {
       "construct": [
         "道路網を作成中",

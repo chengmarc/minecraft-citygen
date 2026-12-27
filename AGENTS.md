@@ -2,16 +2,16 @@
 
 ## Release status
 
-A version moves from left to right. Checked on 2026-12-26; update the table at every step.
+A version moves from left to right. Checked on 2026-12-27; update the table at every step.
 
 | Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
 |---|---|---|---|
-| GitHub release | 2.1.1, unreleased | 2.1.0 | 2.1.0 |
-| Microsoft Store | 2.1.1, unreleased | 2.1.0 | 2.1.0 |
+| GitHub release | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
+| Microsoft Store | 2.2.0, unreleased | 2.1.0 | 2.1.0 |
 
-- What 2.1.1 holds is under `[Unreleased]` in `docs/CHANGELOG.md`. No 2.1.1 package is built in `dist/` yet.
+- What 2.2.0 holds is under `[Unreleased]` in `docs/CHANGELOG.md`. No 2.2.0 package is built in `dist/` yet.
 - To release it, follow [docs/RELEASING.md](docs/RELEASING.md): date its CHANGELOG section and add
-  `docs/release-notes/RELEASE_NOTES_2.1.1.md`.
+  `docs/release-notes/RELEASE_NOTES_2.2.0.md`.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs
   `python3 packaging/build_site.py` and deploys `dist/site/`.
 

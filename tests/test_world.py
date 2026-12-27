@@ -37,6 +37,8 @@ class VersionTests(unittest.TestCase):
             self.assertIsNone(world_reader.detect_world_data_version(tempdir))  # no level.dat
             (Path(tempdir) / "level.dat").write_bytes(b"not a real nbt file")
             self.assertIsNone(world_reader.detect_world_data_version(tempdir))  # corrupt
+            Path(tempdir, "level.dat").write_bytes(b"")
+            self.assertIsNone(world_reader.detect_world_data_version(tempdir))  # empty
 
 
 # --- Anvil reader ---------------------------------------------------------

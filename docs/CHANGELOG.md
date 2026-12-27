@@ -10,6 +10,9 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 - MC 26.3, 26.4 and 26.4.1 among the versions, and colours for the 143 blocks new since 26.1.2; beds are drawn
   in their own colours
+- Browse lists the worlds on this PC, whichever launcher they're from, the last played first: it looks for the
+  `saves` folders the game keeps them in, and remembers them. The sample world is at
+  the top, and Other folder… opens the folder picker
 - the city goes up on the Build tab while it's built: the land floats up, streets and all, and the
   buildings come down onto it, as far along as the build is, until the finished render takes its place
 - a square portfolio tile, `promo/out/portfolio.png`, for a job profile's portfolio
@@ -22,12 +25,20 @@ The format is based on Keep a Changelog, and versions should match the release v
   in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
 - the tutorial, the Store listing and its screenshots show the two tabs, and no longer speak of choosing a seed, which
   the app has no field for
+- the Extract bar has four steps, Roads, Scan, Buildings and Pictures, was six, and says what it's doing on the way
+- the Build bar starts at Buildings, was at Roads and Placement: a build goes on from the plan of the city on show, which
+  it worked out again. The Extract bar shows as done when the pieces are kept
+- no Reset buttons: the sample world, with its own areas, is in Browse's list
+- another world can't be chosen while an extraction or a build is using this one
+- Browse is a big button beside Extract, and the world's name is shown where its path was, to be typed
+- the folder picker opens where the worlds are, was in the app's own folder, and finds the world from a folder above
+  or inside it; choosing the world already in use no longer clears its areas and pieces
 - the extracted pieces are kept between launches while the world, its areas and the app are the same, and
   the app opens on their city; they were cleared at every launch
 - two tabs, Extract and Build, were three: Build shows the city of the settings at once, as a plan in black and
   white, its streets or the whole of it, and another at the press of Preview; Build then builds that one,
   and becomes Open world, where a Worlds button was
-- Extract starts with one thing to do, on the sample world; a world of your own and its three areas are in a panel, in two steps, with a link to the tutorial
+- Extract starts with one thing to do, on the sample world; Browse chooses a world of your own, and its three areas are below, with a link to the tutorial
 - the Build bar keeps up with the build: placing the buildings and writing the world, most of the time it
   takes, report as they go, where the bar stood still at two thirds and then jumped to the end
 - a shorter README, with Demo, Description, marking and License sections

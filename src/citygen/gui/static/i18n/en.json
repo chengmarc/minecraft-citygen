@@ -24,22 +24,28 @@
         "message": "Press Extract, and the buildings show up here."
       },
       "cityRender": {
-        "caption": "Final city",
+        "caption": "Your city",
         "message": "Extract your pieces first, and your city shows up here."
       }
     },
+    "worlds": {
+      "sample": "Sample world",
+      "sampleNote": "Comes with MC CityGen, its three areas already chosen",
+      "folder": "Other folder…",
+      "searching": "Looking for your worlds…",
+      "done": "Not here? Choose its folder.",
+      "none": "No worlds found. Choose your world's folder.",
+      "several": "This folder has several worlds. Choose one.",
+      "played": "Played {date}"
+    },
     "world": {
-      "own": "Use my own world",
       "choose": "Choose your MC world",
       "label": "MC world",
-      "placeholder": "Select an MC world folder",
       "browse": "Browse",
       "source": "Source version",
       "sourceTip": "The MC version of the world you selected.",
       "target": "Target version",
       "targetTip": "Lets you confirm which MC version you plan to paste into. MC CityGen still stamps the exported files to the source world's version.",
-      "reset": "Reset",
-      "resetTip": "Go back to the sample world that comes with MC CityGen, with its three areas.",
       "run": "Extract"
     },
     "areas": {
@@ -55,17 +61,15 @@
         "name": "Landmark area",
         "tip": "Choose a sample area with taller or special buildings that should stand out in the city."
       },
-      "where": "Show where things are in it",
       "how": "How do I mark my buildings?",
       "choose": "Choose on map"
     },
     "build": {
       "streets": "Streets",
       "city": "City",
-      "reset": "Reset",
       "open": "Open world",
       "preview": "Preview",
-      "openTip": "Open the folder of exported worlds, to copy one into your MC saves.",
+      "openTip": "Show this world's folder, to copy it into your MC saves.",
       "run": "Build"
     },
     "map": {
@@ -86,9 +90,9 @@
       "running": { "title": "Extract running", "message": "An extraction is already running." }
     },
     "build": {
-      "ready": "Build the final schematic, render, and export world.",
-      "blocked": "Complete Extract Assets first.",
-      "preparing": "Building city layout",
+      "ready": "Build this city, and an MC world with it in.",
+      "blocked": "Extract your pieces first.",
+      "preparing": "Preparing the build",
       "failed": "Generation failed",
       "running": { "title": "Build running", "message": "A build is already running." },
       "invalidConfig": "Invalid city config"
@@ -99,8 +103,6 @@
     "house": "Choose the house area",
     "landmark": "Choose the landmark area"
   },
-  "area": "{x} x {z} chunks",
-  "noArea": "No area selected",
   "areaSelected": "Selected",
   "areaNotSelected": "Not selected",
   "imageMissing": "Image not found:\n{path}",
@@ -115,16 +117,12 @@
   "autoVersion": "Auto",
   "segments": {
     "extract": {
-      "scan_roads": "Scan roads",
-      "road_pieces": "Road pieces",
-      "road_sheet": "Road sheet",
-      "scan_builds": "Scan buildings",
-      "build_pieces": "Building pieces",
-      "build_sheet": "Building sheet"
+      "roads": "Roads",
+      "scan": "Scan",
+      "buildings": "Buildings",
+      "pictures": "Pictures"
     },
     "build": {
-      "roads": "Roads",
-      "placement": "Placement",
       "buildings": "Buildings",
       "schematic": "Schematic",
       "render": "Render",
@@ -132,13 +130,23 @@
     }
   },
   "stepDetails": {
+    "extract": [
+      "Looking for road pieces",
+      "Copying the road pieces",
+      "Drawing the road pieces",
+      "Arranging the road pieces",
+      "Looking for buildings",
+      "Copying the buildings",
+      "Drawing the buildings",
+      "Arranging the buildings"
+    ],
     "build": {
       "construct": [
         "Generating road network",
         "Building road grid",
         "Loading building catalog",
         "Planning placements",
-        "Assembling building instances",
+        "Assembling buildings",
         "Composing voxel grid",
         "Placing trees and filling lots",
         "Writing schematic"
@@ -179,7 +187,7 @@
   "errors": {
     "invalid_config": "\"{name}\" isn't a valid setting.",
     "invalid_seed": { "title": "Invalid seed", "message": "Seed must be an integer." },
-    "worlds_folder": { "title": "Could not open worlds folder" },
+    "worlds_folder": { "title": "Could not open the world's folder" },
     "not_a_world": {
       "title": "Not an MC world",
       "message": "No region files (.mca) were found in:\n{detail}\n\nPlease select a valid MC world folder."

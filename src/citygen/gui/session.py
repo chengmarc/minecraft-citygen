@@ -11,7 +11,7 @@ word them):
 - ``finished``: after either, with every tab's gate.
 
 On the way, a run can show what it has so far: ``piece`` adds one rendered piece to a
-viewer's growing gallery (Extract), and ``scene`` puts a city up (Build),, at once or as its build goes.
+viewer's growing gallery (Extract), and ``scene`` puts a city up (Build), at once or as its build goes.
 """
 
 from __future__ import annotations
@@ -28,14 +28,16 @@ class Settings:
 
     def __init__(self):
         self._config = files.load_saved_gui_config()
+        self._lock = threading.Lock()   # the search for worlds saves from its own thread
 
     def get(self, section):
         value = self._config.get(section)
         return value if isinstance(value, dict) else None
 
     def set(self, section, value):
-        self._config[section] = value
-        files.save_saved_gui_config(self._config)
+        with self._lock:
+            self._config[section] = value
+            files.save_saved_gui_config(self._config)
 
 
 class Runner:

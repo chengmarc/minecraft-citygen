@@ -11,7 +11,7 @@ from pathlib import Path
 
 from citygen import step1_extract
 from citygen.tools import render_topdown
-from citygen.gui import files
+from citygen.gui import files, worlds
 from citygen.gui.server import image
 from citygen.paths import (
     BUILDS_CONTACT_SHEET, BUILDS_RENDERS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_CONTACT_SHEET, ROADS_RENDERS,
@@ -132,6 +132,7 @@ class ExtractTab:
         self._emit = emit
         self._pick_folder = pick_folder
         self._thread_factory = thread_factory
+        self._search = None   # the search for worlds under way, by the page's number for it
 
     def _saved(self):
         return self._settings.get("extraction") or default_extraction_tab_config()
@@ -160,17 +161,15 @@ class ExtractTab:
         target = saved.get("target_version", AUTO_VERSION)
         if target not in versions:
             target = AUTO_VERSION
-        areas = {}
-        for key in AREAS:
-            pair = _area_pair(saved.get(key))
-            areas[key] = {"chunks": list(BlockRegion.from_xyz_pair(*pair).chunk_span()) if pair else None}
         return {
             "worldPath": path,
+            "worldName": worlds.world_name(path),
+            "sampleWorld": worlds.same_folder(path, DEFAULT_WORLD),   # which the page names
             "worldReady": self.world_ready(),
             "sourceVersion": release_name_for(version) if version is not None else "",
             "versions": versions,
             "targetVersion": target,
-            "areas": areas,
+            "areas": {key: _area_pair(saved.get(key)) is not None for key in AREAS},   # whether each is chosen
         }
 
     def sheets(self):
@@ -179,35 +178,89 @@ class ExtractTab:
             return None
         return {"roads": image(ROADS_CONTACT_SHEET), "builds": image(BUILDS_CONTACT_SHEET)}
 
-    def set_world_path(self, path):
-        self._save({**self._saved(), "world_path": str(path).strip()})
-
     def set_target_version(self, value):
         self._save({**self._saved(), "target_version": value})
 
-    def browse_world(self):
-        """Ask for a world folder; a new world clears the areas and the pipeline's artifacts.
+    def find_worlds(self, search):
+        """Look for the user's worlds, answering with ``worlds`` events that name the ``search`` they belong to: some
+        ``worlds`` at a time as they're found, those of the last search at once, then ``done``. The bundled world comes
+        before them all, as ``sample``."""
+        self._search = search
+        self._emit("worlds", {"search": search, "sample": worlds.describe_world(DEFAULT_WORLD)})
 
-        Returns ``{"changed": True}``, ``{"warning": {"code": "not_a_world", ...}}``, or ``{}`` when cancelled.
+        def stopped():
+            return self._search != search
+
+        def show(saves):
+            found = [worlds.describe_world(folder) for folder in worlds.worlds_in(saves)]
+            if found and not stopped():
+                self._emit("worlds", {"search": search, "worlds": found})
+            return bool(found)
+
+        def worker():
+            try:
+                known = [saves for saves in self._known_saves() if show(saves)]
+                skip = [*worlds.skipped_folders(), *known]
+                for saves in worlds.find_saves(worlds.search_starts(), skip=skip, stopped=stopped):
+                    known.append(saves)
+                    self._settings.set("worlds", {"saves": known})
+                    show(saves)
+            finally:
+                if not stopped():
+                    self._emit("worlds", {"search": search, "done": True})
+
+        self._thread_factory(target=worker, daemon=True).start()
+
+    def stop_finding_worlds(self):
+        self._search = None
+
+    def _known_saves(self):
+        """The ``saves`` folders found by earlier searches."""
+        known = (self._settings.get("worlds") or {}).get("saves")
+        return [path for path in known if isinstance(path, str)] if isinstance(known, list) else []
+
+    def choose_world(self, folder):
+        """Extract from the world in ``folder``; a new world clears the areas and the pipeline's artifacts, and the
+        bundled one brings its own areas, back too if they were moved.
+
+        Returns ``{"changed": True}``, ``{"warning": {"code": "not_a_world", ...}}``, or ``{}`` when it's the world
+        there is already.
         """
-        folder = self._pick_folder(self.world_path())
-        if not folder:
-            return {}
         if not has_region_files(folder):
             return {"warning": {"code": "not_a_world", "detail": folder}}
-        state = {**self._saved(), "world_path": folder}
-        for key in AREAS:
-            state[key] = {"start": None, "end": None}
+        saved, sample = self._saved(), default_extraction_tab_config()
+        is_sample = worlds.same_folder(folder, DEFAULT_WORLD)
+        if worlds.same_folder(folder, self.world_path()) and (
+            not is_sample or all(saved.get(key) == sample[key] for key in AREAS)
+        ):
+            return {}
+        if is_sample:
+            state = sample
+        else:
+            state = {**saved, "world_path": folder, **{key: {"start": None, "end": None} for key in AREAS}}
         self._save(state)
         files.clear_pipeline_artifacts()
         return {"changed": True}
 
-    def use_default_world(self):
-        """Back to the bundled sample world, with its own three areas: as a fresh install starts. Like any change of
-        world, the pipeline's artifacts are cleared."""
-        self._save(default_extraction_tab_config())
-        files.clear_pipeline_artifacts()
-        return {"changed": True}
+    def browse_world(self):
+        """Ask for a folder, and choose the world it is, is inside of, or holds (:func:`citygen.gui.worlds.worlds_at`).
+
+        Returns what :meth:`choose_world` does, ``{}`` when cancelled, or ``{"worlds": [...]}`` when it holds several.
+        """
+        folder = self._pick_folder(self._browse_from())
+        if not folder:
+            return {}
+        found = worlds.worlds_at(folder)
+        if len(found) > 1:
+            return {"worlds": [worlds.describe_world(path) for path in found]}
+        return self.choose_world(found[0] if found else folder)
+
+    def _browse_from(self):
+        """Where the folder picker opens: beside the world in use, or for the sample world, where the user's are."""
+        path = self.world_path()
+        if path and not worlds.same_folder(path, DEFAULT_WORLD) and os.path.isdir(path):
+            return os.path.dirname(os.path.normpath(path))
+        return next((saves for saves in self._known_saves() if os.path.isdir(saves)), str(Path.home()))
 
     def area_bounds(self, key):
         """The area the region map opens on: the saved selection, or the default sample area."""

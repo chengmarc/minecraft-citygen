@@ -56,9 +56,6 @@ class Api:
     def save_algo(self, state):
         self._algo.save(state)
 
-    def reset_algo(self):
-        return self._algo.reset()
-
     def show_city(self, state, fresh):
         return self._algo.show_city(state, fresh)
 
@@ -70,19 +67,21 @@ class Api:
 
     # Extract
 
-    def set_world_path(self, path):
-        self._extract.set_world_path(path)
-        return self._extraction()
-
     def set_target_version(self, value):
         self._extract.set_target_version(value)
         return self._extraction()
 
+    def find_worlds(self, search):
+        self._extract.find_worlds(search)
+
+    def stop_finding_worlds(self):
+        self._extract.stop_finding_worlds()
+
+    def choose_world(self, path):
+        return {**self._extract.choose_world(path), **self._extraction()}
+
     def browse_world(self):
         return {**self._extract.browse_world(), **self._extraction()}
-
-    def use_default_world(self):
-        return {**self._extract.use_default_world(), **self._extraction()}
 
     def area_bounds(self, key):
         return self._extract.area_bounds(key)

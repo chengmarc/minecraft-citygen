@@ -112,7 +112,7 @@ def detect_world_data_version(save_path: str) -> int | None:
             return None
         version = data.get("DataVersion")
         return int(version) if version is not None else None
-    except (OSError, KeyError, ValueError):
+    except Exception:  # boundary: a damaged file fails in as many ways as there are to read it
         return None
 
 

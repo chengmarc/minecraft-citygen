@@ -1,7 +1,6 @@
 """The Build tab: the city its settings make, shown at once, and the build that writes it into a world.
 
-Showing a city only works out what goes where; the build works out the same from the same seed and settings, so the city
-on show is the one that's built.
+Showing a city only works out what goes where; the build goes on from there, so the city on show is the one that's built.
 """
 
 from __future__ import annotations
@@ -42,6 +41,7 @@ class BuildTab:
         self._world_path = world_path
         self._built = ""   # the folder of the last world built
         self._asked = 0   # how many times a city was asked for, so only the last one is worked out
+        self._planned = None   # the city on show: (its seed, settings and extraction, its plan)
         self._pictures = None   # the extracted pieces' pictures: (the extraction they're of, their places on the sheet)
 
     def state(self):
@@ -50,11 +50,6 @@ class BuildTab:
 
     def save(self, state):
         self._settings.set("algo", state)
-
-    def reset(self):
-        state = default_state()
-        self.save(state)
-        return state
 
     def _algo(self, state):
         try:
@@ -79,10 +74,22 @@ class BuildTab:
 
         def job():
             if asked == self._asked:   # not overtaken while it waited
-                self._send_scene(seed, step2_build.plan(seed, algo), building=False)
+                city = self._city(seed, algo)
+                plan = step2_build.plan(seed, algo)
+                self._planned = city, plan
+                self._send_scene(seed, plan, building=False)
 
         self._runner.aside("build", job)
         return {"state": state}
+
+    @staticmethod
+    def _city(seed, algo):
+        """What a plan depends on: its seed, its settings, and the extracted pieces as they are."""
+        try:
+            extraction = os.stat(BUILD_CATALOG).st_mtime_ns   # written last, by every extraction
+        except OSError:
+            extraction = None
+        return seed, algo, extraction
 
     def run_build(self, state):
         """Start the build of the city on show, into a copy of the source world chosen on Extract."""
@@ -100,7 +107,11 @@ class BuildTab:
         save = self._world_path()
 
         def job(report):
-            step2_build.run(int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan))
+            city, plan = self._planned or (None, None)
+            step2_build.run(
+                int(seed), algo, save, report, lambda *plan: self._show_scene(int(seed), *plan),
+                known=plan if city == self._city(int(seed), algo) else None,
+            )
             self._built = exported_world_path(seed)
             return seed
 
