@@ -1,24 +1,15 @@
 """Schematic transforms, block-entity handling, the Sponge v3 container, building assembly, and city ground fill."""
-from types import SimpleNamespace
+import random
 
-import numpy as np
 import nbtlib
+import numpy as np
 from nbtlib import Byte, Compound, String
 
+from citygen.core import assemble, road_pieces
 from citygen.settings import CELL
 from citygen.tools import catalog
-from citygen.core import assemble, road_pieces
 from citygen.tools.schem import (
-    decode_schem_block_entities,
-    decode_schem_cells,
-    decode_schem_offset,
-)
-from citygen.tools.schem import Tile, BlockEntity, rot_state, rot_tile
-from citygen.tools.schem import (
-    sponge_schem_from_cells,
-    sponge_schem_from_grid,
-    write_sponge_schem_cells,
-    write_sponge_schem_grid,
+    BlockEntity, read_schem, read_tile, rot_state, rot_tile, Tile, write_schem_cells, write_schem_grid,
 )
 
 V2612 = 4790
@@ -29,22 +20,19 @@ LATEST = 4903
 
 def test_rot_state_rotates_directional_properties():
     state = "minecraft:oak_stairs[east=none,facing=north,half=bottom,north=low,shape=straight,south=tall,waterlogged=false]"
-    assert rot_state(state, 1) == (
+    assert rot_state(state) == (
         "minecraft:oak_stairs[east=low,facing=east,half=bottom,shape=straight,south=none,waterlogged=false,west=tall]"
     )
 
 
 def test_rot_state_rotates_standing_sign_rotation():
     # rotation is 0-15 around the compass; a 90 deg CW turn adds 4 (mod 16).
-    assert rot_state("minecraft:oak_sign[rotation=0]", 1) == "minecraft:oak_sign[rotation=4]"
-    assert rot_state("minecraft:oak_sign[rotation=14]", 1) == "minecraft:oak_sign[rotation=2]"
+    assert rot_state("minecraft:oak_sign[rotation=0]") == "minecraft:oak_sign[rotation=4]"
+    assert rot_state("minecraft:oak_sign[rotation=14]") == "minecraft:oak_sign[rotation=2]"
 
 
 def test_rot_tile_rotates_dimensions_cells_and_preserves_ground_offset():
     tile = Tile(
-        2,
-        1,
-        3,
         [[
             ["a", "b"],
             ["c", "d"],
@@ -67,7 +55,7 @@ def test_rot_tile_moves_block_entity_with_its_cell():
     # 3 wide x 2 long tile; a BE sits at (x=0, z=0). One CW turn sends a cell at
     # (x, z) to (length - 1 - z, x) -> (1, 0) for length=2.
     cells = [[["a", "b", "c"], ["d", "e", "f"]]]  # height 1, length 2, width 3
-    tile = Tile(3, 1, 2, cells, block_entities=(BlockEntity(0, 0, 0, "minecraft:x", Compound()),))
+    tile = Tile(cells, block_entities=(BlockEntity(0, 0, 0, "minecraft:x", Compound()),))
     rotated = rot_tile(tile, 1)
     assert (rotated.width, rotated.length) == (2, 3)
     assert len(rotated.block_entities) == 1
@@ -88,9 +76,9 @@ def test_cells_roundtrip_preserves_block_entity(tmp_path):
     cells = [[["minecraft:oak_sign[rotation=0]"]]]
     be = _sign(0, 0, 0, '{"text":"hello"}')
     path = tmp_path / "sign.schem"
-    write_sponge_schem_cells(cells, str(path), V2612, block_entities=[be])
+    write_schem_cells(cells, path, V2612, block_entities=[be])
 
-    got = decode_schem_block_entities(str(path))
+    got = read_schem(path).block_entities
     assert len(got) == 1
     assert (got[0].x, got[0].y, got[0].z) == (0, 0, 0)
     assert got[0].id == "minecraft:oak_sign"
@@ -103,9 +91,9 @@ def test_grid_roundtrip_preserves_block_entity_position(tmp_path):
     palette = {"minecraft:air": 0, "minecraft:chest[facing=north]": 1}
     be = BlockEntity(3, 1, 2, "minecraft:chest", Compound({"LootTable": String("minecraft:chests/x")}))
     path = tmp_path / "chest.schem"
-    write_sponge_schem_grid(grid, palette, str(path), LATEST, block_entities=[be])
+    write_schem_grid(grid, palette, path, LATEST, block_entities=[be])
 
-    got = decode_schem_block_entities(str(path))
+    got = read_schem(path).block_entities
     assert len(got) == 1
     assert (got[0].x, got[0].y, got[0].z) == (3, 1, 2)
     assert got[0].id == "minecraft:chest"
@@ -113,57 +101,48 @@ def test_grid_roundtrip_preserves_block_entity_position(tmp_path):
 
 # --- v3 container --------------------------------------------------------
 
-def _cells_file(data_version):
-    file, _ = sponge_schem_from_cells([[["minecraft:stone"]]], data_version)
-    return file
+def test_cells_and_grids_are_written_as_v3_with_the_target_data_version(tmp_path):
+    write_schem_cells([[["minecraft:stone"]]], tmp_path / "cells.schem", LATEST)
+    write_schem_grid(np.zeros((1, 1, 1), np.int16), {"minecraft:stone": 0}, tmp_path / "grid.schem", LATEST)
 
-
-def _grid_file(data_version):
-    grid = np.array([[[0]]], dtype=np.int16)
-    return sponge_schem_from_grid(grid, {"minecraft:stone": 0}, data_version)
-
-
-def _assert_v3(file):
-    # v3: everything nested under a "Schematic" key, block data under Blocks.Data.
-    assert "Schematic" in file
-    schem = file["Schematic"]
-    assert int(schem["Version"]) == 3
-    assert "Data" in schem["Blocks"]
-    assert "BlockData" not in schem
-
-
-def test_cells_and_grid_emit_v3_container():
-    _assert_v3(_cells_file(V2612))
-    _assert_v3(_grid_file(V2612))
-
-
-def test_container_carries_target_data_version():
-    assert int(_cells_file(LATEST)["Schematic"]["DataVersion"]) == LATEST
+    for name in ("cells", "grid"):
+        schem = nbtlib.load(tmp_path / f"{name}.schem")["Schematic"]   # v3 nests everything under this
+        assert (int(schem["Version"]), int(schem["DataVersion"])) == (3, LATEST)
+        assert "Data" in schem["Blocks"] and "BlockData" not in schem
 
 
 def test_reader_round_trips_written_cells(tmp_path):
     # The render step reads schematics straight back after extraction.
     cells = [[["minecraft:stone", "minecraft:air"]], [["minecraft:oak_planks", "minecraft:stone"]]]
     path = tmp_path / "round.schem"
-    write_sponge_schem_cells(cells, str(path), V2612)
-    assert decode_schem_cells(str(path)) == cells
-    assert decode_schem_offset(str(path)) == (0, 0, 0)
+    write_schem_cells(cells, path, V2612, offset=(0, -2, 0))
+    assert read_tile(path) == Tile(cells, ground_offset=2)
+
+
+def test_a_palette_of_more_than_a_bytes_worth_round_trips(tmp_path):
+    grid = np.arange(400, dtype=np.int16).reshape(2, 10, 20)
+    path = tmp_path / "many.schem"
+    write_schem_grid(grid, {f"minecraft:block_{index}": index for index in range(400)}, path, V2612)
+
+    schem = read_schem(path)
+    assert (schem.grid == grid).all()
+    assert schem.states[399] == "minecraft:block_399"
 
 
 def test_road_asset_loaders_keep_network_tiles_fill_props_and_ground_fill_separate(tmp_path):
-    write_sponge_schem_cells(
+    write_schem_cells(
         [[["minecraft:stone"]]],
         str(tmp_path / "02_big_2x2_I.schem"),
         V2612,
         offset=(0, -1, 0),
     )
-    write_sponge_schem_cells(
+    write_schem_cells(
         [[["minecraft:oak_log"]]],
         str(tmp_path / "15_fill_1x1_A.schem"),
         V2612,
         offset=(0, -2, 0),
     )
-    write_sponge_schem_cells(
+    write_schem_cells(
         [[["minecraft:moss_block"]]],
         str(tmp_path / "18_empty_fill.schem"),
         V2612,
@@ -179,10 +158,10 @@ def test_road_asset_loaders_keep_network_tiles_fill_props_and_ground_fill_separa
 
 
 def test_building_assembly_uses_piece_shape_not_placement_type(tmp_path):
-    write_sponge_schem_cells([[["minecraft:bottom"]]], str(tmp_path / "001_bottom.schem"), V2612)
-    write_sponge_schem_cells([[["minecraft:middle"]]], str(tmp_path / "001_middle.schem"), V2612)
-    write_sponge_schem_cells([[["minecraft:top"]]], str(tmp_path / "001_top.schem"), V2612)
-    write_sponge_schem_cells([[["minecraft:whole"]]], str(tmp_path / "002.schem"), V2612)
+    write_schem_cells([[["minecraft:bottom"]]], str(tmp_path / "001_bottom.schem"), V2612)
+    write_schem_cells([[["minecraft:middle"]]], str(tmp_path / "001_middle.schem"), V2612)
+    write_schem_cells([[["minecraft:top"]]], str(tmp_path / "001_top.schem"), V2612)
+    write_schem_cells([[["minecraft:whole"]]], str(tmp_path / "002.schem"), V2612)
 
     stacked = catalog.assemble(str(tmp_path), "001", 2, {
         "001": {"type": 1, "pieces": {"bottom": 1, "middle": 1, "top": 1}},
@@ -204,52 +183,47 @@ def test_building_pieces_are_reread_after_a_new_extraction(tmp_path):
     # The app is one process: a second extraction rewrites the same 001.schem,
     # and every later read must see the new building, not the cached old one.
     entries = {"001": {"type": 1, "pieces": {"whole": 1}}}
-    write_sponge_schem_cells([[["minecraft:quartz_block"]]], str(tmp_path / "001.schem"), V2612)
+    write_schem_cells([[["minecraft:quartz_block"]]], str(tmp_path / "001.schem"), V2612)
     assert catalog.assemble(str(tmp_path), "001", 0, entries).cells == [[["minecraft:quartz_block"]]]
 
-    write_sponge_schem_cells([[["minecraft:mossy_cobblestone"]]], str(tmp_path / "001.schem"), V2612)
+    write_schem_cells([[["minecraft:mossy_cobblestone"]]], str(tmp_path / "001.schem"), V2612)
     assert catalog.assemble(str(tmp_path), "001", 0, entries).cells == [[["minecraft:mossy_cobblestone"]]]
 
 
 # --- city ground fill ----------------------------------------------------
 
-def _fill_first_cell(tile, **kwargs):
+def _fill_first_cell(tile):
     """Ground-fill a 12x12 grid with ``ground_y=3``; return its first cell's columns."""
     grid = np.zeros((6, 12, 12), dtype=np.int16)
     assemble._place_ground_fill(
-        grid,
-        {"minecraft:air": 0},
-        np.zeros((12, 12), dtype=bool),
-        road_cells=set(),
-        size=SimpleNamespace(fine=1),
-        ground_y=3,
-        ground_fill_tile=tile,
-        **kwargs,
+        grid, {"minecraft:air": 0}, np.zeros((12, 12), dtype=bool), cells=[(0, 0)], ground_y=3, tile=tile,
     )
-    z0 = x0 = assemble._PLAYER_ANCHOR_MARGIN
-    return grid[:, z0:z0 + CELL, x0:x0 + CELL]
+    start = assemble._PLAYER_ANCHOR_MARGIN
+    return grid[:, start:start + CELL, start:start + CELL]
 
 
 def test_city_ground_fill_tops_out_at_the_shared_ground_plane():
-    tile = Tile(width=1, height=1, length=1, cells=[[["minecraft:moss_block"]]], ground_offset=0)
-
-    cell = _fill_first_cell(tile)
+    cell = _fill_first_cell(Tile([[["minecraft:moss_block"]]]))
 
     assert np.count_nonzero(cell[3]) == CELL ** 2
     assert np.count_nonzero(cell[2]) == 0
 
 
 def test_city_ground_fill_ground_offset_sinks_the_tile_below_the_plane():
-    tile = Tile(width=1, height=1, length=1, cells=[[["minecraft:oak_planks"]]], ground_offset=1)
-
-    cell = _fill_first_cell(tile)
+    cell = _fill_first_cell(Tile([[["minecraft:oak_planks"]]], ground_offset=1))
 
     assert np.count_nonzero(cell[2]) == CELL ** 2
 
 
-def test_city_ground_fill_skips_cells_with_fill_props():
-    tile = Tile(width=1, height=1, length=1, cells=[[["minecraft:dirt"]]], ground_offset=0)
+def test_fill_props_leave_the_cells_a_building_touches_to_the_ground_fill():
+    grid = np.zeros((6, 1 + 2 * CELL, 1 + 2 * CELL), dtype=np.int16)
+    build_mask = np.zeros(grid.shape[1:], dtype=bool)
+    build_mask[3, 3] = True   # in the first cell
+    prop = Tile([[["minecraft:grass_block"] * CELL] * CELL])
 
-    cell = _fill_first_cell(tile, skip_cells={(0, 0)})
+    left, _entities = assemble._place_fillers(
+        grid, {"minecraft:air": 0}, build_mask, [(0, 0), (1, 0)], 3, [prop], random.Random(1),
+    )
 
-    assert np.count_nonzero(cell) == 0
+    assert left == [(0, 0)]
+    assert np.count_nonzero(grid) == CELL ** 2

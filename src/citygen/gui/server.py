@@ -7,7 +7,6 @@ and nothing outside it.
 
 from __future__ import annotations
 
-import mimetypes
 import os
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -15,17 +14,15 @@ from urllib.parse import quote, unquote
 from citygen.paths import APP_DATA, RESOURCE_ROOT
 
 STATIC = Path(__file__).resolve().parent / "static"
-# What the app and the landing page both use (src/shared/): the colour tokens.
+# What the app and the landing page both use (src/shared/): the icon, the colour tokens, and how a city goes up.
 SHARED = Path(RESOURCE_ROOT) / "shared"
 ROUTES = {
     "/files/": Path(APP_DATA),
     "/shared/": SHARED,
     "/": STATIC,
 }
-# Single files, ahead of the routes: the app icon, which the page shows as the brand.
-FILES = {"/app-icon.svg": Path(RESOURCE_ROOT) / "app-icon.svg"}
 # Not left to the Windows registry, which can map .js to text/plain.
-CONTENT_TYPES = {
+_CONTENT_TYPES = {
     ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
     ".png": "image/png", ".svg": "image/svg+xml",
 }
@@ -49,8 +46,6 @@ def image(path):
 
 
 def _resolve(url_path):
-    if url_path in FILES:
-        return FILES[url_path] if FILES[url_path].is_file() else None
     for prefix, root in ROUTES.items():
         if url_path.startswith(prefix):
             relative = unquote(url_path[len(prefix):]) or "index.html"
@@ -66,13 +61,8 @@ def app(environ, start_response):
     if target is None or environ.get("REQUEST_METHOD", "GET") not in ("GET", "HEAD"):
         start_response("404 Not Found", [("Content-Type", "text/plain")])
         return [b"Not found"]
-    content_type = (
-        CONTENT_TYPES.get(target.suffix.lower())
-        or mimetypes.guess_type(target.name)[0]
-        or "application/octet-stream"
-    )
     start_response("200 OK", [
-        ("Content-Type", content_type),
+        ("Content-Type", _CONTENT_TYPES.get(target.suffix.lower(), "application/octet-stream")),
         ("Content-Length", str(os.path.getsize(target))),
         ("Cache-Control", "no-store"),
     ])

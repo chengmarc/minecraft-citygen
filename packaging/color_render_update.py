@@ -1,8 +1,7 @@
 #!/usr/bin/env python
 """Regenerate the renderer block-color lookup CSV from a downloaded MC client JAR.
 
-A maintenance script, run from a checkout; it sits beside the CSV it writes and ships with it, but the app never
-runs it.
+A maintenance script, run from a checkout; the app reads what it writes, and never runs it.
 """
 
 from __future__ import annotations
@@ -22,9 +21,9 @@ from pathlib import Path
 from PIL import Image
 
 
-ROOT = Path(__file__).resolve().parents[3]  # the repo: data/ -> citygen/ -> src/ -> root
+ROOT = Path(__file__).resolve().parents[1]
 JAR_DIR = ROOT / "build"  # the downloaded client JAR, kept so a re-run skips the download
-DEFAULT_OUTPUT = Path(__file__).resolve().parent / "color_render.csv"
+OUTPUT = ROOT / "src" / "citygen" / "data" / "color_render.csv"
 VERSION_MANIFEST_URL = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 HTTP_TIMEOUT_SECONDS = 120
 
@@ -35,6 +34,9 @@ HTTP_TIMEOUT_SECONDS = 120
 # an alias row for each, reusing the current block's colour, so the renderer
 # colours them instead of falling back to the unknown-block magenta.
 RENAMED_ALIASES = {
+    "minecraft:sign": "minecraft:oak_sign",       # renamed in 1.14
+    "minecraft:wall_sign": "minecraft:oak_wall_sign",
+    "minecraft:grass_path": "minecraft:dirt_path",   # renamed in 1.17
     "minecraft:grass": "minecraft:short_grass",   # renamed in 1.20.3
     "minecraft:chain": "minecraft:iron_chain",    # renamed in 1.21.9
 }
@@ -117,7 +119,6 @@ class Face:
 
 class MCTopColorExtractor:
     def __init__(self, jar_path: Path) -> None:
-        self.jar_path = jar_path
         self.zf = zipfile.ZipFile(jar_path)
         self.json_cache: dict[str, dict] = {}
         self.model_cache: dict[str, dict] = {}
@@ -480,17 +481,16 @@ def vivid(rgb: tuple[int, int, int]) -> tuple[int, int, int]:
     return tuple(round(channel * 255) for channel in colorsys.hls_to_rgb(hue, lightness, saturation))
 
 
-def write_csv(rows: list[tuple[str, int, int, int]], output_path: Path) -> None:
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with output_path.open("w", newline="", encoding="utf-8") as fh:
+def write_csv(rows: list[tuple[str, int, int, int]]) -> None:
+    with OUTPUT.open("w", newline="", encoding="utf-8") as fh:
         writer = csv.writer(fh)
         writer.writerow(["block_name", "r", "g", "b", "vivid_r", "vivid_g", "vivid_b"])
         writer.writerows((name, r, g, b, *vivid((r, g, b))) for name, r, g, b in rows)
 
 
-def read_csv(path: Path) -> list[tuple[str, int, int, int]]:
-    """The sampled colours of an existing CSV, for --vivid-only."""
-    with path.open(newline="", encoding="utf-8-sig") as fh:
+def read_csv() -> list[tuple[str, int, int, int]]:
+    """The sampled colours of the existing CSV, for --vivid-only."""
+    with OUTPUT.open(newline="", encoding="utf-8-sig") as fh:
         return [(row["block_name"], int(row["r"]), int(row["g"]), int(row["b"])) for row in csv.DictReader(fh)]
 
 
@@ -503,12 +503,6 @@ def parse_args() -> argparse.Namespace:
         help="MC version id to download. Defaults to the latest release in Mojang's manifest.",
     )
     parser.add_argument(
-        "--output",
-        type=Path,
-        default=DEFAULT_OUTPUT,
-        help=f"Output CSV path. Defaults to {DEFAULT_OUTPUT}.",
-    )
-    parser.add_argument(
         "--vivid-only",
         action="store_true",
         help="Only recompute the vivid_* columns of the existing CSV; nothing is downloaded.",
@@ -518,19 +512,18 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    output_path = args.output.expanduser().resolve()
     if args.vivid_only:
-        rows = read_csv(output_path)
-        write_csv(rows, output_path)
-        print(f"recomputed the vivid colours of {len(rows)} rows in {output_path}")
+        rows = read_csv()
+        write_csv(rows)
+        print(f"recomputed the vivid colours of {len(rows)} rows in {OUTPUT}")
         return 0
     version_id, jar_path = download_client_jar(args.version)
 
     with MCTopColorExtractor(jar_path) as extractor:
         rows = apply_renamed_aliases(extractor.extract())
-    write_csv(rows, output_path)
+    write_csv(rows)
     print(f"downloaded {version_id} client JAR to {jar_path}")
-    print(f"wrote {len(rows)} rows to {output_path}")
+    print(f"wrote {len(rows)} rows to {OUTPUT}")
     return 0
 
 

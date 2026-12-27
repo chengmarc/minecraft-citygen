@@ -1,16 +1,15 @@
-"""Make what the landing page (src/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
+"""Make what the landing page (src/site/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
 
     city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
     ground-*.png                          the earth under the page
 
-and, in folders a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
-facing-south.png; and src/site/photos/: ingame*.webp and the tutorial's mark-*.webp, the pictures
-in docs/pics/, smaller.
+and, in a folder a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
+facing-south.png.
 
 They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
-after changing the sample world, the block colours, the isometric renderer, or docs/pics/ingame*.png or type*.png:
+after changing the sample world, the block colours or the isometric renderer:
 
     python promo/generator/landing_page.py
 
@@ -29,6 +28,7 @@ from PIL import Image
 import replay_scenes   # it also puts src/ on sys.path
 from citygen import paths
 from citygen.core.city_scene import pack, piece_pictures
+from citygen.core.road_network import iter_tile_catalogue
 from citygen.core.road_pieces import load_road_pieces
 from citygen.gui import files
 from citygen.tools.catalog import read_catalog
@@ -36,7 +36,6 @@ from citygen.tools.catalog import read_catalog
 ROOT = Path(__file__).resolve().parents[2]
 RENDERED = ROOT / "src" / "site" / "rendered"
 BLOCKS = ROOT / "src" / "site" / "blocks"
-PHOTOS = ROOT / "src" / "site" / "photos"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
 
 
@@ -45,6 +44,15 @@ def save_webp(image, name, folder=RENDERED, **options):
 
 
 # --- The building sets
+
+
+def road_tiles():
+    """The app's road tiles by layer, for the page's planner: ``[prefix, connections]``, an avenue's in upper case."""
+    layers = {}
+    for layer, ports, name in iter_tile_catalogue():
+        connections = [direction if size == "b" else direction.lower() for direction, size in ports]
+        layers.setdefault(layer, []).append([name[:2], "".join(sorted(connections))])
+    return layers
 
 
 def make_set(name):
@@ -56,6 +64,7 @@ def make_set(name):
         "road_off": next(iter(roads.tiles.values())).ground_offset,
         "fill_off": [prop.ground_offset for prop in roads.fill_props],
         "g_off": roads.ground_fill.ground_offset,
+        "tiles": road_tiles(),
         # id: [type, width, depth, ground offset, the pieces' heights, the range of middle pieces]
         "cat": {number: [entry["type"], *entry["size"], entry["ground_offset"], list(entry["pieces"].values()),
                          entry.get("stack")] for number, entry in catalog.items()},
@@ -66,15 +75,6 @@ def make_set(name):
 
 
 # --- The pictures
-
-
-def make_photos():
-    for number in range(1, 5):
-        photo = Image.open(ROOT / "docs" / "pics" / f"ingame{number}.png").convert("RGB")
-        save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
-    for name, picture in (("mark-one", "type1"), ("mark-three", "type2")):
-        photo = Image.open(ROOT / "docs" / "pics" / f"{picture}.png").convert("RGB")
-        save_webp(photo.resize((1400, round(1400 * photo.height / photo.width)), Image.LANCZOS), f"{name}.webp", PHOTOS, quality=80)
 
 
 # --- The ground: 16-pixel blocks, in the app icon's colours
@@ -105,6 +105,16 @@ def block(rng, colours, weights, clumps):
         colour = rgba(rng.choice(colours))
         image.putpixel((x, y), colour)
         image.putpixel((x + 1, y), colour)
+    return image
+
+
+def edged(image, dark, light):
+    """A block lit from its top left: its first row and column ``light``, its last ``dark``."""
+    for i in range(16):
+        for pixel in ((i, 0), (0, i)):
+            image.putpixel(pixel, rgba(light))
+        for pixel in ((i, 15), (15, i)):
+            image.putpixel(pixel, rgba(dark))
     return image
 
 
@@ -146,13 +156,7 @@ def make_ground():
     grass.save(RENDERED / "ground-grass.png", optimize=True)
 
     for name, (colours, dark, light) in MARKERS.items():
-        image = block(rng, colours, [6, 4, 2], 6)
-        for i in range(16):
-            for pixel in ((i, 0), (0, i)):
-                image.putpixel(pixel, rgba(light))
-            for pixel in ((i, 15), (15, i)):
-                image.putpixel(pixel, rgba(dark))
-        image.save(BLOCKS / f"marker-{name}.png", optimize=True)
+        edged(block(rng, colours, [6, 4, 2], 6), dark, light).save(BLOCKS / f"marker-{name}.png", optimize=True)
 
 
 SOUTH = ["ece6dd", "e4ddd3", "f2ede5", "ddd5ca"], "b8aea0", "fcfaf6"   # quartz: its colours, dark edge, light edge
@@ -177,11 +181,7 @@ def make_south():
     for y in range(16):
         for x in range(16):
             image.putpixel((x, y), rgba(colours[rng.randrange(4)]))
-    for i in range(16):
-        for pixel in ((i, 0), (0, i)):
-            image.putpixel(pixel, rgba(light))
-        for pixel in ((i, 15), (15, i)):
-            image.putpixel(pixel, rgba(dark))
+    edged(image, dark, light)
     for row, line in enumerate(SOUTH_ARROW):
         for x, mark in enumerate(line):
             if mark != ".":
@@ -200,8 +200,6 @@ def main():
         make_set(name)
         print(f"{name}: done", flush=True)
     files.clear_pipeline_artifacts()
-    PHOTOS.mkdir(exist_ok=True)
-    make_photos()
     BLOCKS.mkdir(exist_ok=True)
     make_ground()
     make_south()

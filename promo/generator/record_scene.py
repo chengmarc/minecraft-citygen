@@ -1,11 +1,12 @@
 """Record the city the app just built, so it can be built again without the app.
 
-Three cities make the five screenshots: ``promo`` (1, and 4 and 5 from the same seed), ``size`` (2) and ``styles`` (3).
+Two cities make the four screenshots: ``promo`` (1, and the pieces on 3 and 4) and ``styles`` (2). The landing page has
+``promo`` too, and ``town``.
 Each is kept in scenes.json as what sets it apart from a fresh install: its seed, and any settings, areas or world that
 differ. The same values make the same city: everything random in the pipeline is drawn from the seed.
 
 Run it from the repo root once the app has started the Build: python promo/generator/record_scene.py promo
-The Preview tab picks a new seed on every run, and the Build takes the last one, so record after Build, not before.
+Every press of Preview picks a new seed, and the Build takes the last one, so record after Build, not before.
 """
 
 from __future__ import annotations
@@ -22,7 +23,6 @@ from citygen.paths import DEFAULT_WORLD, SETTINGS   # noqa: E402
 from citygen.settings import SAMPLE_AREAS   # noqa: E402
 
 SCENES = Path(__file__).with_name("scenes.json")
-NAMES = ("promo", "size", "styles")
 
 
 def _same_path(first, second):
@@ -56,11 +56,11 @@ def scene_of(config):
 
 
 def main(name):
-    if name not in NAMES:
-        raise SystemExit(f"Name one of: {', '.join(NAMES)}.")
+    scenes = json.loads(SCENES.read_text(encoding="utf-8"))
+    if name not in scenes:
+        raise SystemExit(f"Name one of: {', '.join(scenes)}.")
     with open(SETTINGS, encoding="utf-8") as fh:
         scene = scene_of(json.load(fh))
-    scenes = json.loads(SCENES.read_text(encoding="utf-8")) if SCENES.is_file() else {}
     scenes[name] = scene
     SCENES.write_text(json.dumps(scenes, indent=2) + "\n", encoding="utf-8")
     print(name, json.dumps(scene, indent=2))

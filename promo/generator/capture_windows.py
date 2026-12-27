@@ -19,7 +19,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 import replay_scenes
-from replay_scenes import PICTURES, regions, SCENES
+from replay_scenes import PICTURES, SCENES
 
 from citygen.gui import form, server
 
@@ -27,31 +27,32 @@ BUILD = Path(__file__).resolve().parents[2] / "build"
 WINDOWS = BUILD / "windows"
 EDGE_PROFILE = BUILD / "edge-capture"
 
-# Each screenshot: the scene its pictures come from, the tab showing, and the window's height. The width is the app's.
-WIDTH = 1266
+# Each screenshot: the scene its pictures come from, the tab showing, and which pieces Extract's switch
+# is on.
 SHOTS = {
-    "promo": ("promo", "build", 946),
-    "size": ("size", "build", 946),
-    "styles": ("styles", "build", 946),
-    "extract": ("promo", "extract", 846),
-    "preview": ("promo", "preview", 846),
+    "promo": ("promo", "build", "houses"),
+    "styles": ("styles", "build", "houses"),
+    "houses": ("promo", "extract", "houses"),
+    "landmarks": ("promo", "extract", "landmarks"),
 }
+WIDTH, HEIGHT = 1266, 880   # the window, the same on every screenshot; the width is the app's
 TITLE_BAR = 32
+BLANK_BYTES = 200_000   # a window with nothing drawn is far smaller than this, and any real one far larger
 # Stands in for the user's own path, which has no place on a screenshot.
 WORLD_PATH = "C:\\MC\\saves\\CityGen"
 
 
-def extraction(scene):
+def extraction():
     """The Extract tab as the bridge would describe it."""
-    road_box, build_types = regions(scene)
-    boxes = {"road": road_box, "house": build_types[0].bounds, "landmark": build_types[1].bounds}
     return {
         "worldPath": WORLD_PATH,
+        "worldName": "",
+        "sampleWorld": True,
         "worldReady": True,
         "sourceVersion": "26.1.2",
         "versions": ["auto", "26.1.2"],
         "targetVersion": "auto",
-        "areas": {key: {"chunks": list(box.chunk_span())} for key, box in boxes.items()},
+        "areas": {"road": True, "house": True, "landmark": True},
     }
 
 
@@ -61,8 +62,9 @@ def boot(name, language):
         "algo": {"seed": scene["seed"], "algo": form.form_values(scene.get("algo"))},
         "form": form.form_spec(),
         "language": language,
-        "extraction": extraction(scene),
-        "gates": {"extract": True, "preview": True, "build": True},
+        "extraction": extraction(),
+        "sheets": None,
+        "gates": {"extract": True, "build": True},
     }
 
 
@@ -79,8 +81,8 @@ STAND_IN = """
   * { transition: none !important; }
 </style>
 <!-- In the page, so its load waits for them, and the viewers have them at once. -->
-<img hidden src="/scene/%(scene)s/roads.png"><img hidden src="/scene/%(scene)s/builds.png">
-<img hidden src="/scene/%(scene)s/grid.png"><img hidden src="/scene/%(scene)s/city-preview.png">
+<img hidden src="/scene/%(scene)s/roads.png"><img hidden src="/scene/%(scene)s/houses.png">
+<img hidden src="/scene/%(scene)s/landmarks.png">
 <img hidden src="/scene/%(scene)s/city-render.png">
 <div class="title-bar">
   <svg viewBox="0 0 46 32"><path d="M18 16h10" stroke="currentColor"/></svg>
@@ -90,7 +92,7 @@ STAND_IN = """
 <script>
   const BOOT = %(boot)s;
   const PICTURE = (name) => ({ src: `/scene/%(scene)s/${name}.png` });
-  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {} } };
+  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {}, show_city: async (state) => ({ state }) } };
   // The run bars at once, without their glide.
   const set = ProgressBar.prototype.set;
   ProgressBar.prototype.set = function (value) {
@@ -102,24 +104,33 @@ STAND_IN = """
     const started = setInterval(() => {
       if (!document.body.classList.contains("ready")) return;
       clearInterval(started);
-      const runs = {
-        extract: { roads: PICTURE("roads"), builds: PICTURE("builds") },
-        preview: { grid: PICTURE("grid"), city: PICTURE("city-preview") },
-        build: { city: PICTURE("city-render") },
-      };
-      for (const [tab, images] of Object.entries(runs)) {
-        citygen.receive("progress", { tab });
-        citygen.receive("done", { tab, images });
-        citygen.receive("finished", { tab, gates: BOOT.gates });
-      }
-      document.querySelector('.step[data-tab="%(tab)s"]').click();
-      settle();
+      finish("extract", { roads: PICTURE("roads"), houses: PICTURE("houses"), landmarks: PICTURE("landmarks") });
+      document.querySelector('#extract .plan-switch [data-view="%(view)s"]').click();
+      if ("%(tab)s" === "extract") settle();
+      else build();
     }, 20);
   });
+  function finish(tab, images) {
+    citygen.receive("progress", { tab });
+    citygen.receive("done", { tab, images });
+    citygen.receive("finished", { tab, gates: BOOT.gates });
+  }
+  // The plan first, as in the app: the render that takes its place is fitted by its land too.
+  async function build() {
+    document.querySelector('.step[data-tab="build"]').click();
+    document.querySelector('#build .plan-switch [data-view="city"]').click();
+    citygen.receive("scene", {
+      plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
+    });
+    while (!document.querySelector(".city-scene .plan.city")) await fetch("/tick");
+    finish("build", { city: PICTURE("city-render") });
+    while (document.querySelector(".city-scene")) await fetch("/tick");
+    settle();
+  }
   // Edge's clock for the shot skips ahead of a picture being decoded, but stops for a request. So ask, again and again,
-  // until all five viewers hold their pictures, and a few times more for them to fit and paint.
+  // until the tab's viewer holds its picture, and a few times more for them to fit and paint.
   async function settle() {
-    const shown = () => document.querySelectorAll(".viewer.has-image").length === 5
+    const shown = () => document.querySelectorAll(".page:not([hidden]) .viewer.has-image:not([hidden])").length === 1
       && !document.querySelector(".viewer-layer.loading");
     while (!shown()) await fetch("/tick");
     for (let n = 0; n < 5; n += 1) await fetch("/tick");
@@ -143,8 +154,8 @@ def app(environ, start_response):
         return server.app(environ, start_response)
     query = parse_qs(environ.get("QUERY_STRING", ""))
     shot, language = query["shot"][0], query["language"][0]
-    name, tab, _height = SHOTS[shot]
-    inject = STAND_IN % {"bar": TITLE_BAR, "boot": json.dumps(boot(name, language)), "scene": name, "tab": tab}
+    name, tab, view = SHOTS[shot]
+    inject = STAND_IN % {"bar": TITLE_BAR, "boot": json.dumps(boot(name, language)), "scene": name, "tab": tab, "view": view}
     page = (server.STATIC / "index.html").read_text(encoding="utf-8").replace("</body>", inject + "</body>")
     body = page.encode("utf-8")
     start_response("200 OK", [("Content-Type", "text/html; charset=utf-8"), ("Content-Length", str(len(body)))])
@@ -157,8 +168,8 @@ class _Quiet(wsgiref.simple_server.WSGIRequestHandler):
 
 
 def capture(edge, languages):
-    names = json.loads(SCENES.read_text(encoding="utf-8"))
-    missing = [name for name in names if not (PICTURES / name / "city-render.png").is_file()]
+    scenes = dict.fromkeys(scene for scene, *_rest in SHOTS.values())
+    missing = [scene for scene in scenes if not (PICTURES / scene / "plan.json").is_file()]   # the last file written
     if missing:
         replay_scenes.main(missing)
 
@@ -168,17 +179,21 @@ def capture(edge, languages):
     try:
         for language in languages:
             (WINDOWS / language).mkdir(parents=True)
-            for shot, (_name, _tab, height) in SHOTS.items():
+            for shot in SHOTS:
                 file = WINDOWS / language / f"{shot}.png"
-                # --virtual-time-budget lets the pictures load and the page settle, without waiting in real time.
-                subprocess.run([
-                    edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={EDGE_PROFILE}",
-                    "--force-device-scale-factor=2", f"--window-size={WIDTH},{height}", "--virtual-time-budget=20000",
-                    "--run-all-compositor-stages-before-draw",
-                    f"--screenshot={file}", f"http://127.0.0.1:{httpd.server_port}/?shot={shot}&language={language}",
-                ], check=False, capture_output=True)
-                if not file.is_file():
-                    raise SystemExit(f"Edge didn't write {file}.")
+                # --virtual-time-budget lets the pictures load and the page settle, without waiting in real time. On a
+                # busy computer Edge can still shoot the page before it has drawn, so a blank window is shot again.
+                for _attempt in range(3):
+                    subprocess.run([
+                        edge, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={EDGE_PROFILE}",
+                        "--force-device-scale-factor=2", f"--window-size={WIDTH},{HEIGHT}", "--virtual-time-budget=20000",
+                        "--run-all-compositor-stages-before-draw",
+                        f"--screenshot={file}", f"http://127.0.0.1:{httpd.server_port}/?shot={shot}&language={language}",
+                    ], check=False, capture_output=True)
+                    if file.is_file() and file.stat().st_size > BLANK_BYTES:
+                        break
+                else:
+                    raise SystemExit(f"Edge didn't write {file}, or left it blank.")
             print(f"windows/{language}", flush=True)
     finally:
         httpd.shutdown()

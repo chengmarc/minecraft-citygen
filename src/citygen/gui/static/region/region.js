@@ -5,14 +5,6 @@
 
 const CHUNK_SIZE = 16;
 
-/** A transparent picture the map's size, for the view and the selection to be set up on before any chunk is in. */
-function blankPicture(width, height) {
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  return canvas.toDataURL();
-}
-
 class RegionMap {
   constructor(dialog, api) {
     this.dialog = dialog;
@@ -23,11 +15,10 @@ class RegionMap {
     // The same run bar as the tabs', in the footer in the selection's place while the map is being drawn (a cached
     // one opens at once): the footer is the buttons' height either way, so the map never changes size under it.
     this.runbar = $(".runbar", dialog);
-    this.progress = new ProgressBar($(".progress", this.runbar));
+    this.progress = $(".progress", this.runbar);
     this.applyButton = $('[data-action="apply"]', dialog);
     this.meta = null;
     this.selection = null;   // [[x, y, z], [x, y, z]] in blocks
-    this.onApply = null;
     this.reveal = new ChunkReveal(this.viewer);
     this.frames = Promise.resolve();   // the map's pictures, shown one after another
     this.drawn = 0;                    // how far down it's drawn, from 0 to 1
@@ -35,13 +26,16 @@ class RegionMap {
     this.waiting = 0;                  // pictures queued behind the one popping in
     this.lastPicture = null;           // when the last picture arrived, or the drawing started: what each strip took
 
-    $('[data-action="cancel"]', dialog).addEventListener("click", () => dialog.close());
     this.applyButton.addEventListener("click", () => {
-      if (!this.selection) return;
       this.onApply(...this.selection);
       dialog.close();
     });
-    dialog.addEventListener("close", () => { this.onApply = null; });
+  }
+
+  setProgress(percent) {
+    this.progress.classList.toggle("running", percent < 100);
+    this.progress.ariaValueNow = Math.round(percent);
+    $(".progress-chunk", this.progress).style.width = `${percent}%`;
   }
 
   /** Open on ``bounds`` ({start, end} in blocks); ``onApply(start, end)`` gets the chosen area. */
@@ -60,7 +54,7 @@ class RegionMap {
     this.viewer.setOverlay(null);
     this.status.textContent = TEXT.mapLoading;
     this.runbar.classList.remove("active");
-    this.progress.start();
+    this.setProgress(0);
     this.dialog.showModal();   // before asking: a cached map can answer at once
     const answer = await this.api.load_world_map();
     if (answer.error) {
@@ -83,7 +77,7 @@ class RegionMap {
       const first = !this.meta;
       this.meta = payload.meta;
       if (!payload.partial) {
-        this.progress.finish();
+        this.setProgress(100);
         this.runbar.classList.remove("active");
       }
       if (first && !payload.partial) {   // a cached map: all of it, at once
@@ -108,7 +102,7 @@ class RegionMap {
     } else {
       this.lastPicture ??= performance.now();   // the drawing's started: the first strip is timed from here
       this.runbar.classList.add("active");
-      this.progress.set((payload.completed / Math.max(payload.total, 1)) * 100);
+      this.setProgress((payload.completed / payload.total) * 100);
     }
   }
 
@@ -122,7 +116,7 @@ class RegionMap {
     const height = next.naturalHeight;
     const row = (fraction) => (fraction >= 1 ? height : Math.min(height, Math.round((fraction * height) / tile) * tile));
     if (first) {   // the map's size, nothing in it yet: fitted, with the area's box on it, before the first chunks pop in
-      await this.viewer.load({ src: blankPicture(next.naturalWidth, height) });
+      await this.viewer.load({ src: make("canvas", { width: next.naturalWidth, height }).toDataURL() });
       if (!this.selection) this.selectWorld(this.bounds.start, this.bounds.end);
     }
     // As long as the strip took to draw; faster by as many pictures as are waiting, so it never falls behind.
@@ -146,53 +140,34 @@ class RegionMap {
   /** Shift+drag selects; a plain drag is left to the viewer, to pan. */
   onPointerDown(event) {
     if (!event.shiftKey || !this.meta) return false;
-    const root = this.viewer.root;
     const first = this.chunkAt(event);
-    root.setPointerCapture(event.pointerId);
-    this.selectChunks(first, first);
-    const move = (e) => this.selectChunks(first, this.chunkAt(e));
-    const up = (e) => {
-      this.selectChunks(first, this.chunkAt(e));
-      root.removeEventListener("pointermove", move);
-      root.removeEventListener("pointerup", up);
-    };
-    root.addEventListener("pointermove", move);
-    root.addEventListener("pointerup", up);
+    const select = (at) => this.selectChunks(first, this.chunkAt(at));
+    select(event);
+    drag(this.viewer.root, event, select, select);
     return true;
   }
 
   /** Select whole chunks from ``first`` to ``second`` (corners, either order), clipped to the map. */
   selectChunks(first, second) {
-    const { x0, z0, x1, z1, step } = this.meta;
-    const [chunkX0, chunkX1] = [first[0], second[0]].sort((a, b) => a - b);
-    const [chunkZ0, chunkZ1] = [first[1], second[1]].sort((a, b) => a - b);
-    const worldX0 = Math.max(x0, chunkX0 * CHUNK_SIZE);
-    const worldX1 = Math.min(x1, (chunkX1 + 1) * CHUNK_SIZE - 1);
-    const worldZ0 = Math.max(z0, chunkZ0 * CHUNK_SIZE);
-    const worldZ1 = Math.min(z1, (chunkZ1 + 1) * CHUNK_SIZE - 1);
+    const { step, ...map } = this.meta;
+    const span = (a, b, start, end) => (
+      [Math.max(start, Math.min(a, b) * CHUNK_SIZE), Math.min(end, (Math.max(a, b) + 1) * CHUNK_SIZE - 1)]
+    );
+    const [x0, x1] = span(first[0], second[0], map.x0, map.x1);
+    const [z0, z1] = span(first[1], second[1], map.z0, map.z1);
     // The height range isn't chosen on the map: it stays the area's own.
-    this.selection = [
-      [worldX0, this.bounds.start[1], worldZ0],
-      [worldX1, this.bounds.end[1], worldZ1],
-    ];
+    this.selection = [[x0, this.bounds.start[1], z0], [x1, this.bounds.end[1], z1]];
     this.viewer.setOverlay({
-      x: (worldX0 - x0) / step,
-      y: (worldZ0 - z0) / step,
-      width: (worldX1 + 1 - worldX0) / step,
-      height: (worldZ1 + 1 - worldZ0) / step,
+      x: (x0 - map.x0) / step, y: (z0 - map.z0) / step, width: (x1 + 1 - x0) / step, height: (z1 + 1 - z0) / step,
     });
     this.applyButton.disabled = false;
     this.status.textContent = fill(TEXT.selection, {
-      x0: worldX0, x1: worldX1, z0: worldZ0, z1: worldZ1, chunksX: chunkX1 - chunkX0 + 1, chunksZ: chunkZ1 - chunkZ0 + 1,
+      x0, x1, z0, z1, chunksX: Math.abs(first[0] - second[0]) + 1, chunksZ: Math.abs(first[1] - second[1]) + 1,
     });
   }
 
   /** Select the chunks a block area covers. */
   selectWorld(start, end) {
-    const chunk = (v) => Math.floor(v / CHUNK_SIZE);
-    this.selectChunks(
-      [chunk(Math.min(start[0], end[0])), chunk(Math.min(start[2], end[2]))],
-      [chunk(Math.max(start[0], end[0])), chunk(Math.max(start[2], end[2]))],
-    );
+    this.selectChunks(...[start, end].map(([x, , z]) => [Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE)]));
   }
 }

@@ -6,51 +6,45 @@
       "extract": {
         "name": "提取",
         "sub": "从存档中提取模块",
-        "tip": "第 1 步（共 3 步）：选择 MC 存档，提取道路、房屋和地标模块。"
-      },
-      "preview": {
-        "name": "预览",
-        "sub": "试试不同的城市布局",
-        "tip": "第 2 步（共 3 步）：正式建造前，先试种子，调整主干道和街道。"
+        "tip": "第 1 步（共 2 步）：选择 MC 存档，提取道路、房屋和地标模块。"
       },
       "build": {
         "name": "建造",
         "sub": "生成城市和存档",
-        "tip": "第 3 步（共 3 步）：建造城市，渲染效果图，并导出 MC 存档。"
+        "tip": "第 2 步（共 2 步）：选一座喜欢的城市，再建造它和它的 MC 存档。"
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "道路模块",
-        "message": "点击“提取”后，这里会显示道路区域中的所有模块。"
-      },
-      "builds": {
-        "caption": "建筑模块",
-        "message": "点击“提取”后，这里会显示房屋和地标区域中的所有模块。"
-      },
-      "grid": {
-        "caption": "路网",
-        "message": "点击“预览”查看路网，满意后再建造。"
-      },
-      "cityPreview": {
-        "caption": "城市布局",
-        "message": "点击“预览”查看建筑在路网中的分布。"
+      "pieces": {
+        "message": "点击“提取”后，这里会显示你的模块。"
       },
       "cityRender": {
-        "caption": "建成效果",
-        "message": "点击“建造”生成 schem 文件、效果图和 MC 存档。"
+        "message": "先提取模块，城市就会出现在这里。"
       }
     },
+    "extract": {
+      "roads": "道路",
+      "houses": "房屋",
+      "landmarks": "地标"
+    },
+    "worlds": {
+      "sample": "示例存档",
+      "sampleNote": "MC CityGen 自带，三个区域已经选好",
+      "folder": "其他文件夹…",
+      "searching": "正在查找你的存档…",
+      "done": "没找到？可以自己选文件夹。",
+      "none": "没有找到存档，请自己选文件夹。",
+      "several": "这个文件夹里有多个存档，请选一个。",
+      "played": "上次游玩：{date}"
+    },
     "world": {
+      "choose": "选择你的 MC 存档",
       "label": "MC 存档",
-      "placeholder": "选择 MC 存档文件夹",
       "browse": "浏览",
       "source": "存档版本",
       "sourceTip": "当前存档的 MC 版本。",
       "target": "目标版本",
       "targetTip": "用来确认你要粘贴到哪个 MC 版本。导出文件仍会标记为存档本身的版本。",
-      "reset": "重置",
-      "resetTip": "恢复为自带的示例存档和它的三个区域。",
       "run": "提取"
     },
     "areas": {
@@ -66,15 +60,15 @@
         "name": "地标区域",
         "tip": "框选存放高楼或特色建筑的区域，这些建筑会成为城市的亮点。"
       },
+      "how": "怎么标记我的建筑？",
       "choose": "在地图上选择"
     },
-    "preview": {
-      "reset": "重置",
-      "run": "预览"
-    },
     "build": {
-      "worlds": "存档",
-      "worldsTip": "打开导出的存档文件夹，复制到 MC 的 saves 目录即可游玩。",
+      "streets": "路网",
+      "city": "城市",
+      "open": "打开存档",
+      "preview": "预览",
+      "openTip": "打开这个存档所在的文件夹，复制到 MC 的 saves 目录即可游玩。",
       "run": "建造"
     },
     "map": {
@@ -94,18 +88,10 @@
       "failed": "提取失败",
       "running": { "title": "正在提取", "message": "提取正在进行中，请稍候。" }
     },
-    "preview": {
-      "ready": "快速生成路网和城市布局预览。",
-      "blocked": "请先完成提取。",
-      "preparing": "准备预览",
-      "failed": "预览失败",
-      "running": { "title": "正在预览", "message": "预览正在进行中，请稍候。" },
-      "invalidConfig": "预览设置有误"
-    },
     "build": {
-      "ready": "生成 schem 文件、效果图和存档。",
-      "blocked": "请先完成提取。",
-      "preparing": "正在规划城市",
+      "ready": "建造这座城市，并生成 MC 存档。",
+      "blocked": "请先提取模块。",
+      "preparing": "正在准备建造",
       "failed": "生成失败",
       "running": { "title": "正在建造", "message": "建造正在进行中，请稍候。" },
       "invalidConfig": "城市设置有误"
@@ -116,8 +102,6 @@
     "house": "选择房屋区域",
     "landmark": "选择地标区域"
   },
-  "area": "{x} × {z} 区块",
-  "noArea": "尚未选择区域",
   "areaSelected": "已选择",
   "areaNotSelected": "未选择",
   "imageMissing": "找不到图片：\n{path}",
@@ -132,22 +116,11 @@
   "autoVersion": "自动",
   "segments": {
     "extract": {
-      "scan_roads": "扫描道路",
-      "road_pieces": "道路模块",
-      "road_sheet": "道路总览",
-      "scan_builds": "扫描建筑",
-      "build_pieces": "建筑模块",
-      "build_sheet": "建筑总览"
-    },
-    "preview": {
-      "road_pieces": "道路模块",
-      "build_pieces": "建筑模块",
-      "road_layout": "路网",
-      "city_layout": "城市布局"
+      "roads": "道路",
+      "houses": "房屋",
+      "landmarks": "地标"
     },
     "build": {
-      "roads": "道路",
-      "placement": "布局",
       "buildings": "建筑",
       "schematic": "schem 文件",
       "render": "效果图",
@@ -155,12 +128,20 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "准备道路素材",
-      "build_pieces": "准备建筑素材",
-      "road_layout": "绘制路网",
-      "city_layout": "绘制城市布局"
-    },
+    "extract": [
+      "查找道路模块",
+      "复制道路模块",
+      "绘制道路模块",
+      "排列道路图片",
+      "查找房屋",
+      "复制房屋",
+      "绘制房屋",
+      "排列房屋图片",
+      "查找地标",
+      "复制地标",
+      "绘制地标",
+      "排列地标图片"
+    ],
     "build": {
       "construct": [
         "生成路网",
@@ -208,7 +189,7 @@
   "errors": {
     "invalid_config": "“{name}”的设置无效。",
     "invalid_seed": { "title": "种子无效", "message": "种子必须是整数。" },
-    "worlds_folder": { "title": "无法打开存档文件夹" },
+    "worlds_folder": { "title": "无法打开存档所在的文件夹" },
     "not_a_world": {
       "title": "不是 MC 存档",
       "message": "这个文件夹里没有区域文件（.mca）：\n{detail}\n\n请重新选择 MC 存档文件夹。"

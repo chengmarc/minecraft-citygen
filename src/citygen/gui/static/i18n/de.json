@@ -6,51 +6,45 @@
       "extract": {
         "name": "Extrahieren",
         "sub": "Teile aus deiner Welt",
-        "tip": "Schritt 1 von 3: Wähle eine MC-Welt und extrahiere Straßen-, Haus- und Wahrzeichen-Teile."
-      },
-      "preview": {
-        "name": "Vorschau",
-        "sub": "Stadtpläne ausprobieren",
-        "tip": "Schritt 2 von 3: Teste Seeds und die Einstellungen für Haupt- und Nebenstraßen vor dem endgültigen Bau."
+        "tip": "Schritt 1 von 2: Wähle eine MC-Welt und extrahiere Straßen-, Haus- und Wahrzeichen-Teile."
       },
       "build": {
         "name": "Bauen",
         "sub": "Die Stadt und ihre Welt",
-        "tip": "Schritt 3 von 3: Baue die Stadt, rendere sie und exportiere die MC-Welt."
+        "tip": "Schritt 2 von 2: Such dir eine Stadt aus und bau sie samt MC-Welt."
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "Straßenteile",
-        "message": "Extrahiere die Teile, um den gewählten Straßenbereich zu scannen und eine Übersicht der Straßenteile zu erstellen."
-      },
-      "builds": {
-        "caption": "Gebäudeteile",
-        "message": "Extrahiere die Teile, um die gewählten Haus- und Wahrzeichen-Bereiche zu scannen und eine Gebäudeübersicht zu erstellen."
-      },
-      "grid": {
-        "caption": "Straßenplan",
-        "message": "Erstelle eine Vorschau, um das Straßennetz zu sehen, bevor du die endgültige Stadt baust."
-      },
-      "cityPreview": {
-        "caption": "Stadtplan",
-        "message": "Erstelle eine Vorschau, um zu sehen, wie sich die Gebäude in das erzeugte Straßennetz einfügen."
+      "pieces": {
+        "message": "Klick auf Extrahieren, dann erscheinen hier deine Teile."
       },
       "cityRender": {
-        "caption": "Fertige Stadt",
-        "message": "Baue die Stadt, um die Schematic, das Rendering und die exportierte MC-Welt zu erstellen."
+        "message": "Extrahiere zuerst deine Teile, dann erscheint hier deine Stadt."
       }
     },
+    "extract": {
+      "roads": "Straßen",
+      "houses": "Häuser",
+      "landmarks": "Wahrzeichen"
+    },
+    "worlds": {
+      "sample": "Beispielwelt",
+      "sampleNote": "Bei MC CityGen dabei, die drei Bereiche sind schon gewählt",
+      "folder": "Anderer Ordner…",
+      "searching": "Deine Welten werden gesucht…",
+      "done": "Nicht dabei? Wähl den Ordner.",
+      "none": "Keine Welten gefunden. Wähl den Ordner deiner Welt.",
+      "several": "In diesem Ordner sind mehrere Welten. Wähl eine.",
+      "played": "Gespielt: {date}"
+    },
     "world": {
+      "choose": "Wähle deine MC-Welt",
       "label": "MC-Welt",
-      "placeholder": "Ordner einer MC-Welt auswählen",
       "browse": "Durchsuchen",
       "source": "Quellversion",
       "sourceTip": "Die MC-Version der gewählten Welt.",
       "target": "Zielversion",
       "targetTip": "Hier bestätigst du, in welche MC-Version du einfügen möchtest. MC CityGen versieht die exportierten Dateien trotzdem mit der Version der Quellwelt.",
-      "reset": "Zurücksetzen",
-      "resetTip": "Zurück zur Beispielwelt von MC CityGen mit ihren drei Bereichen.",
       "run": "Extrahieren"
     },
     "areas": {
@@ -66,15 +60,15 @@
         "name": "Wahrzeichen",
         "tip": "Wähle einen Beispielbereich mit höheren oder besonderen Gebäuden, die in der Stadt herausstechen sollen."
       },
+      "how": "Wie markiere ich Gebäude?",
       "choose": "Auf Karte"
     },
-    "preview": {
-      "reset": "Zurücksetzen",
-      "run": "Vorschau"
-    },
     "build": {
-      "worlds": "Welten",
-      "worldsTip": "Öffnet den Ordner der exportierten Welten, damit du eine in deinen MC-Ordner „saves“ kopieren kannst.",
+      "streets": "Straßen",
+      "city": "Stadt",
+      "open": "Welt öffnen",
+      "preview": "Vorschau",
+      "openTip": "Zeigt den Ordner dieser Welt, damit du ihn in deinen MC-Ordner „saves“ kopieren kannst.",
       "run": "Bauen"
     },
     "map": {
@@ -94,18 +88,10 @@
       "failed": "Extraktion fehlgeschlagen",
       "running": { "title": "Extraktion läuft", "message": "Es läuft bereits eine Extraktion." }
     },
-    "preview": {
-      "ready": "Erstellt eine schnelle Vorschau von Straßen- und Stadtplan.",
-      "blocked": "Schließe zuerst das Extrahieren ab.",
-      "preparing": "Vorschau wird vorbereitet",
-      "failed": "Vorschau fehlgeschlagen",
-      "running": { "title": "Vorschau läuft", "message": "Es läuft bereits eine Vorschau." },
-      "invalidConfig": "Ungültige Vorschau-Einstellungen"
-    },
     "build": {
-      "ready": "Erstellt die endgültige Schematic, das Rendering und die exportierte Welt.",
-      "blocked": "Schließe zuerst das Extrahieren ab.",
-      "preparing": "Stadtplan wird gebaut",
+      "ready": "Baut diese Stadt und eine MC-Welt mit ihr.",
+      "blocked": "Extrahiere zuerst deine Teile.",
+      "preparing": "Bau wird vorbereitet",
       "failed": "Erstellung fehlgeschlagen",
       "running": { "title": "Bau läuft", "message": "Es läuft bereits ein Bau." },
       "invalidConfig": "Ungültige Stadt-Einstellungen"
@@ -116,8 +102,6 @@
     "house": "Hausbereich wählen",
     "landmark": "Wahrzeichen-Bereich wählen"
   },
-  "area": "{x} x {z} Chunks",
-  "noArea": "Kein Bereich gewählt",
   "areaSelected": "Gewählt",
   "areaNotSelected": "Nicht gewählt",
   "imageMissing": "Bild nicht gefunden:\n{path}",
@@ -132,22 +116,11 @@
   "autoVersion": "Auto",
   "segments": {
     "extract": {
-      "scan_roads": "Straßen scannen",
-      "road_pieces": "Straßenteile",
-      "road_sheet": "Straßenübersicht",
-      "scan_builds": "Gebäude scannen",
-      "build_pieces": "Gebäudeteile",
-      "build_sheet": "Gebäudeübersicht"
-    },
-    "preview": {
-      "road_pieces": "Straßenteile",
-      "build_pieces": "Gebäudeteile",
-      "road_layout": "Straßenplan",
-      "city_layout": "Stadtplan"
+      "roads": "Straßen",
+      "houses": "Häuser",
+      "landmarks": "Wahrzeichen"
     },
     "build": {
-      "roads": "Straßen",
-      "placement": "Platzierung",
       "buildings": "Gebäude",
       "schematic": "Schematic",
       "render": "Rendering",
@@ -155,12 +128,20 @@
     }
   },
   "stepDetails": {
-    "preview": {
-      "road_pieces": "Straßen-Vorschau wird erzeugt",
-      "build_pieces": "Gebäude-Vorschau wird erzeugt",
-      "road_layout": "Straßenplan wird gerendert",
-      "city_layout": "Stadtplan wird gerendert"
-    },
+    "extract": [
+      "Straßenteile suchen",
+      "Straßenteile kopieren",
+      "Straßenteile zeichnen",
+      "Straßenteile anordnen",
+      "Häuser suchen",
+      "Häuser kopieren",
+      "Häuser zeichnen",
+      "Häuser anordnen",
+      "Wahrzeichen suchen",
+      "Wahrzeichen kopieren",
+      "Wahrzeichen zeichnen",
+      "Wahrzeichen anordnen"
+    ],
     "build": {
       "construct": [
         "Straßennetz erzeugen",
@@ -208,7 +189,7 @@
   "errors": {
     "invalid_config": "„{name}“ ist keine gültige Einstellung.",
     "invalid_seed": { "title": "Ungültiger Seed", "message": "Der Seed muss eine ganze Zahl sein." },
-    "worlds_folder": { "title": "Weltenordner konnte nicht geöffnet werden" },
+    "worlds_folder": { "title": "Der Ordner der Welt konnte nicht geöffnet werden" },
     "not_a_world": {
       "title": "Keine MC-Welt",
       "message": "In diesem Ordner wurden keine Regionsdateien (.mca) gefunden:\n{detail}\n\nBitte wähle einen gültigen MC-Weltordner."

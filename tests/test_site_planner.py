@@ -12,7 +12,7 @@ from itertools import zip_longest
 from pathlib import Path
 
 from citygen.core.city_layout import filler_rng, plan_city, seat, stack_height_rng
-from citygen.core.road_network import gen_networks, iter_placements, make_size, tile_footprint
+from citygen.core.road_network import gen_networks, iter_placements, iter_tile_catalogue, rot_ports
 from citygen.settings import Algo, CELL
 from citygen.tools.catalog import middle_count, STACK_PARTS, WHOLE
 
@@ -52,19 +52,28 @@ def app_catalog(data):
     return catalog
 
 
+def tile_footprint(prefix, rotation):
+    """The fine cells a road tile takes, across and down."""
+    layer, base = next((layer, base) for layer, base, name in iter_tile_catalogue() if name[:2] == prefix)
+    if layer != "mixed":
+        return (2, 2) if layer == "big" else (1, 1)
+    avenue = {direction for direction, size in rot_ports(base, rotation) if size == "b"}
+    return (2, 1) if avenue & {"N", "S"} else (1, 2)
+
+
 def app_city(seed, fine, gap, catalog, fill_props):
     """What the app would build, in the terms of PLAN's answer."""
     algo = Algo(fine=fine, gap_mixed=gap)
-    net = gen_networks(seed, make_size(fine), algo)
+    net = gen_networks(seed, algo)
 
     roads = {}   # by cell, as each tile is stamped over the ones before it
-    for tile in iter_placements(net, layers=("big", "small", "mixed")):
-        wide, deep = tile_footprint(tile.layer, tile.ports)
+    for prefix, rotation, fx, fy in iter_placements(net):
+        wide, deep = tile_footprint(prefix, rotation)
         for z in range(deep):
             for x in range(wide):
-                roads[tile.fx + x, tile.fy + z] = f"r{tile.tile_name[:2]}/{tile.rotation}/{x}{z}"
+                roads[fx + x, fy + z] = f"r{prefix}/{rotation}/{x}{z}"
 
-    _lots, placements = plan_city(seed, net, catalog, algo)
+    placements = plan_city(seed, net, catalog, algo)
     heights = stack_height_rng(seed)
     buildings, built = [], set()
     for placement in placements:
@@ -81,7 +90,7 @@ def app_city(seed, fine, gap, catalog, fill_props):
     rng, trees = filler_rng(seed), []
     for y in range(fine):
         for x in range(fine):
-            if (x, y) not in net["road_cells"] and (x, y) not in built:
+            if (x, y) not in net.road_cells and (x, y) not in built:
                 trees.append([x, y, f"f{rng.choice(range(fill_props))}/{rng.randint(0, 3)}"])
     return {
         "roads": [[x, y, key] for (x, y), key in sorted(roads.items(), key=lambda item: item[0][::-1])],
@@ -112,13 +121,23 @@ class SitePlannerTests(unittest.TestCase):
 
 
 class SiteFilesTests(unittest.TestCase):
-    def test_everything_the_page_names_is_there(self):
-        page = (ROOT / "src" / "index.html").read_text(encoding="utf-8")
-        css = (SITE / "site.css").read_text(encoding="utf-8")
-        script = (SITE / "site.js").read_text(encoding="utf-8")
-        wanted = {ROOT / "src" / name for name in re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)}
+    def test_each_sets_road_tiles_are_the_apps(self):
+        # landing_page.py writes them; a change to the app's table needs the sets made again.
+        app = {}
+        for layer, ports, name in iter_tile_catalogue():
+            connections = {direction if size == "b" else direction.lower() for direction, size in ports}
+            app.setdefault(layer, []).append((name[:2], connections))
+        for name in ("modern", "medieval"):
+            tiles = {layer: [(tile, set(ports)) for tile, ports in rows] for layer, rows in load_set(name)["tiles"].items()}
+            self.assertEqual(tiles, app, name)
+
+    def test_everything_the_pages_name_is_there(self):
+        page = "".join((SITE / name).read_text(encoding="utf-8") for name in ("index.html", "tutorial.html"))
+        page = page.replace("site/sample-world.zip", "")   # build_site.py makes it
+        css = "".join((SITE / name).read_text(encoding="utf-8") for name in ("site.css", "tutorial.css"))
+        links = re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)   # where build_site.py puts them
+        wanted = {ROOT / "src" / ("shared/app-icon.svg" if name == "app-icon.svg" else name) for name in links}
         wanted |= {SITE / name for name in re.findall(r"url\(([^)]+)\)", css)}
-        wanted |= {SITE / "blocks" / name for name in re.findall(r'"(marker-\w+\.png)"', script)}
         wanted |= {RENDERED / name for set_name in re.findall(r'<option value="([a-z]+)"', page)
                    for name in (f"city-{set_name}.json", f"sprites-{set_name}.webp")}
         self.assertGreater(len(wanted), 25)

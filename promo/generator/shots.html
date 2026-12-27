@@ -1,34 +1,23 @@
 <!doctype html>
 <!-- The Store's screenshots: render.py loads this page at 1366 x 768 (rendered at 2x) once per shot, named by the
-     hash. Laid out as agent-2b's are: a caption on the left and the app on the right, the real window captured on one
-     of its tabs, in the shot's language (capture_windows.py). Needs Edge's --allow-file-access-from-files, to read them from file://. -->
+     hash. A caption on the left and the app on the right, the real window captured on one of its tabs, in the shot's
+     language (capture_windows.py). Needs Edge's --allow-file-access-from-files, to read them from file://. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="brand.css">
 <style>
   html, body { width: 1366px; height: 768px; }
-  /* Behind it all, an in-game shot (docs/pics/base.png) of grass and dirt blocks: it says which game this is for
-     without naming it, a little blurred so it reads as a backdrop. Shaded darker behind the caption, which also gets a soft shadow. */
-  body::before { display: none; }
-  .backdrop { position: absolute; inset: -12px; background: url(../../docs/pics/base.png) center / cover no-repeat; filter: blur(4px); }
-  .shade {
-    position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.45) 32%, rgba(0, 0, 0, 0.1) 62%, rgba(0, 0, 0, 0.18) 100%);
-  }
-  .caption { text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75); }
-  /* Gradient text draws its shadow over itself, so the accent gets a drop shadow instead. */
-  .caption .brand { text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85)); }
-  .facts span { text-shadow: none; background: rgba(0, 0, 0, 0.5); }
-  .caption { position: absolute; left: 60px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; }
+  .shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.45) 32%, rgba(0, 0, 0, 0.1) 62%, rgba(0, 0, 0, 0.18) 100%); }
+  .caption { position: absolute; left: 60px; top: 0; bottom: 0; width: 330px; display: flex; flex-direction: column; justify-content: center; text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75); }
   .app { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; margin-bottom: 34px; font-size: 38px; line-height: 1.1; font-weight: 600; }
   .app img { width: 176px; height: 176px; margin-left: -10px; filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45)); }
   .app small { display: block; margin-top: 4px; font-size: 28px; font-weight: 400; color: rgba(255, 255, 255, 0.72); }
   h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
-  .caption p { margin: 20px 0 0; font: 400 17px/1.5 "Segoe UI Variable Text", "Segoe UI", sans-serif; color: rgba(255, 255, 255, 0.8); }
+  .caption p { margin: 20px 0 0; font: 400 17px/1.5 var(--text); color: rgba(255, 255, 255, 0.8); }
   .facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
   .facts span {
-    padding: 6px 13px; border-radius: 999px; font: 600 13px "Segoe UI Variable Text", "Segoe UI", sans-serif;
+    padding: 6px 13px; border-radius: 999px; font: 600 13px var(--text); text-shadow: none;
     background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.22);
   }
 
@@ -39,10 +28,6 @@
     box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 32px 80px rgba(2, 6, 40, 0.6), 0 10px 24px rgba(2, 6, 40, 0.35);
   }
   .window img { display: block; max-width: 900px; max-height: 680px; }
-
-  /* Segoe UI has no Chinese or Japanese: each names its own font, as the app does (src/citygen/gui/static/app.css). */
-  html:lang(zh) :is(body, .caption p, .facts span) { font-family: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", sans-serif; }
-  html:lang(ja) :is(body, .caption p, .facts span) { font-family: "Segoe UI Variable Display", "Segoe UI", "Yu Gothic UI", sans-serif; }
 </style>
 </head>
 <body>
@@ -59,7 +44,7 @@
     <div class="backdrop"></div>
     <div class="shade"></div>
     <div class="caption">
-      <div class="app"><img src="../../src/app-icon.svg" alt=""><span>MC CityGen<small>${words.tagline}</small></span></div>
+      <div class="app"><img src="../../src/shared/app-icon.svg" alt=""><span>MC CityGen<small>${words.tagline}</small></span></div>
       <h1>${shot.title}</h1>
       <p>${shot.text}</p>
       <div class="facts">${words.facts.map(f => `<span>${f.replace("&", "&amp;")}</span>`).join("")}</div>

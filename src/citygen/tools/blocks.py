@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 import csv
-
-from citygen.paths import COLOR_RENDER_CSV
+from pathlib import Path
 
 AIR_BLOCKS = frozenset({"minecraft:air", "minecraft:cave_air", "minecraft:void_air"})
 
@@ -28,18 +27,19 @@ def format_state(name, props):
     return name + "[" + ",".join(f"{key}={props[key]}" for key in sorted(props)) + "]"
 
 
-def block_id(state):
+def _block_id(state):
     """Return a namespaced block id from a block state or base name."""
-    name = str(state).split("[", 1)[0]
+    name = state.split("[", 1)[0]
     return name if ":" in name else f"minecraft:{name}"
 
 
 def is_air(state):
-    return state in AIR_BLOCKS or block_id(state) in AIR_BLOCKS
+    return state in AIR_BLOCKS or _block_id(state) in AIR_BLOCKS
 
 
-# --- Render colours, from data/color_render.csv
+# --- Render colours
 
+COLOR_RENDER_CSV = Path(__file__).resolve().parents[1] / "data" / "color_render.csv"
 UNKNOWN_BLOCK_RGBA = (255, 0, 255)
 
 
@@ -48,12 +48,8 @@ def load_render_colors():
     colors = {}
     with open(COLOR_RENDER_CSV, newline="", encoding="utf-8-sig") as fh:
         for row in csv.DictReader(fh):
-            block = (row.get("block_name") or "").strip()
-            keys = ("vivid_r", "vivid_g", "vivid_b") if (row.get("vivid_r") or "").strip() else ("r", "g", "b")
-            r, g, b = ((row.get(key) or "").strip() for key in keys)
-            if not block or not r or not g or not b:
-                continue
-            colors[block] = (int(r), int(g), int(b))
+            prefix = "vivid_" if row["vivid_r"] else ""
+            colors[row["block_name"]] = tuple(int(row[prefix + channel]) for channel in "rgb")
     return colors
 
 
@@ -61,4 +57,4 @@ COLORS = load_render_colors()
 
 
 def block_color(state):
-    return COLORS.get(block_id(state), UNKNOWN_BLOCK_RGBA)
+    return COLORS.get(_block_id(state), UNKNOWN_BLOCK_RGBA)

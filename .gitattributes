@@ -1,17 +1,16 @@
 # Derived files, tracked because the build can't make them or a reader outside it needs them.
 # Never edit them by hand: change the source and rerun the generator named above each group.
 
-# src/citygen/data/color_render_update.py --version 26.1.2 (downloads MC's client JAR)
+# packaging/color_render_update.py --version 26.4.1 (downloads MC's client JAR)
 src/citygen/data/color_render.csv linguist-generated
 
-# packaging/build_windows_release.py --icon-only (renders src/app-icon.svg with Edge)
+# packaging/build_windows_release.py --icon-only (renders src/shared/app-icon.svg with Edge)
 src/citygen/data/default_world/icon.png linguist-generated
 
 # promo/generator/render.py (renders the pages beside it with Edge)
-docs/screenshots/*.png linguist-generated
-docs/app-icon.png linguist-generated
+src/site/screenshots/* linguist-generated
+src/site/app-icon.png linguist-generated
 
 # promo/generator/landing_page.py (runs the app's pipeline, which the site's host can't)
 src/site/rendered/* linguist-generated
 src/site/blocks/* linguist-generated
-src/site/photos/* linguist-generated

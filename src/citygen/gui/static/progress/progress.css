@@ -17,13 +17,15 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
   transition: width 200ms linear;
 }
-/* Under way, a single bar shimmers like the step under way in a run's steps. */
-.progress.running .progress-chunk {
+/* Under way, it shimmers. */
+.progress.running :is(.progress-chunk, .run-fill) {
   background:
     linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%) 0 0 / 200% 100%,
     linear-gradient(var(--accent-top), var(--accent));
   animation: shimmer 1.4s linear infinite;
 }
+@keyframes shimmer { from { background-position: 100% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
+
 /* --- The ground the window stands on: a strip of dirt along its bottom, a line of grass on top, like the icon's grass
    block. It's the run bar too, for the tab that's showing: the run's steps joined across it, grass growing over the
    dirt as they go. Each step's name is inside it in cream, which reads on the dirt and on the grass alike. */
@@ -57,15 +59,8 @@
   background: linear-gradient(var(--accent-top), var(--accent));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);   /* glides in JS, its steps' text following it */
 }
-.progress.segmented.running .run-fill {
-  background:
-    linear-gradient(100deg, transparent 40%, rgba(255, 255, 255, 0.35) 50%, transparent 60%) 0 0 / 200% 100%,
-    linear-gradient(var(--accent-top), var(--accent));
-  animation: shimmer 1.4s linear infinite;
-}
 .segment { position: relative; min-width: 0; }   /* over the fill */
 .segment + .segment { box-shadow: inset 1px 0 0 rgba(42, 24, 8, 0.35); }   /* the seam between two steps */
-@keyframes shimmer { from { background-position: 100% 0, 0 0; } to { background-position: -100% 0, 0 0; } }
 .segment-label {
   display: flex;
   align-items: center;
@@ -79,14 +74,14 @@
   text-shadow: 0 1px 1px rgba(30, 18, 6, 0.45);
 }
 .segment-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.segment .spinner { display: none; }
-.segment.active .spinner { display: block; }
-.segment.active .segment-label { color: var(--on-ground); font-weight: 700; }
-.segment.done .segment-label { color: var(--on-ground); }
+.segment:not(.active) .spinner { display: none; }
+.segment:is(.active, .done) .segment-label { color: var(--on-ground); }
+.segment.active .segment-label { font-weight: 700; }
 .segment.done .segment-label::before { content: "\2713  "; font-weight: 700; }
 
-/* A small circle spinning beside what's under way: the step in a run's steps, the area map's status. */
-.spinner {
+/* A circle spinning at what's under way: small beside a run's step or the area map's status, big over a viewer that's
+   waiting for another city (viewer.css). */
+.spinner, .viewer.busy::after {
   flex: none;
   width: 9px;
   height: 9px;
@@ -98,13 +93,13 @@
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* A small run bar, status and spinner over a single bar: the area map's, while it's drawn. */
+.runbar:not(.active) { display: none; }
 .runbar {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 6px 12px;
   align-items: baseline;
 }
-.runbar:not(.active) { display: none; }
 .runbar .status { color: var(--text-soft); font-weight: 500; }
 .runbar .spinner { align-self: center; color: var(--muted); }
 .runbar .progress { grid-column: 1 / -1; }

@@ -54,12 +54,9 @@ fieldset {
   margin: 0;
   padding: 18px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--surface-panel);
-  box-shadow: var(--lift), 0 0 0 1px rgba(74, 52, 30, 0.06), var(--shadow-sm);
 }
-.form-row { display: grid; grid-template-columns: var(--form-label) 1fr; align-items: center; gap: 12px; margin-top: 14px; }
-.form-row:first-child { margin-top: 0; }
+.form-row { display: grid; grid-template-columns: var(--form-label) 1fr; align-items: center; gap: 12px; }
+.form-row + .form-row { margin-top: 14px; }
 .form-row label { color: var(--text-soft); }
 .form-row input[type="text"] { width: 100%; }
 
@@ -81,7 +78,6 @@ fieldset {
   padding: 2px 0;
   border-radius: 6px;
   background: var(--surface);
-  color: var(--text);
   font-weight: 600;
   text-align: center;
   font-variant-numeric: tabular-nums;

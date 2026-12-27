@@ -43,15 +43,14 @@ function fill(template, values) {
   return template.replace(/\{(\w+)\}/g, (_match, name) => values[name]);
 }
 
+const WORDED = {
+  "data-text": "textContent", "data-text-title": "title", "data-text-placeholder": "placeholder", "data-text-label": "ariaLabel",
+};
+
 /** Fill in the words of everything under ``root`` that names them. */
 function translate(root = document) {
-  for (const element of root.querySelectorAll("[data-text]")) element.textContent = word(element.dataset.text);
-  for (const element of root.querySelectorAll("[data-text-title]")) element.title = word(element.dataset.textTitle);
-  for (const element of root.querySelectorAll("[data-text-placeholder]")) {
-    element.placeholder = word(element.dataset.textPlaceholder);
-  }
-  for (const element of root.querySelectorAll("[data-text-label]")) {
-    element.setAttribute("aria-label", word(element.dataset.textLabel));
+  for (const [attribute, property] of Object.entries(WORDED)) {
+    for (const element of $$(`[${attribute}]`, root)) element[property] = word(element.getAttribute(attribute));
   }
 }
 

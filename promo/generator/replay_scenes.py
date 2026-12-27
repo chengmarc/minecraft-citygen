@@ -1,6 +1,6 @@
 """Build the cities in scenes.json again, without the app, and keep their pictures in build/scenes/<name>/.
 
-Each runs Extract, Preview and the Build's construction and render with the recorded values; no world is exported, as
+Each runs Extract, the plan Build shows first, and its construction and render, with the recorded values; no world is exported, as
 the screenshots only need the pictures. Like the app's launch, this clears appdata/ but for the exported worlds and the
 saved settings, so it refuses to run with the app open.
 
@@ -20,14 +20,14 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from citygen import step1_extract, step2_preview, step3_build   # noqa: E402
+from citygen import step1_extract, step2_build   # noqa: E402
+from citygen.core.city_scene import pack, piece_pictures, plan_scene   # noqa: E402
 from citygen.gui import files   # noqa: E402
 from citygen.gui.form import build_algo, form_values   # noqa: E402
 from citygen.paths import (   # noqa: E402
-    APP_NAME, BUILDS_CONTACT_SHEET, city_preview_path, city_render_path, DEFAULT_WORLD, grid_preview_path,
-    ROADS_CONTACT_SHEET,
+    APP_NAME, BUILDS_SCHEM, city_render_path, CONTACT_SHEETS, DEFAULT_WORLD,
 )
-from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS   # noqa: E402
+from citygen.settings import Area, SAMPLE_AREAS   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
 
 GENERATOR = Path(__file__).resolve().parent
@@ -70,17 +70,10 @@ def app_is_open():
     return False
 
 
-def regions(scene):
-    """The scene's road box and build regions: its own areas, else a fresh install's."""
-    areas = {key: (tuple(start), tuple(end)) for key, (start, end) in SAMPLE_AREAS.items()}
-    for key, area in scene.get("areas", {}).items():
-        areas[key] = (tuple(area["start"]), tuple(area["end"]))
-    road_box = BlockRegion.from_xyz_pair(*areas["road"])
-    build_types = (
-        BuildRegion(1, BlockRegion.from_xyz_pair(*areas["house"])),
-        BuildRegion(2, BlockRegion.from_xyz_pair(*areas["landmark"])),
-    )
-    return road_box, build_types
+def areas(scene):
+    """The scene's three areas: its own, else a fresh install's."""
+    own = {key: (area["start"], area["end"]) for key, area in scene.get("areas", {}).items()}
+    return {key: Area.between(*corners) for key, corners in {**SAMPLE_AREAS, **own}.items()}
 
 
 def replay(name, scene):
@@ -88,28 +81,28 @@ def replay(name, scene):
     seed = int(scene["seed"])
     save = scene.get("world", DEFAULT_WORLD)
     algo = build_algo(form_values(scene.get("algo")))
-    road_box, build_types = regions(scene)
 
     def quiet(*_report):
         pass
 
     files.clear_pipeline_artifacts()
-    step1_extract.run(save, road_box, build_types, quiet)
-    step2_preview.run(seed, algo, quiet)
-    step3_build.construct(seed, algo, source_data_version(save), quiet)
-    step3_build.render(seed)
+    step1_extract.run(save, areas(scene), quiet)
+    step2_build.construct(seed, algo, source_data_version(save), quiet)
+    step2_build.render(seed)
 
     folder = PICTURES / name
     folder.mkdir(parents=True, exist_ok=True)
     pictures = {
-        "roads": ROADS_CONTACT_SHEET,
-        "builds": BUILDS_CONTACT_SHEET,
-        "grid": grid_preview_path(seed),
-        "city-preview": city_preview_path(seed),
+        **CONTACT_SHEETS,
         "city-render": city_render_path(seed),
     }
     for picture, source in pictures.items():
         shutil.copyfile(source, folder / f"{picture}.png")
+    network, placements, catalog, road_pieces = step2_build.plan(seed, algo)
+    sheet, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
+    sheet.save(folder / "pieces.png")
+    plan = plan_scene(seed, network, placements, catalog, road_pieces, places)
+    (folder / "plan.json").write_text(json.dumps(plan, separators=(",", ":")), encoding="utf-8")
     return folder
 
 

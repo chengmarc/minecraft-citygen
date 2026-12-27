@@ -1,12 +1,10 @@
-"""Shared city lot placement for simulation and production.
+"""Which building goes where, for the city on show and the one that's built.
 
 The generator is intentionally simple:
   - roads define legal/non-legal cells
   - buildings snap to the 9-block fine-cell grid
-  - type-2 buildings are placed first along big-road frontage
-  - type-1 buildings fill the remaining cells
-  - landmarks are tried once each, largest footprint first
-  - each type-1 frontage position picks randomly among the top fitting buildings
+  - landmarks (type 2) go first, along big-road frontage: each is tried once, largest footprint first
+  - ordinary buildings (type 1) fill the remaining frontage, each picked randomly among the top fitting ones
   - banned building IDs never enter the catalog
 """
 
@@ -16,17 +14,16 @@ import math
 import random
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any
+from itertools import islice
+from typing import NamedTuple
 
-from citygen.settings import Algo, CELL
+from citygen.core.road_network import DIRS
+from citygen.settings import CELL
 
-DEFAULT_ALGO = Algo()
-
-DIRS = {"N": (0, -1), "E": (1, 0), "S": (0, 1), "W": (-1, 0)}
 _FACE_K = {"S": 0, "W": 1, "N": 2, "E": 3}
 
-# Independent random streams derived from one city seed. Preview and production
-# must draw from the same stream for the same decision, or they diverge.
+# Independent random streams derived from one city seed. Whatever draws the same
+# decision must draw it from the same stream, or the plan and the build diverge.
 _PLACEMENT_STREAM = 1
 _STACK_HEIGHT_STREAM = 2
 _FILLER_STREAM = 3
@@ -50,23 +47,18 @@ def filler_rng(seed):
 class Building:
     num: str
     type: int
-    width: int
+    width: int   # in blocks
     depth: int
-    meta: dict[str, Any]
-    fw: int = field(init=False)
+    fw: int = field(init=False)   # in fine cells
     fd: int = field(init=False)
-    area: int = field(init=False)
-    score: int = field(init=False)
 
-    def __post_init__(self) -> None:
+    def __post_init__(self):
         self.fw = math.ceil(self.width / CELL)
         self.fd = math.ceil(self.depth / CELL)
-        self.area = self.fw * self.fd
-        self.score = self.width * self.depth
 
 
-@dataclass(frozen=True, slots=True)
-class PlacementRect:
+class PlacementRect(NamedTuple):
+    """The fine cells a building takes."""
     x0: int
     y0: int
     cols: int
@@ -76,279 +68,148 @@ class PlacementRect:
         return [(self.x0 + i, self.y0 + j) for i in range(self.cols) for j in range(self.rows)]
 
 
-@dataclass(frozen=True, slots=True)
-class CityPlacement:
+class CityPlacement(NamedTuple):
     building: Building
     facing: str
     rect: PlacementRect
 
 
-def normalize_building_id(value):
-    if isinstance(value, int):
-        return f"{value:03d}"
-    text = str(value).strip()
+def _building_id(text):
+    """A building's catalog key, however the user typed it: ``1`` is ``001``."""
     return f"{int(text):03d}" if text.isdigit() else text
 
 
-def load_catalog(catalog_meta, banned_buildings):
-    """Placeable Buildings from raw ``buildings.json`` entries, best-scoring first."""
-    banned = {normalize_building_id(value) for value in banned_buildings}
-    buildings = []
-    for num, meta in catalog_meta.items():
-        if normalize_building_id(num) in banned:
-            continue
-        width, depth = meta["size"]
-        buildings.append(Building(num, meta["type"], width, depth, meta))
-    buildings.sort(key=lambda b: (b.score, b.area, b.fw, b.fd, b.num), reverse=True)
-    return buildings
+def _load_buildings(catalog, banned):
+    """The catalog's buildings but the banned ones, largest first."""
+    banned = {_building_id(text) for text in banned}
+    buildings = [Building(num, entry["type"], *entry["size"]) for num, entry in catalog.items() if num not in banned]
+    return sorted(buildings, key=lambda b: (b.width * b.depth, b.fw * b.fd, b.fw, b.fd, b.num), reverse=True)
 
 
-def footprint(cx, cy, facing, fw, fd):
+def _footprint(x, y, facing, building):
+    """The cells ``building`` takes with its front at a cell, facing the road ``facing`` of it."""
+    fw, fd = building.fw, building.fd
     if facing == "N":
-        return PlacementRect(cx, cy, fw, fd)
+        return PlacementRect(x, y, fw, fd)
     if facing == "S":
-        return PlacementRect(cx, cy - fd + 1, fw, fd)
+        return PlacementRect(x, y - fd + 1, fw, fd)
     if facing == "E":
-        return PlacementRect(cx - fd + 1, cy, fd, fw)
-    return PlacementRect(cx, cy, fd, fw)
+        return PlacementRect(x - fd + 1, y, fd, fw)
+    return PlacementRect(x, y, fd, fw)
 
 
-def rect_fits(avail, rect, fine):
-    x0, y0, cols, rows = rect.x0, rect.y0, rect.cols, rect.rows
-    if x0 < 0 or y0 < 0 or x0 + cols > fine or y0 + rows > fine:
-        return False
-    return all(p in avail for p in rect.cells())
-
-
-def rect_distance(a, b):
-    ax1 = a.x0 + a.cols - 1
-    ay1 = a.y0 + a.rows - 1
-    bx1 = b.x0 + b.cols - 1
-    by1 = b.y0 + b.rows - 1
-    dx = max(b.x0 - ax1, a.x0 - bx1, 0)
-    dy = max(b.y0 - ay1, a.y0 - by1, 0)
+def _distance(a, b):
+    dx = max(b.x0 - (a.x0 + a.cols - 1), a.x0 - (b.x0 + b.cols - 1), 0)
+    dy = max(b.y0 - (a.y0 + a.rows - 1), a.y0 - (b.y0 + b.rows - 1), 0)
     return max(dx, dy)
-
-
-def landmark_spacing_allows(rect, placements, spacing):
-    if spacing <= 0:
-        return True
-    return all(rect_distance(rect, placement.rect) >= spacing for placement in placements)
 
 
 def seat(placement, width, depth):
     """How a ``width`` x ``depth`` building is drawn or stamped at ``placement``: ``(quarter_turns, (x, z))``, the
-    clockwise turns that face it, and the block offset of its turned footprint's corner."""
-    k = _FACE_K[placement.facing]
-    if k % 2:
+    clockwise turns that face it, and the block offset of its turned footprint's corner: against its road, and centred
+    along it."""
+    facing, rect = placement.facing, placement.rect
+    turns = _FACE_K[facing]
+    if turns % 2:
         width, depth = depth, width
-    return k, _placement_origin(placement.rect, placement.facing, width, depth)
+    spare_x, spare_z = rect.cols * CELL - width, rect.rows * CELL - depth
+    x = {"W": 0, "E": spare_x}.get(facing, spare_x // 2)
+    z = {"N": 0, "S": spare_z}.get(facing, spare_z // 2)
+    return turns, (rect.x0 * CELL + x, rect.y0 * CELL + z)
 
 
-def _placement_origin(rect, facing, width, depth):
-    x0, z0, cols, rows = rect.x0, rect.y0, rect.cols, rect.rows
-    bx0, bz0 = x0 * CELL, z0 * CELL
-
-    if facing == "S":
-        pz = bz0 + rows * CELL - depth
-    elif facing == "N":
-        pz = bz0
-    else:
-        pz = bz0 + (rows * CELL - depth) // 2
-
-    if facing == "E":
-        px = bx0 + cols * CELL - width
-    elif facing == "W":
-        px = bx0
-    else:
-        px = bx0 + (cols * CELL - width) // 2
-
-    return px, pz
-
-
-def find_lots(road_cells, fine):
-    n = fine
-    seen = [[False] * n for _ in range(n)]
+def _find_lots(road_cells, fine):
+    """The cells with no road, by the blocks the roads cut them into."""
+    unseen = {(x, y) for y in range(fine) for x in range(fine)} - road_cells
     lots = []
-    for sy in range(n):
-        for sx in range(n):
-            if (sx, sy) in road_cells or seen[sy][sx]:
+    for y in range(fine):
+        for x in range(fine):
+            if (x, y) not in unseen:
                 continue
-            q = deque([(sx, sy)])
-            seen[sy][sx] = True
-            cells = []
-            while q:
-                x, y = q.popleft()
-                cells.append((x, y))
+            unseen.remove((x, y))
+            queue, lot = deque([(x, y)]), set()
+            while queue:
+                cx, cy = queue.popleft()
+                lot.add((cx, cy))
                 for dx, dy in DIRS.values():
-                    nx, ny = x + dx, y + dy
-                    if (0 <= nx < n and 0 <= ny < n and
-                            (nx, ny) not in road_cells and not seen[ny][nx]):
-                        seen[ny][nx] = True
-                        q.append((nx, ny))
-            lots.append(cells)
+                    cell = cx + dx, cy + dy
+                    if cell in unseen:
+                        unseen.remove(cell)
+                        queue.append(cell)
+            lots.append(lot)
     return lots
 
 
-def sort_frontage(cells, facing):
-    key = {"N": lambda c: (c[1], c[0]), "S": lambda c: (-c[1], c[0]),
-           "E": lambda c: (-c[0], c[1]), "W": lambda c: (c[0], c[1])}[facing]
-    return sorted(cells, key=key)
+def _frontage(cells, facing, road_cells):
+    """Those of ``cells`` with a road ``facing`` of them."""
+    dx, dy = DIRS[facing]
+    return [(x, y) for x, y in cells if (x + dx, y + dy) in road_cells]
 
 
-def frontage_runs(cells, road_cells, fine):
-    """Return contiguous frontage runs, longest first."""
-    n = fine
-    cellset = set(cells)
+def _frontage_runs(cells, road_cells):
+    """The unbroken stretches of frontage, as ``(facing, cells)``, longest first."""
     runs = []
-    for facing, (dx, dy) in DIRS.items():
-        frontage = [(x, y) for (x, y) in cellset
-                    if 0 <= x + dx < n and 0 <= y + dy < n and
-                    (x + dx, y + dy) in road_cells]
-        groups = {}
-        for x, y in frontage:
-            key = y if facing in ("N", "S") else x
-            groups.setdefault(key, []).append((x, y))
-        for key, group in groups.items():
-            group.sort(key=lambda c: c[0] if facing in ("N", "S") else c[1])
-            run = []
-            prev = None
-            for cell in group:
-                axis = cell[0] if facing in ("N", "S") else cell[1]
-                if prev is not None and axis != prev + 1:
-                    if run:
-                        runs.append((facing, run))
-                    run = []
-                run.append(cell)
-                prev = axis
-            if run:
+    for facing in DIRS:
+        def along(cell):   # (which line it's on, where on it)
+            return (cell[1], cell[0]) if facing in "NS" else cell
+
+        run = []
+        for cell in sorted(_frontage(cells, facing, road_cells), key=along):
+            line, at = along(cell)
+            if not run or along(run[-1]) != (line, at - 1):
+                run = []
                 runs.append((facing, run))
-
-    def key(item):
-        facing, run = item
-        first = run[0]
-        return (-len(run), first[1], first[0], facing)
-
-    return sorted(runs, key=key)
+            run.append(cell)
+    return sorted(runs, key=lambda item: (-len(item[1]), item[1][0][1], item[1][0][0], item[0]))
 
 
-def validate_placements(road_cells, placements, fine):
-    n = fine
-    occupied = {}
-    errors = []
-    for placement in placements:
-        building = placement.building
-        rect = placement.rect
-        x0, y0, cols, rows = rect.x0, rect.y0, rect.cols, rect.rows
-        if x0 < 0 or y0 < 0 or x0 + cols > n or y0 + rows > n:
-            errors.append(f"{building.num} footprint out of bounds: {rect}")
-            continue
-        for cell in rect.cells():
-            if cell in road_cells:
-                errors.append(f"{building.num} footprint overlaps road cell: {cell}")
-            prev = occupied.get(cell)
-            if prev is not None:
-                errors.append(f"{building.num} footprint overlaps {prev} at cell {cell}")
-            occupied[cell] = building.num
-    if errors:
-        sample = "; ".join(errors[:10])
-        more = "" if len(errors) <= 10 else f"; ... +{len(errors) - 10} more"
-        raise ValueError(f"invalid city placements: {sample}{more}")
-
-
-def place_from_points(avail, points, facing, candidates, chooser, top_fit_choices, fine):
+def _place_landmarks(free, avenue_cells, landmarks, spacing):
+    """Place each landmark at most once, on the longest frontage it fits, ``spacing`` cells from the others. Takes its
+    cells out of ``free``."""
     placed = []
-    for x, y in points:
-        if (x, y) not in avail:
-            continue
-        options = []
-        for building in candidates:
-            rect = footprint(x, y, facing, building.fw, building.fd)
-            if rect_fits(avail, rect, fine):
-                options.append((building, rect))
-                if len(options) == top_fit_choices:
-                    break
-        if options:
-            building, rect = chooser.choice(options)
-            avail.difference_update(rect.cells())
-            placed.append(CityPlacement(building, facing, rect))
+    for building in landmarks:
+        spots = ((facing, _footprint(x, y, facing, building))
+                 for facing, run in _frontage_runs(free, avenue_cells) for x, y in run)
+        spot = next(((facing, rect) for facing, rect in spots if free.issuperset(rect.cells())
+                     and all(_distance(rect, other.rect) >= spacing for other in placed)), None)
+        if spot:
+            placed.append(CityPlacement(building, *spot))
+            free.difference_update(spot[1].cells())
     return placed
 
 
-def place_type2(avail, frontage_cells, catalog, fine, landmark_spacing):
-    """Place each type-2 landmark at most once, largest footprint first."""
-    placed = []
-    candidates = sorted(
-        (b for b in catalog if b.type == 2),
-        key=lambda b: (b.score, b.area, b.fw, b.fd, b.num),
-        reverse=True,
-    )
-    for building in candidates:
-        selected = None
-        for facing, run in frontage_runs(avail, frontage_cells, fine):
-            for x, y in run:
-                if (x, y) not in avail:
-                    continue
-                rect = footprint(x, y, facing, building.fw, building.fd)
-                if not rect_fits(avail, rect, fine):
-                    continue
-                if not landmark_spacing_allows(rect, placed, landmark_spacing):
-                    continue
-                selected = (facing, rect)
-                break
-            if selected is not None:
-                break
-        if selected is None:
-            continue
-        facing, rect = selected
-        avail.difference_update(rect.cells())
-        placed.append(CityPlacement(building, facing, rect))
-    return placed
+_FRONT_FIRST = {"N": lambda c: (c[1], c[0]), "S": lambda c: (-c[1], c[0]), "E": lambda c: (-c[0], c[1]), "W": lambda c: c}
 
 
-def place_type1(avail, road_cells, lots, catalog, chooser, fine, top_fit_choices):
-    """Fill remaining lot frontage with type-1 buildings."""
+def _place_houses(free, road_cells, lots, houses, rng, top_fit_choices):
+    """Fill the lots' remaining frontage, each spot with one of the first ``top_fit_choices`` that fit. Takes their
+    cells out of ``free``."""
     placed = []
-    candidates = [b for b in catalog if b.type == 1]
-    n = fine
     for lot in lots:
-        lot_cells = set(lot)
-        for facing, (dx, dy) in DIRS.items():
-            frontage = [(x, y) for (x, y) in lot_cells
-                        if (x, y) in avail and
-                        0 <= x + dx < n and 0 <= y + dy < n and
-                        (x + dx, y + dy) in road_cells]
-            placed += place_from_points(avail, sort_frontage(frontage, facing), facing,
-                                        candidates, chooser, top_fit_choices, fine)
+        for facing in DIRS:
+            for x, y in sorted(_frontage(lot & free, facing, road_cells), key=_FRONT_FIRST[facing]):
+                if (x, y) not in free:   # taken since
+                    continue
+                fitting = ((building, rect) for building in houses
+                           if free.issuperset((rect := _footprint(x, y, facing, building)).cells()))
+                options = list(islice(fitting, top_fit_choices))
+                if options:
+                    building, rect = rng.choice(options)
+                    placed.append(CityPlacement(building, facing, rect))
+                    free.difference_update(rect.cells())
     return placed
 
 
-def place_city(road_cells, lots, catalog, fine, rng, type2_frontage_cells, algo=DEFAULT_ALGO):
-    """Place type-2 buildings by longest big-road frontage, then fill with type-1."""
-    avail = {cell for lot in lots for cell in lot}
-    placed = []
-    placed += place_type2(avail, type2_frontage_cells, catalog, fine, algo.landmark_spacing)
-    placed += place_type1(avail, road_cells, lots, catalog, rng, fine, algo.type1_top_fit_choices)
-    return placed
-
-
-def plan_city(seed, net, catalog_meta, algo):
-    """Lots and validated building placements for one seeded road network.
-
-    The single placement entry point for both the Stage 3 preview and the
-    Stage 4 city build, so the preview always shows the city that gets built.
-    """
-    road_cells = net["road_cells"]
-    fine = net["size"].fine
-    lots = find_lots(road_cells, fine)
-    placements = place_city(
-        road_cells,
-        lots,
-        load_catalog(catalog_meta, algo.banned_buildings),
-        fine,
-        _seeded_rng(seed, _PLACEMENT_STREAM),
-        type2_frontage_cells=net["big_fine_cells"],
-        algo=algo,
+def plan_city(seed, net, catalog, algo):
+    """The building placements for one seeded road network: the single entry point for the city on show and the one
+    that's built, so they're the same."""
+    lots = _find_lots(net.road_cells, net.fine)
+    free = set().union(*lots)
+    buildings = _load_buildings(catalog, algo.banned_buildings)
+    landmarks = _place_landmarks(
+        free, net.big_fine_cells, [b for b in buildings if b.type == 2], algo.landmark_spacing,
     )
-    validate_placements(road_cells, placements, fine)
-    return lots, placements
+    return landmarks + _place_houses(
+        free, net.road_cells, lots, [b for b in buildings if b.type == 1], _seeded_rng(seed, _PLACEMENT_STREAM),
+        algo.type1_top_fit_choices,
+    )

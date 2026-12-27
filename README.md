@@ -1,15 +1,15 @@
 <div align="center">
 
-  <img src="docs/app-icon.png" width="180"><br>
+  <img src="src/site/app-icon.png" width="180"><br>
 
-  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="docs/badges/badge-download.svg" height="50"></a>
-  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="docs/badges/badge-microsoft-store.svg" height="50"></a>
-  <img src="docs/badges/badge-mc.svg" height="50">
+  <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="src/site/badges/download.svg" height="50"></a>
+  <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/microsoft-store.svg" height="50"></a>
+  <img src="src/site/badges/mc.svg" height="50">
 
   <h1>Minecraft CityGen - Modular City Generator</h1>
 
-  <img src="docs/screenshots/screenshot-1-promo.png">
-  
+  <img src="src/site/screenshots/1-promo.jpg">
+
 </div>
 
 ## Demo
@@ -21,12 +21,12 @@
 <table>
   <tr><th width="50%">Modern City</th><th width="50%">Medieval City</th></tr>
   <tr>
-    <td valign="bottom" align="center"><img src="docs/pics/modern_iso.png" width="100%"></td>
-    <td valign="bottom" align="center"><img src="docs/pics/medieval_iso.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/modern-city.png" width="100%"></td>
+    <td valign="bottom" align="center"><img src="src/site/photos/medieval-city.png" width="100%"></td>
   </tr>
   <tr>
-    <td><img src="docs/pics/ingame1.png" width="100%"></td>
-    <td><img src="docs/pics/ingame3.png" width="100%"></td>
+    <td><img src="src/site/photos/ingame1.webp" width="100%"></td>
+    <td><img src="src/site/photos/ingame3.webp" width="100%"></td>
   </tr>
 </table>
 
@@ -36,8 +36,8 @@ Mark a few buildings in your Minecraft world and get back a whole city made of t
 
 - **Start right away.** Modern and medieval building sets are included.
 - **Use your own buildings.** Mark each one with three blocks.
-- **See it first.** Preview the roads and the layout before you build.
-- **Make it yours.** Five city sizes, road density, building mix and seeds.
+- **See it first.** A plan of the streets and the whole city, before you build.
+- **Make it yours.** Five city sizes, road density and building mix.
 - **Play it.** Get a ready-to-play world, or a `.schem` for your own.
 - **Private.** Works offline. No account, no ads, no tracking.
 - **In eight languages:** English, 简体中文, Español, 日本語, Deutsch, Français, Português, Русский.
