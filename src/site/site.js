@@ -88,35 +88,30 @@ if (matchMedia("(max-width: 1000px)").matches) $("size").value = 60;   // bigger
 build(seed);
 
 /* ---------- The pictures behind it ---------- */
-/* They change by themselves until the visitor picks one. The first is in the page; the others load after everything
-   else, and each fades in over the last. */
+/* A new one every second. The first is in the page; the others load after everything else, and the show starts once
+   they're all here. */
 {
-  const hero = document.querySelector(".home"), first = hero.querySelector(".back"), picks = [...hero.querySelectorAll(".slides button")];
-  const photos = picks.map(({ dataset: { photo } }, i) => {
-    if (!i) return first;
+  const hero = document.querySelector(".home"), first = hero.querySelector(".back"), EVERY = 1000, FADE = 300;
+  const another = name => {
     const img = first.cloneNode();
-    img.fetchPriority = "low";
-    for (const name of ["srcset", "src"]) img.dataset[name] = first.getAttribute(name).replaceAll(picks[0].dataset.photo, photo);
-    img.removeAttribute("srcset"); img.removeAttribute("src");
+    for (const from of ["srcset", "src"]) img.setAttribute(from, first.getAttribute(from).replaceAll("avenue", name));
     return img;
-  });
-  const ready = img => { if (!img.src) { img.srcset = img.dataset.srcset; img.src = img.dataset.src; } return img.decode(); };
-  let now = 0, asked = 0, timer;
-  const show = async i => {
-    const mine = ++asked;
-    await ready(photos[i]);
-    if (mine !== asked || i === now) return;
-    now = i;
-    picks.forEach((b, k) => b.setAttribute("aria-pressed", k === i));
-    [...hero.querySelectorAll(".back")].at(-1).after(photos[i]);
-    if (!still.matches) photos[i].animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1600, easing: "ease-in-out" });
   };
-  picks.forEach((b, i) => b.addEventListener("click", () => { clearInterval(timer); show(i).catch(() => {}); }));
-  const start = () => {
-    if (still.matches) return;
-    timer = setInterval(() => { if (!document.hidden && scrollY < innerHeight) show((now + 1) % photos.length).catch(() => {}); }, 7000);
+  const start = async () => {
+    const photos = [first, another("skyline"), another("street")];
+    await Promise.all(photos.map(img => img.decode()));
+    first.after(...photos.slice(1));
+    let now = 0;
+    const show = () => photos.forEach((img, i) => img.style.zIndex = i === now ? -2 : i === (now + photos.length - 1) % photos.length ? -3 : -4);   // over the last one
+    show();
+    setInterval(() => {
+      if (document.hidden || scrollY > innerHeight) return;
+      now = (now + 1) % photos.length;
+      show();
+      photos[now].animate([{ opacity: 0 }, { opacity: 1 }], FADE);
+    }, EVERY);
   };
-  if (document.readyState === "complete") start(); else addEventListener("load", start);
+  if (!still.matches) document.readyState === "complete" ? start() : addEventListener("load", start);
 }
 
 /* ---------- The medieval city: it goes up when it's first seen ---------- */

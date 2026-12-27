@@ -100,11 +100,6 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 .city-scene canvas { display: block; width: 100%; height: auto; }
 .city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
 .facts { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 2px 28px; min-height: 1.6em; margin: 0; padding: 20px var(--edge) 22px; list-style: none; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums lining-nums; }
-/* Which picture is behind: three blocks, bottom right. */
-.slides { position: absolute; z-index: 2; right: calc(var(--edge) - 9px); bottom: 14px; display: flex; }
-.slides button { width: 34px; height: 34px; padding: 9px; border: 0; background: rgba(255,255,255,.45) content-box; }
-.slides button:hover, .slides button[aria-pressed="true"] { background-color: #fff; }
-
 /* ---------- One building, a whole city: one screen, and the picture takes what the words leave ---------- */
 #your-own { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 600px; padding: clamp(40px, 7svh, 88px) 0 32px; }
 .pitch { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 56px; padding: 0 var(--edge); }
