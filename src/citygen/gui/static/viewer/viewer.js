@@ -16,7 +16,6 @@ class ImageViewer {
       '<div class="viewer-canvas"><div class="viewer-layer" hidden>' +
       '<img alt="" draggable="false"><div class="viewer-overlay" hidden></div></div></div>' +
       '<div class="viewer-placeholder"><i class="icon"></i><p></p></div>' +
-      '<span class="viewer-caption"></span>' +
       '<div class="viewer-tools"><button type="button" data-zoom="-1">\u2212</button><output></output>' +
       '<button type="button" data-zoom="1">+</button></div>';
     this.layer = $(".viewer-layer", root);
@@ -24,7 +23,6 @@ class ImageViewer {
     this.overlay = $(".viewer-overlay", root);
     this.placeholder = $(".viewer-placeholder", root);
     this.zoomReadout = $(".viewer-tools output", root);
-    if (root.dataset.caption) $(".viewer-caption", root).dataset.text = root.dataset.caption;
     if (root.dataset.icon) $(".viewer-placeholder .icon", root).classList.add(`icon-${root.dataset.icon}`);
     for (const button of $$(".viewer-tools button", root)) {
       button.addEventListener("pointerdown", (event) => event.stopPropagation());   // not a pan
@@ -36,6 +34,7 @@ class ImageViewer {
     // data-bounded="width" or "height": the picture fills the viewer that way at the least, and can't be dragged off
     // into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
     this.bounded = root.dataset.bounded || null;
+    this.top = Number(root.dataset.top || 0);   // room for what's over the viewer's top: a bounded picture starts below it
     this.fitted = true;   // at the base view, so a resize fits it again
     this.scale = 1;
     this.x = 0;
@@ -170,7 +169,7 @@ class ImageViewer {
       this.clearGallery();
       this.gallery = document.createElement("div");
       this.gallery.className = "viewer-gallery";
-      this.root.insertBefore(this.gallery, $(".viewer-caption", this.root));
+      this.root.insertBefore(this.gallery, $(".viewer-tools", this.root));
       this.layer.hidden = true;
       this.placeholder.hidden = true;
       this.root.classList.remove("has-image");
@@ -235,7 +234,7 @@ class ImageViewer {
     const iw = this.size.width * this.scale;
     const ih = this.size.height * this.scale;
     this.x = iw <= w ? (w - iw) / 2 : Math.min(0, Math.max(w - iw, this.x));
-    this.y = ih <= h ? (h - ih) / 2 : Math.min(0, Math.max(h - ih, this.y));
+    this.y = ih <= h - this.top ? this.top + (h - this.top - ih) / 2 : Math.min(this.top, Math.max(h - ih, this.y));
   }
 
   /** The base view: at the base scale, centred, and from the top when it fills the width (a tall contact sheet is
@@ -247,7 +246,7 @@ class ImageViewer {
     this.fitted = true;
     this.scale = this.limits().base;
     this.x = (w - iw * this.scale) / 2;
-    this.y = this.bounded === "width" ? 0 : (h - ih * this.scale) / 2;
+    this.y = this.bounded === "width" ? this.top : (h - ih * this.scale) / 2;
     if (this.size.land) {   // its middle in the middle, its foot near the viewer's
       const [x, y, width, height] = this.size.land;
       this.x = w / 2 - (x + width / 2) * this.scale;

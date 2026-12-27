@@ -192,16 +192,19 @@ def _data_dir(*parts: str) -> str:
 EXTRACTED = _data_dir("extract")
 EXTRACTION_STAMP = _data_dir("extract", "made_from.json")  # what the pieces were made from (gui/extract_tab.py)
 
-CONTACT_SHEET = "_contact_sheet.png"  # every asset folder's labelled thumbnail grid
-
 ROADS_SCHEM = _data_dir("extract", "roads", "schem")
 ROADS_RENDERS = _data_dir("extract", "roads", "renders")
-ROADS_CONTACT_SHEET = str(Path(ROADS_RENDERS) / CONTACT_SHEET)
 
 BUILDS_SCHEM = _data_dir("extract", "buildings", "schem")
 BUILDS_RENDERS = _data_dir("extract", "buildings", "renders")
-BUILDS_CONTACT_SHEET = str(Path(BUILDS_RENDERS) / CONTACT_SHEET)
 BUILD_CATALOG = _data_dir("extract", "buildings", "catalog.json")
+
+# The Extract tab's three pictures: each kind of piece in one labelled grid.
+CONTACT_SHEETS = {
+    "roads": str(Path(ROADS_RENDERS) / "_contact_sheet.png"),
+    "houses": str(Path(BUILDS_RENDERS) / "_houses.png"),
+    "landmarks": str(Path(BUILDS_RENDERS) / "_landmarks.png"),
+}
 
 CITY_SCHEM = _data_dir("build", "schem")
 CITY_RENDERS = _data_dir("build", "renders")

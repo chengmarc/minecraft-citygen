@@ -197,7 +197,7 @@ from the main branch, by their addresses, so one can't be moved or deleted befor
 | `base.png` | an in-game screenshot | not the post: only `promo/generator/`, so re-render the listing images (above) if it changes |
 | `ingame*.png` | in-game screenshots | the README (1 and 3); the landing page, as `src/site/photos/` |
 | `type1.png`, `type2.png` | in-game screenshots, annotated with the marker blocks | `src/README.md`; the tutorial, as `src/site/photos/` |
-| `assets_*.png` | extraction: `appdata/extract/buildings/renders/_contact_sheet.png` | nobody |
+| `assets_*.png` | extraction, when the houses and landmarks were on one sheet | nobody |
 
 `docs/badges/` has the badges as PNG for the post, which can't show SVG; the README and the website use
 `src/site/badges/`.

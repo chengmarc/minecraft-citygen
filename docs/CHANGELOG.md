@@ -25,7 +25,10 @@ The format is based on Keep a Changelog, and versions should match the release v
   in `05_world/saves/` and are moved. Run from a checkout, it is in `src/citygen/`, was at the repo root
 - the tutorial, the Store listing and its screenshots show the two tabs, and no longer speak of choosing a seed, which
   the app has no field for
-- the Extract bar has four steps, Roads, Scan, Buildings and Pictures, was six, and says what it's doing on the way
+- Extract has one big picture with a switch, like Build: Roads, Houses and Landmarks, was two side by side with the
+  houses and landmarks together
+- extraction does the roads, then the houses, then the landmarks, and its bar has those three steps, was six, and says
+  what it's doing on the way
 - the Build bar starts at Buildings, was at Roads and Placement: a build goes on from the plan of the city on show, which
   it worked out again. The Extract bar shows as done when the pieces are kept
 - no Reset buttons: the sample world, with its own areas, is in Browse's list

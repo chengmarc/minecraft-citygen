@@ -14,7 +14,7 @@ from citygen.tools import render_topdown
 from citygen.gui import files, worlds
 from citygen.gui.server import image
 from citygen.paths import (
-    BUILDS_CONTACT_SHEET, BUILDS_RENDERS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_CONTACT_SHEET, ROADS_RENDERS,
+    BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_RENDERS,
     WORLD_PREVIEW_CACHE,
 )
 from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS
@@ -176,7 +176,7 @@ class ExtractTab:
         """The contact sheets of the pieces there are already, kept from the last launch, or None."""
         if not files.extracted_assets_ready():
             return None
-        return {"roads": image(ROADS_CONTACT_SHEET), "builds": image(BUILDS_CONTACT_SHEET)}
+        return {name: image(sheet) for name, sheet in CONTACT_SHEETS.items()}
 
     def set_target_version(self, value):
         self._save({**self._saved(), "target_version": value})
@@ -319,7 +319,10 @@ class ExtractTab:
         )
 
         # Each piece's render is saved as <its name>.png before its progress names it: shown as it lands.
-        renders = {"road_sheet": ("roads", ROADS_RENDERS), "build_sheet": ("builds", BUILDS_RENDERS)}
+        renders = {
+            "road_sheet": ("roads", ROADS_RENDERS), "house_sheet": ("houses", BUILDS_RENDERS),
+            "landmark_sheet": ("landmarks", BUILDS_RENDERS),
+        }
 
         def job(report):
             coalesced = coalesce(report)
@@ -340,6 +343,6 @@ class ExtractTab:
                 json.dump(stamp, fh)
 
         self._runner.start("extract", job, on_success=lambda _result: {
-            "images": {"roads": image(ROADS_CONTACT_SHEET), "builds": image(BUILDS_CONTACT_SHEET)},
+            "images": {name: image(sheet) for name, sheet in CONTACT_SHEETS.items()},
         })
         return {}

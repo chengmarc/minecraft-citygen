@@ -15,18 +15,17 @@
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "Pièces de routes",
-        "message": "Cliquez sur Extraire, et les pièces de route apparaîtront ici."
-      },
-      "builds": {
-        "caption": "Pièces de bâtiments",
-        "message": "Cliquez sur Extraire, et les bâtiments apparaîtront ici."
+      "pieces": {
+        "message": "Cliquez sur Extraire, et vos pièces apparaîtront ici."
       },
       "cityRender": {
-        "caption": "Votre ville",
         "message": "Extrayez d’abord vos pièces, et votre ville apparaîtra ici."
       }
+    },
+    "extract": {
+      "roads": "Routes",
+      "houses": "Maisons",
+      "landmarks": "Monuments"
     },
     "worlds": {
       "sample": "Monde d’exemple",
@@ -118,9 +117,8 @@
   "segments": {
     "extract": {
       "roads": "Routes",
-      "scan": "Recherche",
-      "buildings": "Bâtiments",
-      "pictures": "Images"
+      "houses": "Maisons",
+      "landmarks": "Monuments"
     },
     "build": {
       "buildings": "Bâtiments",
@@ -135,10 +133,14 @@
       "Copie des pièces de routes",
       "Dessin des pièces de routes",
       "Mise en page des routes",
-      "Recherche des bâtiments",
-      "Copie des bâtiments",
-      "Dessin des bâtiments",
-      "Mise en page des bâtiments"
+      "Recherche des maisons",
+      "Copie des maisons",
+      "Dessin des maisons",
+      "Mise en page des maisons",
+      "Recherche des monuments",
+      "Copie des monuments",
+      "Dessin des monuments",
+      "Mise en page des monuments"
     ],
     "build": {
       "construct": [

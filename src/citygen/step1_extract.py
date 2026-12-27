@@ -12,40 +12,48 @@ from pathlib import Path
 from citygen.core.markers import detect_marker_assets, extract_cuboid, parse_range, sign_text_above
 from citygen.errors import RunFailure
 from citygen.paths import (
-    BUILD_CATALOG, BUILDS_CONTACT_SHEET, BUILDS_RENDERS, BUILDS_SCHEM, ROADS_CONTACT_SHEET, ROADS_RENDERS, ROADS_SCHEM,
+    BUILD_CATALOG, BUILDS_RENDERS, BUILDS_SCHEM, CONTACT_SHEETS, ROADS_RENDERS, ROADS_SCHEM,
 )
 from citygen.settings import BUILD_MARKER_Y_RANGE
 from citygen.tools.contact_sheet import render_contact_sheet
 from citygen.tools.render_isometric import render_cells_visible_iso
-from citygen.tools.catalog import assemble, new_entry, piece_path, read_catalog, STACK_PARTS, WHOLE, write_catalog
+from citygen.tools.catalog import assemble, new_entry, piece_path, STACK_PARTS, WHOLE, write_catalog
 from citygen.tools.schem import decode_schem_cells, write_sponge_schem_cells
 from citygen.tools.world_reader import source_data_version, World
+
+# What a building of each type is called: in the steps extracting it, and (with an s) its contact sheet.
+BUILD_KINDS = {1: "house", 2: "landmark"}
 
 
 def run(save, road_box, build_types, progress):
     """Extract the road pieces in ``road_box`` and the buildings in ``build_types``' regions of the ``save`` world, and
     render each set with its contact sheet.
 
-    Every output is stamped with the source world's version (see ``source_data_version``). ``progress(step, completed,
-    total, detail)`` reports each step by its code -- ``scan_roads``, ``road_pieces``, ``road_sheet``, ``scan_builds``,
-    ``build_pieces``, ``build_sheet`` -- and a sheet step names each piece once its PNG is saved.
+    Every output is stamped with the source world's version (see ``source_data_version``). One kind of piece is done
+    after another: ``progress(step, completed, total, detail)`` reports ``scan_roads``, ``road_pieces``, ``road_sheet``,
+    then the same for the houses (``scan_houses``, ``house_pieces``, ``house_sheet``) and the landmarks, and a sheet step
+    names each piece once its PNG is saved.
     """
     data_version = source_data_version(save)
     extract_roads(World(save), road_box, data_version, progress)
     render_contact_sheet(
         sorted(glob.glob(os.path.join(ROADS_SCHEM, "*.schem"))),
         lambda path: (Path(path).stem, render_cells_visible_iso(decode_schem_cells(path))),
-        ROADS_RENDERS, ROADS_CONTACT_SHEET,
+        ROADS_RENDERS, CONTACT_SHEETS["roads"],
         lambda completed, total, detail: progress("road_sheet", completed, total, detail),
     )
-    extract_builds(World(save), build_types, data_version, progress)
-    catalog = read_catalog(BUILD_CATALOG)
-    render_contact_sheet(
-        sorted(catalog),
-        lambda key: (key, render_cells_visible_iso(assemble(BUILDS_SCHEM, key, 1, catalog).cells)),
-        BUILDS_RENDERS, BUILDS_CONTACT_SHEET,
-        lambda completed, total, detail: progress("build_sheet", completed, total, detail),
-    )
+    clear_schems(BUILDS_SCHEM)
+    world, catalog = World(save), {}
+    for region in build_types:
+        kind = BUILD_KINDS[region.build_type]
+        keys = extract_builds(world, region, kind, catalog, data_version, progress)
+        render_contact_sheet(
+            keys,
+            lambda key: (key, render_cells_visible_iso(assemble(BUILDS_SCHEM, key, 1, catalog).cells)),
+            BUILDS_RENDERS, CONTACT_SHEETS[f"{kind}s"],
+            lambda completed, total, detail, kind=kind: progress(f"{kind}_sheet", completed, total, detail),
+        )
+    write_catalog(catalog, BUILD_CATALOG)
 
 
 def clear_schems(directory):
@@ -85,27 +93,18 @@ def extract_roads(world, road_box, data_version, progress):
         )
 
 
-def extract_builds(world, build_types, data_version, progress):
-    """Each marked building as its pieces' ``.schem`` files, and the catalog of them all (``buildings.json``)."""
-    clear_schems(BUILDS_SCHEM)
-    regions = [region.bounds for region in build_types]
-    chunk_counts = [math.prod(r.chunk_span()) for r in regions]
-    total_chunks = sum(chunk_counts)
-    progress("scan_builds", 0, total_chunks)
-    builds = []
-    for index, (region_type, r) in enumerate(zip((region.build_type for region in build_types), regions)):
-        offset = sum(chunk_counts[:index])
-        components = detect_marker_assets(
-            world, r.x0, r.x1, r.z0, r.z1, BUILD_MARKER_Y_RANGE,
-            on_progress=lambda done, _total, _offset=offset: progress("scan_builds", _offset + done, total_chunks),
-        )
-        builds.extend((region_type, component) for component in components)
-
-    catalog = {}
-    total = len(builds)
-    for index, (build_type, comp) in enumerate(builds):
-        key = f"{index + 1:03d}"
-        progress("build_pieces", index, total)   # before its (slow) extraction
+def extract_builds(world, region, kind, catalog, data_version, progress):
+    """Each marked building in ``region`` as its pieces' ``.schem`` files, added to ``catalog`` under the next numbers,
+    which it returns. ``kind`` names the steps it reports."""
+    bounds = region.bounds
+    progress(f"scan_{kind}s", 0, math.prod(bounds.chunk_span()))
+    components = detect_marker_assets(
+        world, bounds.x0, bounds.x1, bounds.z0, bounds.z1, BUILD_MARKER_Y_RANGE,
+        on_progress=lambda done, total: progress(f"scan_{kind}s", done, total),
+    )
+    keys = [f"{len(catalog) + number:03d}" for number in range(1, len(components) + 1)]
+    for index, (key, comp) in enumerate(zip(keys, components)):
+        progress(f"{kind}_pieces", index, len(components))   # before its (slow) extraction
         stack = None
         if len(comp.cuboids) == 1:
             parts = (WHOLE,)
@@ -117,6 +116,6 @@ def extract_builds(world, build_types, data_version, progress):
             cells, block_entities = extract_cuboid(world, cuboid)
             write_sponge_schem_cells(cells, piece_path(BUILDS_SCHEM, key, part), data_version, block_entities=block_entities)
             pieces[part] = cuboid[3] - cuboid[2] + 1
-        catalog[key] = new_entry(build_type, comp.size, comp.origin, comp.ground_offset, pieces, stack)
-        progress("build_pieces", index + 1, total)
-    write_catalog(catalog, BUILD_CATALOG)
+        catalog[key] = new_entry(region.build_type, comp.size, comp.origin, comp.ground_offset, pieces, stack)
+        progress(f"{kind}_pieces", index + 1, len(components))
+    return keys

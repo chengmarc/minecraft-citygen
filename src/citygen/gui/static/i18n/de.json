@@ -15,18 +15,17 @@
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "Straßenteile",
-        "message": "Klick auf Extrahieren, dann erscheinen hier die Straßenteile."
-      },
-      "builds": {
-        "caption": "Gebäudeteile",
-        "message": "Klick auf Extrahieren, dann erscheinen hier die Gebäude."
+      "pieces": {
+        "message": "Klick auf Extrahieren, dann erscheinen hier deine Teile."
       },
       "cityRender": {
-        "caption": "Deine Stadt",
         "message": "Extrahiere zuerst deine Teile, dann erscheint hier deine Stadt."
       }
+    },
+    "extract": {
+      "roads": "Straßen",
+      "houses": "Häuser",
+      "landmarks": "Wahrzeichen"
     },
     "worlds": {
       "sample": "Beispielwelt",
@@ -118,9 +117,8 @@
   "segments": {
     "extract": {
       "roads": "Straßen",
-      "scan": "Suche",
-      "buildings": "Gebäude",
-      "pictures": "Bilder"
+      "houses": "Häuser",
+      "landmarks": "Wahrzeichen"
     },
     "build": {
       "buildings": "Gebäude",
@@ -135,10 +133,14 @@
       "Straßenteile kopieren",
       "Straßenteile zeichnen",
       "Straßenteile anordnen",
-      "Gebäude suchen",
-      "Gebäude kopieren",
-      "Gebäude zeichnen",
-      "Gebäude anordnen"
+      "Häuser suchen",
+      "Häuser kopieren",
+      "Häuser zeichnen",
+      "Häuser anordnen",
+      "Wahrzeichen suchen",
+      "Wahrzeichen kopieren",
+      "Wahrzeichen zeichnen",
+      "Wahrzeichen anordnen"
     ],
     "build": {
       "construct": [

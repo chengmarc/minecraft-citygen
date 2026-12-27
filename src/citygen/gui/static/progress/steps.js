@@ -13,9 +13,13 @@
 // The first four work out what goes where, which showing the city has done by the time it's built: no share of the bar.
 const CONSTRUCT_WEIGHTS = [0, 0, 0, 0, 25, 5, 4, 19];
 
-// What Extract says it's doing (TEXT.stepDetails.extract), by the step it reports. A sheet's step goes on to the next:
-// each piece is drawn, then they're arranged on the sheet.
-const EXTRACT_DETAILS = { scan_roads: 0, road_pieces: 1, road_sheet: 2, scan_builds: 4, build_pieces: 5, build_sheet: 6 };
+// What Extract says it's doing (TEXT.stepDetails.extract), by the step it reports: for each kind of piece, looking for
+// them, copying them, drawing them, then arranging them, which a sheet's step goes on to.
+const EXTRACT_DETAILS = {
+  scan_roads: 0, road_pieces: 1, road_sheet: 2,
+  scan_houses: 4, house_pieces: 5, house_sheet: 6,
+  scan_landmarks: 8, landmark_pieces: 9, landmark_sheet: 10,
+};
 
 // Between reports the bar creeps toward the next milestone: up to ``headroom`` of the way there, moving every ``tickMs``
 // by this share of what's left.
@@ -25,8 +29,12 @@ const CREEP_SHARE = 0.4;   // percent of the run a tick, at most
 
 const RUN_STEPS = {
   extract: {
-    weights: { scan_roads: 1, road_pieces: 5, road_sheet: 3, scan_builds: 8, build_pieces: 50, build_sheet: 33 },
-    segments: [["roads", 3], ["scan", 1], ["buildings", 1], ["pictures", 1]],
+    weights: {
+      scan_roads: 1, road_pieces: 1, road_sheet: 3,
+      scan_houses: 3, house_pieces: 11, house_sheet: 14,
+      scan_landmarks: 6, landmark_pieces: 36, landmark_sheet: 25,
+    },
+    segments: [["roads", 3], ["houses", 3], ["landmarks", 3]],
     headroom: 0.90,
     tickMs: 120,
   },

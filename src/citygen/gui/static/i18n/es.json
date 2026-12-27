@@ -15,18 +15,17 @@
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "Piezas de vías",
-        "message": "Pulsa Extraer y las piezas de calle aparecerán aquí."
-      },
-      "builds": {
-        "caption": "Piezas de edificios",
-        "message": "Pulsa Extraer y los edificios aparecerán aquí."
+      "pieces": {
+        "message": "Pulsa Extraer y tus piezas aparecerán aquí."
       },
       "cityRender": {
-        "caption": "Tu ciudad",
         "message": "Primero extrae tus piezas y tu ciudad aparecerá aquí."
       }
+    },
+    "extract": {
+      "roads": "Vías",
+      "houses": "Casas",
+      "landmarks": "Monumentos"
     },
     "worlds": {
       "sample": "Mundo de ejemplo",
@@ -118,9 +117,8 @@
   "segments": {
     "extract": {
       "roads": "Vías",
-      "scan": "Búsqueda",
-      "buildings": "Edificios",
-      "pictures": "Imágenes"
+      "houses": "Casas",
+      "landmarks": "Monumentos"
     },
     "build": {
       "buildings": "Edificios",
@@ -135,10 +133,14 @@
       "Copiando las piezas de vías",
       "Dibujando las piezas de vías",
       "Ordenando las piezas de vías",
-      "Buscando edificios",
-      "Copiando los edificios",
-      "Dibujando los edificios",
-      "Ordenando los edificios"
+      "Buscando casas",
+      "Copiando las casas",
+      "Dibujando las casas",
+      "Ordenando las casas",
+      "Buscando monumentos",
+      "Copiando los monumentos",
+      "Dibujando los monumentos",
+      "Ordenando los monumentos"
     ],
     "build": {
       "construct": [

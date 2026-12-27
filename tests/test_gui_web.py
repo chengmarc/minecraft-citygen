@@ -99,7 +99,7 @@ class ExtractTests(_ApiTestCase):
         def fake_run(save, road_box, build_types, on_progress):
             calls.append((save, road_box, build_types))
             on_progress("scan_roads", 1, 1)
-            on_progress("build_sheet", 1, 1)
+            on_progress("landmark_sheet", 1, 1)
 
         with mock.patch.object(step1_extract, "run", side_effect=fake_run):
             self.assertEqual(self.api.run_extract(), {})
@@ -272,10 +272,10 @@ class ExtractTests(_ApiTestCase):
         reports = []
         report = extract_module.coalesce(lambda *args: reports.append(args))
         for done in range(1001):
-            report("scan_builds", done, 1000)
+            report("scan_houses", done, 1000)
 
         self.assertEqual(len(reports), extract_module.PROGRESS_BUCKETS + 1)
-        self.assertEqual(reports[-1], ("scan_builds", 1000, 1000))
+        self.assertEqual(reports[-1], ("scan_houses", 1000, 1000))
 
 
 class KeptExtractionTests(unittest.TestCase):
@@ -678,7 +678,7 @@ class LanguageTests(_ApiTestCase):
 
     def test_every_word_the_page_names_exists(self):
         page = (server.STATIC / "index.html").read_text(encoding="utf-8")
-        keys = re.findall(r'data-(?:text(?:-title|-placeholder|-label)?|caption|message)="([^"]+)"', page)
+        keys = re.findall(r'data-(?:text(?:-title|-placeholder|-label)?|message)="([^"]+)"', page)
 
         self.assertGreater(len(keys), 30)
         for code in self.codes():

@@ -15,18 +15,17 @@
       }
     },
     "viewers": {
-      "roads": {
-        "caption": "Road pieces",
-        "message": "Press Extract, and the street pieces show up here."
-      },
-      "builds": {
-        "caption": "Building pieces",
-        "message": "Press Extract, and the buildings show up here."
+      "pieces": {
+        "message": "Press Extract, and your pieces show up here."
       },
       "cityRender": {
-        "caption": "Your city",
         "message": "Extract your pieces first, and your city shows up here."
       }
+    },
+    "extract": {
+      "roads": "Roads",
+      "houses": "Houses",
+      "landmarks": "Landmarks"
     },
     "worlds": {
       "sample": "Sample world",
@@ -118,9 +117,8 @@
   "segments": {
     "extract": {
       "roads": "Roads",
-      "scan": "Scan",
-      "buildings": "Buildings",
-      "pictures": "Pictures"
+      "houses": "Houses",
+      "landmarks": "Landmarks"
     },
     "build": {
       "buildings": "Buildings",
@@ -135,10 +133,14 @@
       "Copying the road pieces",
       "Drawing the road pieces",
       "Arranging the road pieces",
-      "Looking for buildings",
-      "Copying the buildings",
-      "Drawing the buildings",
-      "Arranging the buildings"
+      "Looking for houses",
+      "Copying the houses",
+      "Drawing the houses",
+      "Arranging the houses",
+      "Looking for landmarks",
+      "Copying the landmarks",
+      "Drawing the landmarks",
+      "Arranging the landmarks"
     ],
     "build": {
       "construct": [

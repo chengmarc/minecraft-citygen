@@ -81,7 +81,8 @@ STAND_IN = """
   * { transition: none !important; }
 </style>
 <!-- In the page, so its load waits for them, and the viewers have them at once. -->
-<img hidden src="/scene/%(scene)s/roads.png"><img hidden src="/scene/%(scene)s/builds.png">
+<img hidden src="/scene/%(scene)s/roads.png"><img hidden src="/scene/%(scene)s/houses.png">
+<img hidden src="/scene/%(scene)s/landmarks.png">
 <img hidden src="/scene/%(scene)s/city-render.png">
 <div class="title-bar">
   <svg viewBox="0 0 46 32"><path d="M18 16h10" stroke="currentColor"/></svg>
@@ -103,8 +104,9 @@ STAND_IN = """
     const started = setInterval(() => {
       if (!document.body.classList.contains("ready")) return;
       clearInterval(started);
-      finish("extract", { roads: PICTURE("roads"), builds: PICTURE("builds") });
-      if ("%(tab)s" === "extract") settle(2);
+      finish("extract", { roads: PICTURE("roads"), houses: PICTURE("houses"), landmarks: PICTURE("landmarks") });
+      document.querySelector('#extract .plan-switch [data-view="houses"]').click();
+      if ("%(tab)s" === "extract") settle();
       else build();
     }, 20);
   });
@@ -116,7 +118,7 @@ STAND_IN = """
   // The plan first, as in the app: the render that takes its place is fitted by its land too.
   async function build() {
     document.querySelector('.step[data-tab="build"]').click();
-    document.querySelector('.plan-switch [data-view="city"]').click();
+    document.querySelector('#build .plan-switch [data-view="city"]').click();
     citygen.receive("scene", {
       tab: "build", viewer: "city", plan: "/scene/%(scene)s/plan.json", sheet: "/scene/%(scene)s/pieces.png", building: false,
     });
@@ -125,12 +127,12 @@ STAND_IN = """
       finish("build", { city: PICTURE("city-render") });
       while (document.querySelector(".city-scene")) await fetch("/tick");
     }
-    settle(1);
+    settle();
   }
   // Edge's clock for the shot skips ahead of a picture being decoded, but stops for a request. So ask, again and again,
-  // until the tab's viewers hold their pictures, and a few times more for them to fit and paint.
-  async function settle(viewers) {
-    const shown = () => document.querySelectorAll(".page:not([hidden]) .viewer.has-image").length === viewers
+  // until the tab's viewer holds its picture, and a few times more for them to fit and paint.
+  async function settle() {
+    const shown = () => document.querySelectorAll(".page:not([hidden]) .viewer.has-image:not([hidden])").length === 1
       && !document.querySelector(".viewer-layer.loading");
     while (!shown()) await fetch("/tick");
     for (let n = 0; n < 5; n += 1) await fetch("/tick");
@@ -169,7 +171,7 @@ class _Quiet(wsgiref.simple_server.WSGIRequestHandler):
 
 def capture(edge, languages):
     names = json.loads(SCENES.read_text(encoding="utf-8"))
-    missing = [name for name in names if not (PICTURES / name / "city-render.png").is_file()]
+    missing = [name for name in names if not all((PICTURES / name / f"{picture}.png").is_file() for picture in ("city-render", "landmarks"))]
     if missing:
         replay_scenes.main(missing)
 

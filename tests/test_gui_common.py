@@ -42,21 +42,11 @@ class ClearPipelineArtifactsTests(unittest.TestCase):
 
 
 class ExtractedAssetsReadyTests(unittest.TestCase):
-    def test_requires_only_road_and_build_contact_sheets(self):
+    def test_every_contact_sheet_has_to_be_there(self):
         with tempfile.TemporaryDirectory() as root:
-            road_sheet = os.path.join(root, "01_roads", "renders", "_contact_sheet.png")
-            build_sheet = os.path.join(root, "02_builds", "renders", "_contact_sheet.png")
-            os.makedirs(os.path.dirname(road_sheet))
-            os.makedirs(os.path.dirname(build_sheet))
-
-            with (
-                mock.patch.object(files, "ROADS_CONTACT_SHEET", road_sheet),
-                mock.patch.object(files, "BUILDS_CONTACT_SHEET", build_sheet),
-            ):
-                self.assertFalse(files.extracted_assets_ready())
-
-                open(road_sheet, "wb").close()
-                self.assertFalse(files.extracted_assets_ready())
-
-                open(build_sheet, "wb").close()
+            sheets = {name: os.path.join(root, f"{name}.png") for name in ("roads", "houses", "landmarks")}
+            with mock.patch.object(files, "CONTACT_SHEETS", sheets):
+                for sheet in sheets.values():
+                    self.assertFalse(files.extracted_assets_ready())
+                    open(sheet, "wb").close()
                 self.assertTrue(files.extracted_assets_ready())

@@ -64,10 +64,10 @@ language files name the bar's segments by the same codes (`TEXT.segments`).
 
 | Tab | Runs | Steps |
 |---|---|---|
-| Extract | `step1_extract.run(save, road_box, build_types, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, `scan_builds`, `build_pieces`, `build_sheet` |
+| Extract | `step1_extract.run(save, road_box, build_types, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, then the same for the houses and the landmarks |
 | Build | `step2_build.run(seed, algo, save, progress, planned, known)` | `construct` (eight steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
 
-Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction's two contact
+Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction's three contact
 sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and the saved
 settings, and, at a launch, the extracted pieces if extracting again would make the same (`extraction_is_current`), so assets from one world never leak into another's city.
 

@@ -116,6 +116,17 @@ function setUpTabs() {
   }
 }
 
+/** A viewer's switch: ``onView(view)`` as one of its buttons is pressed. Returns what shows a view from code. */
+function setUpSwitch(root, onView) {
+  const buttons = $$("button", root);
+  const show = (view) => {
+    for (const button of buttons) button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    onView(view);
+  };
+  for (const button of buttons) button.addEventListener("click", () => show(button.dataset.view));
+  return show;
+}
+
 // The tutorial's folder on the website, where it isn't named as the app's language.
 const TUTORIAL = { en: "", zh: "zh-CN/", pt: "pt-BR/" };
 
@@ -126,7 +137,7 @@ async function start() {
   setUpTabs();
 
   const viewers = Object.fromEntries(
-    ["roads", "builds", "city-render"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
+    ["roads", "houses", "landmarks", "city-render"].map((name) => [name, new ImageViewer($(`#viewer-${name}`))]),
   );
   const steps = Object.fromEntries($$(".step").map((step) => [step.dataset.tab, step]));
   const runs = {
@@ -181,8 +192,7 @@ async function start() {
     if (answer.warning) showError(describeError(answer.warning, "extract"));
     if (answer.changed) {
       // a new world: its artifacts were cleared, so nothing is done yet
-      viewers.roads.reset();
-      viewers.builds.reset();
+      Object.values(shows.extract).forEach((viewer) => viewer.reset());
       runs.extract.clear();
       cityChanged();
       viewers["city-render"].reset();
@@ -204,7 +214,16 @@ async function start() {
     });
   }
 
+  // The roads, the houses or the landmarks. A run shows each as it gets to it, until one is picked by hand.
+  let following = false;
+  const showPieces = setUpSwitch($("#extract .plan-switch"), (view) => {
+    for (const [name, viewer] of Object.entries(shows.extract)) viewer.root.hidden = name !== view;
+  });
+  $("#extract .plan-switch").addEventListener("click", () => { following = false; });
+
   runs.extract.button.addEventListener("click", () => {
+    following = true;
+    showPieces("roads");
     runs.extract.run(() => api.run_extract()).then(holdWorld);
     holdWorld();
   });
@@ -272,13 +291,9 @@ async function start() {
   });
 
   // The plan's streets or the whole city: it stays as it's set, for the next city too.
-  const views = $$("#build .plan-switch button");
-  for (const button of views) {
-    button.addEventListener("click", () => {
-      for (const other of views) other.setAttribute("aria-pressed", String(other === button));
-      viewers["city-render"].root.classList.toggle("show-streets", button.dataset.view === "streets");
-    });
-  }
+  setUpSwitch($("#build .plan-switch"), (view) => {
+    viewers["city-render"].root.classList.toggle("show-streets", view === "streets");
+  });
 
   runs.build.button.addEventListener("click", async () => {
     if (built) {
@@ -302,7 +317,7 @@ async function start() {
 
   // --- What the runs report
   const shows = {
-    extract: { roads: viewers.roads, builds: viewers.builds },
+    extract: { roads: viewers.roads, houses: viewers.houses, landmarks: viewers.landmarks },
     build: { city: viewers["city-render"] },
   };
 
@@ -327,6 +342,7 @@ async function start() {
     },
     // Extract's pieces, as each one is rendered.
     piece: (payload) => {
+      if (following && payload.index === 1) showPieces(payload.viewer);
       if (payload.src) shows[payload.tab][payload.viewer].addPiece(payload.index, payload.src);
     },
     done: (payload) => {

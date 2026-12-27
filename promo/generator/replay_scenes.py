@@ -25,7 +25,7 @@ from citygen.core.city_scene import pack, piece_pictures, plan_scene   # noqa: E
 from citygen.gui import files   # noqa: E402
 from citygen.gui.form import build_algo, form_values   # noqa: E402
 from citygen.paths import (   # noqa: E402
-    APP_NAME, BUILDS_CONTACT_SHEET, BUILDS_SCHEM, city_render_path, DEFAULT_WORLD, ROADS_CONTACT_SHEET,
+    APP_NAME, BUILDS_SCHEM, city_render_path, CONTACT_SHEETS, DEFAULT_WORLD,
 )
 from citygen.settings import BlockRegion, BuildRegion, SAMPLE_AREAS   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
@@ -101,8 +101,7 @@ def replay(name, scene):
     folder = PICTURES / name
     folder.mkdir(parents=True, exist_ok=True)
     pictures = {
-        "roads": ROADS_CONTACT_SHEET,
-        "builds": BUILDS_CONTACT_SHEET,
+        **CONTACT_SHEETS,
         "city-render": city_render_path(seed),
     }
     for picture, source in pictures.items():

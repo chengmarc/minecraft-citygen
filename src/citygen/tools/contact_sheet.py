@@ -81,6 +81,6 @@ def render_contact_sheet(items, render_item, output_dir, contact_sheet, progress
         images.append((name, out))
         progress(index, total, name)
     write_contact(
-        images, contact_sheet, cols=6, cell_w=200, cell_h=200,
+        images, contact_sheet, cols=10, cell_w=200, cell_h=200,
         on_progress=lambda done, _total: progress(len(items) + done, total, None),
     )

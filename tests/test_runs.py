@@ -58,9 +58,10 @@ def test_extraction_reports_its_steps_in_order(monkeypatch, tmp_path):
         progress("scan_roads", 1, 1)
         progress("road_pieces", 1, 1)
 
-    def fake_extract_builds(_world, _types, _version, progress):
-        progress("scan_builds", 1, 1)
-        progress("build_pieces", 1, 1)
+    def fake_extract_builds(_world, _region, kind, _catalog, _version, progress):
+        progress(f"scan_{kind}s", 1, 1)
+        progress(f"{kind}_pieces", 1, 1)
+        return []
 
     def fake_sheet(_items, _render_item, _out, _sheet, progress):
         progress(1, 1, "piece")
@@ -68,13 +69,17 @@ def test_extraction_reports_its_steps_in_order(monkeypatch, tmp_path):
     monkeypatch.setattr(step1_extract, "World", lambda save: save)
     monkeypatch.setattr(step1_extract, "extract_roads", fake_extract_roads)
     monkeypatch.setattr(step1_extract, "extract_builds", fake_extract_builds)
-    monkeypatch.setattr(step1_extract, "read_catalog", lambda _path: {})
+    monkeypatch.setattr(step1_extract, "clear_schems", lambda _folder: None)
+    monkeypatch.setattr(step1_extract, "write_catalog", lambda *_args: None)
     monkeypatch.setattr(step1_extract, "render_contact_sheet", fake_sheet)
     steps = []
 
-    step1_extract.run(str(tmp_path), ROAD_BOX, (BuildRegion(1, ROAD_BOX),), lambda step, *_rest: steps.append(step))
+    step1_extract.run(str(tmp_path), ROAD_BOX, (BuildRegion(1, ROAD_BOX), BuildRegion(2, ROAD_BOX)), lambda step, *_rest: steps.append(step))
 
-    assert steps == ["scan_roads", "road_pieces", "road_sheet", "scan_builds", "build_pieces", "build_sheet"]
+    assert steps == [
+        "scan_roads", "road_pieces", "road_sheet", "scan_houses", "house_pieces", "house_sheet",
+        "scan_landmarks", "landmark_pieces", "landmark_sheet",
+    ]
 
 
 def test_contact_sheet_saves_each_piece_then_the_sheet_from_their_files(tmp_path):

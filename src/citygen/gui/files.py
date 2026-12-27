@@ -9,14 +9,14 @@ import subprocess
 import sys
 
 from citygen.paths import (
-    APP_DATA, BUILDS_CONTACT_SHEET, EXTRACTED, LEGACY_SAVES, ROADS_CONTACT_SHEET, ROOT, SAVES, SETTINGS,
+    APP_DATA, CONTACT_SHEETS, EXTRACTED, LEGACY_SAVES, ROOT, SAVES, SETTINGS,
 )
 
 STARTUP_ERROR_LOG = os.path.join(ROOT, "application_startup_error.log")
 
 
 def extracted_assets_ready():
-    return os.path.exists(ROADS_CONTACT_SHEET) and os.path.exists(BUILDS_CONTACT_SHEET)
+    return all(os.path.exists(sheet) for sheet in CONTACT_SHEETS.values())
 
 
 def load_saved_gui_config():
