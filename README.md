@@ -25,8 +25,8 @@
     <td valign="bottom" align="center"><img src="src/site/photos/medieval-city.png" width="100%"></td>
   </tr>
   <tr>
-    <td><img src="src/site/photos/ingame1.webp" width="100%"></td>
-    <td><img src="src/site/photos/ingame3.webp" width="100%"></td>
+    <td><img src="src/site/photos/skyline.webp" width="100%"></td>
+    <td><img src="src/site/photos/castle.webp" width="100%"></td>
   </tr>
 </table>
 

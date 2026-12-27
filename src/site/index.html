@@ -6,7 +6,7 @@
 <title>MC CityGen: Modular City Generator for Minecraft</title>
 <meta name="description" content="Mark up a few buildings in your Minecraft world and get back a whole city: streets, houses and landmarks, ready to play. Free, open source, works offline.">
 <meta name="author" content="Marc Cheng">
-<meta name="theme-color" content="#cfe4f8">
+<meta name="theme-color" content="#4f86bd">
 <link rel="canonical" href="https://citygen.chengmarc.com/">
 <link rel="icon" type="image/svg+xml" href="app-icon.svg">
 <meta property="og:type" content="website">
@@ -79,16 +79,8 @@
   <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.66-5.66l1.04 1.06"/><path d="M18.7 3.4v4h-4"/><path d="M20 12a8 8 0 0 1-13.66 5.66L5.3 16.6"/><path d="M5.3 20.6v-4h4"/></symbol>
 </svg>
 
-<header class="sky">
-  <i class="cloud" style="top:13%;animation-delay:-28s;--rest:78vw"></i>
-  <i class="cloud" style="top:7%;--s:.6;animation-duration:170s;animation-delay:-90s;--rest:45vw"></i>
-  <i class="cloud" style="top:27%;--s:.75;animation-duration:150s;animation-delay:-62s;--rest:58vw"></i>
-  <i class="cloud" style="top:38%;--s:.5;animation-duration:200s;animation-delay:-176s;--rest:8vw"></i>
-  <i class="cloud" style="top:20%;--s:.4;animation-duration:220s;animation-delay:-20s;--rest:90vw"></i>
-  <i class="cloud" style="top:16%;--s:.55;animation-duration:180s;animation-delay:-130s;--rest:30vw"></i>
-  <i class="cloud" style="top:33%;--s:.35;animation-duration:240s;animation-delay:-100s;--rest:66vw"></i>
-  <i class="cloud" style="top:10%;--s:.85;animation-duration:140s;animation-delay:-8s;--rest:96vw"></i>
-  <i class="cloud" style="top:45%;--s:.45;animation-duration:210s;animation-delay:-150s;--rest:40vw"></i>
+<header class="hero home">
+  <img class="back" fetchpriority="high" src="site/photos/avenue.webp" srcset="site/photos/avenue-small.webp 960w, site/photos/avenue.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
 
   <!-- packaging/build_site.py fills the language menu in, and puts this row on the tutorial too. -->
   <div class="top">
@@ -107,6 +99,7 @@
     </div>
   </div>
 
+
   <div class="city"><div id="city" role="img" aria-label="A generated Minecraft city seen from above at an angle" data-i18n-aria="city.label"></div></div>
 
   <form class="dock" id="dock">
@@ -115,23 +108,19 @@
       <label><span data-i18n="dock.set">Buildings</span><select id="set"><option value="modern" data-i18n="dock.modern">Modern</option><option value="medieval" data-i18n="dock.medieval">Medieval</option></select></label>
       <label><span data-i18n="dock.size">City size</span><select id="size"><option value="60" data-i18n="dock.small">Small</option><option value="80" selected data-i18n="dock.normal">Normal</option><option value="100" data-i18n="dock.large">Large</option></select></label>
       <label><span data-i18n="dock.density">Road density</span><select id="density"><option value="4" data-i18n="dock.dense">Dense</option><option value="5" selected data-i18n="dock.normal">Normal</option><option value="6" data-i18n="dock.sparse">Sparse</option></select></label>
+      <button class="btn"><svg class="icon"><use href="#refresh"/></svg><span data-i18n="dock.again">Build another city</span></button>
     </div>
-    <button class="btn secondary"><svg class="icon"><use href="#refresh"/></svg><span data-i18n="dock.again">Build another city</span></button>
   </form>
+  <ul class="facts" aria-live="polite" data-seed="Seed {n}" data-i18n-data-seed="facts.seed" data-houses="{n} houses" data-i18n-data-houses="facts.houses" data-marks="{n} landmarks" data-i18n-data-marks="facts.marks" data-trees="{n} trees" data-i18n-data-trees="facts.trees" data-size="{n} × {n} blocks" data-i18n-data-size="facts.size"><li id="f-seed"></li><li id="f-houses"></li><li id="f-marks"></li><li id="f-trees"></li><li id="f-size"></li></ul>
 </header>
 
-<div class="ground">
-  <div class="grass" id="grass"></div>
-  <ul class="facts" aria-live="polite" data-seed="Seed {n}" data-i18n-data-seed="facts.seed" data-houses="{n} houses" data-i18n-data-houses="facts.houses" data-marks="{n} landmarks" data-i18n-data-marks="facts.marks" data-trees="{n} trees" data-i18n-data-trees="facts.trees" data-size="{n} × {n} blocks" data-i18n-data-size="facts.size"><li id="f-seed"></li><li id="f-houses"></li><li id="f-marks"></li><li id="f-trees"></li><li id="f-size"></li></ul>
-</div>
-
-<main class="under">
-  <section class="dirt" id="your-own">
+<main>
+  <section id="your-own">
     <div class="pitch">
       <h2 data-i18n="one.title">Make one building. Get a whole city.</h2>
       <div>
         <p class="lede" data-i18n="one.lede">Mark it with three blocks in your world. The app does the rest.</p>
-        <a class="btn primary big" href="tutorial/" data-i18n="one.more">Read the tutorial</a>
+        <a class="btn big" href="tutorial/" data-i18n="one.more">Read the tutorial</a>
       </div>
     </div>
     <div class="scene">
@@ -139,31 +128,35 @@
       <div class="picks" role="group" aria-label="Building" data-i18n-aria="picks.label"><button type="button" data-id="048" aria-pressed="true" data-i18n="pick.villa">Villa</button><button type="button" data-id="013" aria-pressed="false" data-i18n="pick.brick">Brick block</button><button type="button" data-id="022" aria-pressed="false" data-i18n="pick.townhouse">Townhouse</button><button type="button" data-id="009" aria-pressed="false" data-i18n="pick.apartments">Apartments</button></div>
     </div>
   </section>
-  <div class="seam" aria-hidden="true"></div>
 
-  <section class="stone">
-    <h2 data-i18n="walk.title">Then go for a walk in it.</h2>
-    <p class="lede" data-i18n="walk.lede">These four were taken in the game, in cities the app built.</p>
-    <div class="shots">
-      <figure><img loading="lazy" src="site/photos/ingame1.webp" width="1000" height="563" alt="A football stadium with towers and apartment blocks behind it" data-i18n-alt="alt.shot1"></figure>
-      <figure><img loading="lazy" src="site/photos/ingame2.webp" width="1000" height="563" alt="Two towers rising through the clouds at sunset" data-i18n-alt="alt.shot2"></figure>
-      <figure><img loading="lazy" src="site/photos/ingame3.webp" width="1000" height="563" alt="A castle with banners on its walls beside a paved road" data-i18n-alt="alt.shot3"></figure>
-      <figure><img loading="lazy" src="site/photos/ingame4.webp" width="1000" height="563" alt="A fountain at a crossroads between timber houses" data-i18n-alt="alt.shot4"></figure>
+  <section class="walk">
+    <div class="over">
+      <h2 data-i18n="walk.title">Then go for a walk in it.</h2>
+      <p class="lede" data-i18n="walk.lede">These four were taken in the game, in cities the app built.</p>
     </div>
-  </section>
-  <div class="seam deep" aria-hidden="true"></div>
-
-  <section class="bedrock">
-    <footer>
-      <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md" data-i18n="footer.privacy">Privacy policy</a>
-      <a href="https://github.com/chengmarc/minecraft-citygen/issues" data-i18n="footer.report">Report a problem</a>
-      <a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a>
-      <a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a>
-      <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></p>
-      <p class="legal" data-i18n="legal">For 64-bit Windows 10 and 11. You need Minecraft only to play the cities, not to make them.<br>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
-    </footer>
+    <img loading="lazy" src="site/photos/skyline.webp" srcset="site/photos/skyline-small.webp 960w, site/photos/skyline.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Brick apartment houses around a street with gardens, and towers behind them" data-i18n-alt="alt.skyline">
+    <img loading="lazy" src="site/photos/castle.webp" srcset="site/photos/castle-small.webp 960w, site/photos/castle.webp 1920w" sizes="100vw" width="1920" height="1080" alt="A castle with red spires in the middle of a town of tiled roofs" data-i18n-alt="alt.castle">
+    <img loading="lazy" src="site/photos/street.webp" srcset="site/photos/street-small.webp 960w, site/photos/street.webp 1920w" sizes="(max-width: 640px) 100vw, 50vw" width="1920" height="1080" alt="A street of brick townhouses with lamps along the pavement and towers at the far end" data-i18n-alt="alt.street">
+    <img loading="lazy" src="site/photos/village.webp" srcset="site/photos/village-small.webp 960w, site/photos/village.webp 1920w" sizes="(max-width: 640px) 100vw, 50vw" width="1920" height="1080" alt="A paved road between timber houses and the wall of a great tower" data-i18n-alt="alt.village">
   </section>
 </main>
+
+<div class="night">
+  <img class="back" loading="lazy" src="site/photos/night.webp" srcset="site/photos/night-small.webp 960w, site/photos/night.webp 1920w" sizes="100vw" width="1920" height="1080" alt="">
+  <div class="badges">
+    <a href="https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe"><img src="site/badges/download.svg" alt="Download .exe for Windows" data-i18n-alt="badge.download" width="152" height="52"></a>
+    <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="site/badges/microsoft-store.svg" alt="Get it from Microsoft" data-i18n-alt="badge.store" width="144" height="52"></a>
+    <img src="site/badges/mc.svg" alt="Minecraft Java Edition 26.1.2 or later" data-i18n-alt="badge.mc" width="171" height="52">
+  </div>
+  <footer>
+    <a href="https://github.com/chengmarc/minecraft-citygen/blob/main/promo/listing/PRIVACY.md" data-i18n="footer.privacy">Privacy policy</a>
+    <a href="https://github.com/chengmarc/minecraft-citygen/issues" data-i18n="footer.report">Report a problem</a>
+    <a href="https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator">Minecraft Forum</a>
+    <a href="https://www.planetminecraft.com/member/minecraft-citygen/">Planet Minecraft</a>
+    <p>© 2026 <a href="https://chengmarc.com/">chengmarc</a>. <span data-i18n="rights">Apache 2.0 license.</span></p>
+    <p class="legal" data-i18n="legal">For 64-bit Windows 10 and 11. You need Minecraft only to play the cities, not to make them.<br>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.</p>
+  </footer>
+</div>
 
 </body>
 </html>

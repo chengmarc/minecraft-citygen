@@ -13,7 +13,7 @@ HTML:
 
 The words: every element a visitor reads names its key, in data-i18n (what's in it, markup such as <code> included) or
 data-i18n-<attribute> (that attribute; aria is aria-label). The other languages' words are in src/site/i18n.json, and
-the tutorial's own in i18n-tutorial.json; a key missing for a language stops the build. The city's facts under the hero
+the tutorial's own in i18n-tutorial.json; a key missing for a language stops the build. The facts under the hero city
 (data-seed and the rest on .facts) are words too: site.js puts the numbers in. The buttons and areas the tutorial names,
 such as {extract}, are the app's own words, from its language files.
 

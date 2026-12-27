@@ -65,22 +65,12 @@ async function build(seed) {
 
   // From the far corner to the near one.
   const plan = sceneOf(order, size, set, { pad: PAD, when: it => (middle(it)[0] + middle(it)[1]) / (2 * size) });
-  const began = performance.now(), passed = () => performance.now() - began;
+  const began = performance.now();
   scene?.dispose();
-  scene = new CityScene(plan, atlas, () => still.matches ? 1 : passed() / WAVE, { landing: HERO, from: 0, following: { follow: 0, early: 0 } });
+  scene = new CityScene(plan, atlas, () => still.matches ? 1 : (performance.now() - began) / WAVE, { landing: HERO, from: 0, following: { follow: 0, early: 0 } });
   view.replaceChildren(scene.element);
   view.parentNode.classList.toggle("low", name === "medieval");
   view.style.width = `calc(var(--city) * ${plan.width / (size * CELL * 4)})`;
-
-  // The grass grows with it.
-  const grow = p => $("grass").style.setProperty("--grown", `${p * 100}%`), current = scene;
-  const last = WAVE + Math.max(HERO.rise, HERO.late + HERO.fall + HERO.storey);
-  const frame = () => {
-    if (current !== scene) return;
-    grow(scene.stopped ? 1 : Math.min(1, passed() / last));
-    if (!scene.stopped) requestAnimationFrame(frame);
-  };
-  frame();
 }
 
 const newSeed = () => Math.floor(Math.random() * 2147483648);
@@ -161,7 +151,7 @@ build(seed);
     // The camera: from the building, filling the picture, to the whole city.
     const CW = canvas.width, CH = canvas.height, pull = ease(out / PULL), apartHigh = height - repeats + (middles ? 2 * GAP : 0);
     const rise = ease((t - JOIN) / (grown - JOIN || 1)), tallNow = mix(apartHigh, height, rise);
-    const near = Math.min(CH * .7 / (Math.max(apartHigh, height) * 3 + wide + deep), CW * .6 / ((wide + deep) * 2)), wideShot = Math.max(CH / (half + skyline) * .97, CW / (half * 2) * .5);
+    const near = Math.min(CH * .7 / (Math.max(apartHigh, height) * 3 + wide + deep), CW * .6 / ((wide + deep) * 2)), wideShot = Math.min(CH / (half + skyline), CW / (half * 2)) * .97;
     const S = near * (wideShot / near) ** pull;
     const [ax, ay] = iso(hero.bx + wide / 2, hero.bz + deep / 2, tallNow / 2), by = (half - skyline) / 2;
     const x = mix(ax, 0, pull), y = mix(ay, by, pull);
