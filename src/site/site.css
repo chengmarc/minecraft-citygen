@@ -1,19 +1,19 @@
 /* The page is one column of the world: sky, the city on the grass, then down through dirt and stone to bedrock.
-   Colours and shadows are the app's own (../shared/tokens.css); buttons, tabs and panels are drawn after its app.css. */
+   Colours and shadows are the app's own (../shared/tokens.css); buttons and panels are drawn after its app.css. */
 /* Two faces. Big Shoulders is drawn from city street signs, for headlines; Public Sans was made for public services,
    for everything else, the app's pieces included. Both under the SIL Open Font License (fonts/OFL-*.txt). */
 @font-face { font-family: "Big Shoulders Display"; font-weight: 100 900; font-display: swap; src: url(fonts/big-shoulders.woff2) format("woff2"); }
 @font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url(fonts/public-sans.woff2) format("woff2"); }
 :root {
-  /* The colours and shadows are ../shared/tokens.css's, the app's own; these are the page's. */
-  --sky-ink: #1d3a57; --on-ground-soft: #ecdcc6;
+  --sky-ink: #1d3a57; --sky-soft: #2a4a68; --on-ground-soft: #ecdcc6;
   --muted: #6f6256;                    /* a shade darker than the app's, for the page's longer text */
   --voice: "Public Sans", "Segoe UI", system-ui, sans-serif;
-  --font: var(--voice); --display: var(--voice);
   --sign: "Big Shoulders Display", "Public Sans", sans-serif;
   /* Everything that stands on something casts the same hard shadow, down, the way Minecraft lights a block. */
   --drop-sky: 0 6px 0 rgba(29,58,87,.16);
   --drop: 0 8px 0 rgba(18,10,3,.38);
+  --panel: var(--lift), 0 0 0 1px rgba(29,58,87,.1), var(--drop-sky);   /* a panel in the sky */
+  --frame: 0 0 0 1px rgba(0,0,0,.35), var(--drop);                      /* a picture in the ground */
   --r: 8px; --r-sm: 4px;
   --block: 64px;                       /* one block of ground */
   --edge: max(24px, calc(50vw - 640px));
@@ -37,13 +37,13 @@ button { cursor: pointer; }
   font-weight: 600; font-size: 16px; white-space: nowrap; text-decoration: none; transition: background-color .14s var(--ease), box-shadow .14s var(--ease), transform .08s var(--ease); }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: linear-gradient(#469f1f, #35831a); border-color: rgba(38,98,15,.5); color: #fff;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 1px 2px rgba(38,98,15,.3), 0 6px 16px -4px rgba(61,146,29,.4); }
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25), var(--glow-green); }
 .btn.primary:hover { background: linear-gradient(#4dab23, #39891c); }
 .btn.primary:active { background: var(--accent-pressed); }
 .btn.big { height: 56px; padding: 0 26px; border-radius: 10px; font-size: 20px; font-weight: 700; }
 .btn.secondary { background: var(--surface); border-color: var(--border-strong); color: var(--text-soft); box-shadow: var(--shadow-sm); }
 .btn.secondary .icon { color: var(--accent); }
-.btn.secondary:hover { background: #faf9f7; border-color: var(--muted); color: var(--text); }
+.btn.secondary:hover { background: var(--surface-alt); border-color: var(--muted); color: var(--text); }
 
 /* ---------- Sky ---------- */
 .sky { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: clamp(560px, calc(100svh - 48px), 1040px); overflow: hidden; background: linear-gradient(#a9d2f5, var(--canvas-bottom) 92%); }
@@ -51,35 +51,30 @@ button { cursor: pointer; }
 .top { position: relative; z-index: 3; display: flex; align-items: center; gap: 24px; padding: 16px var(--edge); color: var(--sky-text); }
 .top::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -48px; pointer-events: none;
   background: rgba(207,228,248,.28); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-.brand { display: flex; align-items: center; gap: 10px; font: 600 19px var(--display); letter-spacing: -.01em; color: inherit; text-decoration: none; }
-.top .brand { font: 700 19px/1.1 var(--voice); letter-spacing: -.015em; color: var(--sky-ink); }
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); }
 .top nav { margin-left: auto; display: flex; gap: 28px; font-size: 15px; font-weight: 500; letter-spacing: .01em; }
 .top nav a { color: inherit; text-decoration: none; white-space: nowrap; }
 .top nav a[aria-current] { font-weight: 700; color: var(--sky-ink); }
-.top nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.top nav a:hover, .langs summary:hover span { text-decoration: underline; text-underline-offset: .25em; }
 /* The language menu, a small one of the app's panels. */
 .langs { position: relative; font-size: 15px; font-weight: 500; }
 .langs summary { display: flex; align-items: center; gap: 7px; padding: 6px 0; white-space: nowrap; cursor: pointer; list-style: none; }
 .langs summary::-webkit-details-marker { display: none; }
-.langs summary:hover span { text-decoration: underline; text-underline-offset: .25em; }
 .langs svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
-.langs ul { position: absolute; top: 100%; right: 0; min-width: 150px; margin: 4px 0 0; padding: 6px; list-style: none; border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--lift), 0 0 0 1px rgba(29,58,87,.1), var(--drop-sky); }
+.langs ul { position: absolute; top: 100%; right: 0; min-width: 150px; margin: 4px 0 0; padding: 6px; list-style: none; border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: var(--panel); }
 .langs a { display: block; padding: 7px 12px; border-radius: var(--r-sm); color: inherit; line-height: 1.4; text-decoration: none; white-space: nowrap; }
 .langs a:hover { background: var(--surface-muted); }
 .langs a[aria-current] { background: var(--accent-soft); color: var(--accent-text); font-weight: 600; }
 .id { display: grid; grid-template-columns: auto auto; column-gap: 10px; align-items: center; }
-.id .brand { display: contents; line-height: 1.2; }
-.id .brand img { grid-row: span 2; }
+.brand { display: contents; font: 700 19px/1.2 var(--voice); letter-spacing: -.015em; color: var(--sky-ink); text-decoration: none; }
+.brand img { grid-row: span 2; }
 .id small { margin-top: 1px; font-size: 12.5px; line-height: 1.3; opacity: .8; white-space: nowrap; }
 .id small a { color: inherit; text-underline-offset: .2em; }
-.cloud { position: absolute; z-index: -2; left: 0; width: 216px; height: 72px; fill: #fff; opacity: .9; animation: drift 120s linear infinite; }
+.cloud { position: absolute; z-index: -2; left: 0; width: 216px; height: 72px; background: url(../shared/cloud.svg) 0 0 / 100% 100%; opacity: .9; animation: drift 120s linear infinite; }
 @keyframes drift { from { transform: translateX(105vw) scale(var(--s, 1)); } to { transform: translateX(-260px) scale(var(--s, 1)); } }
 .words { position: relative; z-index: 2; width: min(560px, 100%); margin: clamp(16px, 7vh, 96px) 0 20px var(--edge); color: var(--sky-ink); }
-.words .btn { text-shadow: none; }
 h1 { font-size: clamp(46px, min(5.2vw, 8.4svh), 80px); line-height: .92; letter-spacing: .005em; color: #17324d; }
-.words p { margin-top: 20px; font-size: 19px; line-height: 1.55; max-width: 25em; color: #2a4a68; }
-/* The hero's download button takes the badge's shape: same height and corners, a small line over a big one. */
+.words p { margin-top: 20px; font-size: 19px; line-height: 1.55; max-width: 25em; color: var(--sky-soft); }
 /* The README's three badges, one row: download, store, and the game they're for. */
 .badges { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 26px; }
 .badges img { display: block; height: 52px; width: auto; filter: drop-shadow(0 4px 0 rgba(29,58,87,.2)); }
@@ -94,11 +89,11 @@ h1 { font-size: clamp(46px, min(5.2vw, 8.4svh), 80px); line-height: .92; letter-
 .city-scene canvas { display: block; width: 100%; height: auto; }
 .city-scene canvas + canvas { position: absolute; top: 0; left: 0; }
 
-.dock { position: relative; z-index: 2; flex: none; margin: auto 0 clamp(40px, 10svh, 120px) var(--edge); width: 392px; padding: 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--lift), 0 0 0 1px rgba(29,58,87,.1), var(--drop-sky); }
+.dock { position: relative; z-index: 2; flex: none; margin: auto 0 clamp(40px, 10svh, 120px) var(--edge); width: 392px; padding: 16px; border-radius: var(--r); background: var(--surface); box-shadow: var(--panel); }
 .dock p { font-size: 15px; line-height: 1.4; color: var(--text-soft); }
 .fields { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
 .fields label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
-select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 400; box-shadow: inset 0 1px 2px rgba(74,52,30,.1); }
+select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 15px; font-weight: 400; box-shadow: var(--shadow-sunken); }
 .dock .btn { width: 100%; }
 
 /* ---------- The surface: the app's strip of ground. Grass grows over it as the city goes up. ---------- */
@@ -110,10 +105,10 @@ select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--bord
 .facts li:first-child { box-shadow: none; }
 
 /* ---------- Under it ---------- */
-.under { color: var(--on-ground); image-rendering: auto; }
+.under { color: var(--on-ground); }
 .dirt, .stone, .bedrock { position: relative; padding: 0 var(--edge); }
 .dirt, .stone, .bedrock, .seam { background-size: auto, calc(8 * var(--block)) auto; image-rendering: pixelated; }
-.dirt img, .stone img, .bedrock img { image-rendering: auto; }
+.under img { image-rendering: auto; }
 .dirt { background-image: linear-gradient(rgba(58,34,14,.42), rgba(46,26,10,.56)), url(rendered/ground-dirt.png); padding-top: 96px; padding-bottom: 96px; }
 .stone { background-image: linear-gradient(rgba(34,34,40,.46), rgba(28,28,33,.58)), url(rendered/ground-stone.png); padding-top: 72px; padding-bottom: 88px; }
 .bedrock { background-image: linear-gradient(rgba(14,14,17,.6), rgba(14,14,17,.6)), url(rendered/ground-bedrock.png); padding-top: 56px; padding-bottom: 48px; }
@@ -123,9 +118,8 @@ select { width: 100%; height: 40px; padding: 0 6px; border: 1px solid var(--bord
 h2 { font-size: clamp(42px, 4.6vw, 64px); line-height: .94; letter-spacing: .005em; text-shadow: 0 3px 0 rgba(0,0,0,.3); }
 .lede { margin-top: 16px; max-width: 34em; font-size: 19px; color: var(--on-ground-soft); }
 
-
 .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 36px; }
-.shots figure { overflow: hidden; border-radius: var(--r); box-shadow: 0 0 0 1px rgba(0,0,0,.35), var(--drop); }
+.shots figure { overflow: hidden; border-radius: var(--r); box-shadow: var(--frame); }
 .shots figure:first-child { grid-column: 1 / -1; }
 .shots img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .shots figure:first-child img { aspect-ratio: 2 / 1; object-position: 50% 30%; }
@@ -138,25 +132,12 @@ h2 { font-size: clamp(42px, 4.6vw, 64px); line-height: .94; letter-spacing: .005
 .pitch .lede { margin-top: 0; }
 .pitch .btn { margin-top: 20px; }
 .scene { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; margin-top: clamp(20px, 3.5svh, 36px); }
-.scene canvas { display: block; width: 100%; flex: 1; min-height: 0; height: 0; border-radius: var(--r); background: linear-gradient(var(--canvas-top), var(--canvas-bottom)); box-shadow: 0 0 0 1px rgba(0,0,0,.35), var(--drop); }
-.scene .picks { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); grid-template-columns: repeat(4, auto); padding: 6px; border-radius: var(--r); background: rgba(255,255,255,.86); box-shadow: var(--shadow-panel); }
-.scene .picks button { padding: 0 16px; white-space: nowrap; }
-
-/* Marking your own (the tutorial's too) */
-.mark { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; }
-.mark .btn { margin-top: 28px; }
-.ores { margin-top: 28px; display: grid; gap: 18px; }
-.ores div { display: grid; grid-template-columns: var(--block) 1fr; gap: 0 18px; align-items: center; }
-.ores dt { grid-column: 2; font-weight: 700; font-size: 19px; align-self: end; line-height: 1.3; }
-.ores dd { grid-column: 2; color: #dcdadf; align-self: start; font-size: 16.5px; line-height: 1.5; }
-.ores .south { --ore: url(blocks/facing-south.png); } .ores .gold { --ore: url(blocks/marker-gold.png); } .ores .diamond { --ore: url(blocks/marker-diamond.png); } .ores .emerald { --ore: url(blocks/marker-emerald.png); }
-.ores div::before { content: ""; grid-row: 1 / 3; width: var(--block); height: var(--block); background: var(--ore) 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 3px rgba(0,0,0,.28), 0 6px 0 3px rgba(0,0,0,.3); }
+.scene canvas { display: block; width: 100%; flex: 1; min-height: 0; height: 0; border-radius: var(--r); background: linear-gradient(var(--canvas-top), var(--canvas-bottom)); box-shadow: var(--frame); }
 /* Which building: the app's segmented look, small. */
-.picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 12px 8px 0; }
-.picks button { height: 34px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text-soft); font-size: 14px; font-weight: 600; box-shadow: var(--shadow-sm); transition: background-color .14s var(--ease), border-color .14s var(--ease); }
+.picks { position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%); display: grid; grid-template-columns: repeat(4, auto); gap: 6px; padding: 6px; border-radius: var(--r); background: rgba(255,255,255,.86); box-shadow: var(--shadow-panel); }
+.picks button { height: 34px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--surface); color: var(--text-soft); font-size: 14px; font-weight: 600; white-space: nowrap; box-shadow: var(--shadow-sm); transition: background-color .14s var(--ease), border-color .14s var(--ease); }
 .picks button:hover { border-color: var(--muted); }
 .picks button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
-code { padding: 1px 6px; border-radius: var(--r-sm); background: var(--surface-muted); font: 600 .92em var(--font); }
 
 /* Bedrock */
 footer { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 14.5px; color: #cfcdd0; }
@@ -172,7 +153,7 @@ footer .legal { flex-basis: 100%; color: #a9a7ac; font-size: 13.5px; line-height
   .dock { margin-bottom: 28px; }
 }
 /* The links on a row of their own, where the longest language's don't fit beside the name. */
-@media (max-width: 1200px) {
+@media (max-width: 940px) {
   .top { flex-wrap: wrap; row-gap: 10px; }
   .top nav { order: 1; flex-wrap: wrap; width: 100%; margin: 0; row-gap: 4px; }
   .langs { margin-left: auto; }
@@ -183,11 +164,10 @@ footer .legal { flex-basis: 100%; color: #a9a7ac; font-size: 13.5px; line-height
   .city { --city: min(122vw, 900px); position: relative; left: 50%; bottom: auto; height: calc(var(--city) * .86); }
   .city.low { height: calc(var(--city) * .64); }
   .cloud { opacity: .5; }
-  .dock { position: relative; left: auto; bottom: auto; width: auto; max-width: 560px; margin: 20px auto 24px; }
-  .mark, .pitch { grid-template-columns: minmax(0, 1fr); }
-  .mark { gap: 40px; }
+  .dock { width: auto; max-width: 560px; margin: 20px auto 24px; }
+  .pitch { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .top nav { gap: 4px 18px; font-size: 15px; }
+  .top nav { gap: 4px 18px; }
   .facts li:nth-child(n+4) { display: none; }
 }
 @media (max-width: 640px) {
@@ -196,14 +176,13 @@ footer .legal { flex-basis: 100%; color: #a9a7ac; font-size: 13.5px; line-height
   .top { padding-top: 14px; } .top nav { gap: 4px 22px; } .top nav a:nth-child(n+4) { display: none; } .id small span { display: none; }
   .words { margin-right: 18px; }
   .dock { margin-left: 12px; margin-right: 12px; }
-  .facts { font-size: 14px; } .facts li { padding: 0 8px; justify-content: center; }
-  .dirt { padding-top: 96px; padding-bottom: 64px; }
-  .dirt, .stone, .bedrock { --edge: 18px; }
+  .facts { font-size: 14px; } .facts li { padding: 0 8px; }
+  .dirt { padding-bottom: 64px; }
   .scene { margin-left: -8px; margin-right: -8px; }
   #your-own { min-height: 640px; }
   .pitch h2 { font-size: 40px; } :lang(ru) .pitch h2 { font-size: 30px; }
   .pitch { gap: 12px; } .pitch .btn { height: 48px; margin-top: 14px; font-size: 18px; }
-  .scene .picks { position: static; transform: none; grid-template-columns: 1fr 1fr; margin-top: 16px; }
+  .picks { position: static; transform: none; grid-template-columns: 1fr 1fr; margin-top: 16px; }
   .shots { grid-template-columns: 1fr; } .shots figure:first-child img { aspect-ratio: 16/9; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .cloud { animation: none; transform: translateX(var(--rest)) scale(var(--s, 1)); } * { transition: none !important; } }

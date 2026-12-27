@@ -1,7 +1,7 @@
 /* The landing page: the city in the hero, and one building becoming a city. rendered/ is made by
    promo/generator/landing_page.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../shared/city.js, as in
    the app. */
-import { backToFront, CELL, planCity } from "./planner.js";
+import { backToFront, CELL, eachCell, planCity } from "./planner.js";
 
 const rendered = name => new URL(`rendered/${name}`, import.meta.url).href;
 const $ = id => document.getElementById(id);
@@ -20,6 +20,8 @@ const loadSet = name => sets[name] ??= Promise.all([
 
 /* Where each sprite lands: 4 x 2 pixels of ground and 3 of height to a block, as the app renders a city. */
 const iso = (bx, bz, y) => [(bx - bz) * 2, bx + bz - y * 3];
+/* The middle of an item, in cells. */
+const middle = it => [it.x + it.w / 2, it.y + it.h / 2];
 
 /* A planned city as CityScene has it, with `pad` pixels around it, and at least `high` of them above the back corner of
    its ground, which is at ox, oy. `when(item)` is its turn. */
@@ -36,8 +38,7 @@ function sceneOf(order, size, { spr, g_off }, { pad, high = 0, when = () => 0 })
   };
   const items = order.map(it => {
     const land = [], parts = [];
-    if (it.kind !== "road")
-      for (let z = it.y; z < it.y + it.h; z++) for (let x = it.x; x < it.x + it.w; x++) put(land, "g", x * CELL, z * CELL, -g_off);
+    if (it.kind !== "road") eachCell(it, (x, z) => put(land, "g", x * CELL, z * CELL, -g_off));
     for (const [key, y] of it.parts) put(it.kind === "road" ? land : parts, key, it.bx, it.bz, y);
     return [when(it), land, parts];
   });
@@ -63,7 +64,7 @@ async function build(seed) {
   say("f-marks", "marks", marks); say("f-trees", "trees", count("tree")); say("f-size", "size", size * CELL);
 
   // From the far corner to the near one.
-  const plan = sceneOf(order, size, set, { pad: PAD, when: it => (it.x + it.w / 2 + it.y + it.h / 2) / (2 * size) });
+  const plan = sceneOf(order, size, set, { pad: PAD, when: it => (middle(it)[0] + middle(it)[1]) / (2 * size) });
   const began = performance.now(), passed = () => performance.now() - began;
   scene?.dispose();
   scene = new CityScene(plan, atlas, () => still.matches ? 1 : passed() / WAVE, { landing: HERO, from: 0, following: { follow: 0, early: 0 } });
@@ -97,6 +98,8 @@ build(seed);
   const canvas = $("scene"), c = canvas.getContext("2d"), picks = [...document.querySelectorAll(".picks button")];
   const GAP = 14, JOIN = 750, GROW = 90, SPREAD = 2300, PULL = 2900, HOLD = 2600;
   const LAND = { rise: 460, deep: 14, late: 0, fall: 460, high: 150, storey: 0 }, ALONE = { ...LAND, high: 60 };
+  const TOGETHER = JOIN + 400;   // the pieces have closed up, and it starts to grow
+  const mix = (from, to, share) => from + (to - from) * share;
   const ease = e => e <= 0 ? 0 : e >= 1 ? 1 : e * e * (3 - 2 * e);
   const world = document.createElement("canvas"), w = world.getContext("2d");   // the city at its own size, before the camera
 
@@ -106,26 +109,27 @@ build(seed);
   const plan = async ({ dataset: { id } }) => plans[id] ??= await (async () => {
     const [set, atlas] = await loadSet("modern"), size = innerWidth < 700 ? 34 : 40, mid = size / 2;
     const [, ...entry] = set.cat[id], only = { ...set, cat: { [id]: [1, ...entry] } };
+    const away = (it, x, y) => { const [mx, my] = middle(it); return Math.hypot(mx - x, my - y); };
     let best;
     for (let seed = 1; seed <= 40; seed++) {
       const city = planCity(seed, size, 4 + seed % 4, only);   // a big building needs its streets further apart
       for (const it of city.items) if (it.kind === "building" && it.parts[0][0].endsWith("/0")) {
-        const score = city.placed.length / size * 20 - Math.hypot(it.x + it.w / 2 - mid, it.y + it.h / 2 - mid);
+        const score = city.placed.length / size * 20 - away(it, mid, mid);
         if (!best || score > best.score) best = { city, hero: it, score };
       }
     }
     const { city, hero } = best, order = backToFront(city), [wide, deep, ground, tall] = entry, storey = tall.length > 1 ? tall[1] : 0;
-    const middles = hero.parts.length > 1 ? hero.parts.length - 2 : 0, height = tall.reduce((a, b) => a + b) + Math.max(0, middles - 1) * storey - ground;
-    const hx = hero.x + hero.w / 2, hy = hero.y + hero.h / 2;
+    const middles = hero.parts.length > 1 ? hero.parts.length - 2 : 0, repeats = Math.max(0, middles - 1) * storey, height = tall.reduce((a, b) => a + b) + repeats - ground;
+    const [hx, hy] = middle(hero);
     const far = Math.hypot(Math.max(hx, size - hx), Math.max(hy, size - hy));
     const half = size * CELL * 2, scene = sceneOf(order, size, set, { pad: 4, high: 3 * (height + 2 * GAP) + 40 });
-    for (const it of order) it.wait = Math.max(0, Math.hypot(it.x + it.w / 2 - hx, it.y + it.h / 2 - hy) - 2) / far * SPREAD + (it.kind === "road" || it.kind === "bare" ? 0 : 200);
-    return { atlas, set, order, hero, wide, deep, ground, tall, storey, middles, height, half, scene };
+    for (const it of order) it.wait = Math.max(0, away(it, hx, hy) - 2) / far * SPREAD + (it.kind === "road" || it.kind === "bare" ? 0 : 200);
+    return { atlas, set, order, hero, wide, deep, ground, tall, repeats, middles, height, half, scene };
   })();
 
   function draw(p, t) {
-    const { atlas, set, order, hero, wide, deep, ground, tall, storey, middles, height, half, scene } = p, { ox, oy, skyline } = scene;
-    const grown = middles ? JOIN + 400 + (middles - 1) * GROW : 1000, out = t - grown - 150;
+    const { atlas, set, order, hero, wide, deep, ground, tall, repeats, middles, height, half, scene } = p, { ox, oy, skyline } = scene;
+    const grown = middles ? TOGETHER + (middles - 1) * GROW : 1000, out = t - grown - 150;
     world.width = scene.width; world.height = scene.height;   // which clears it too
     const put = (list, i, down, alpha) => {
       const [sx, sy, sw, sh] = scene.pictures[list[i]];
@@ -142,7 +146,7 @@ build(seed);
     function subject([, land]) {   // the building the shot starts on
       if (t <= 0) return;
       const apart = 1 - ease((t - JOIN) / 400), id = hero.parts[0][0].slice(0, -3);
-      const three = middles > 0, n = three ? Math.min(middles, 1 + Math.max(0, Math.floor((t - JOIN - 400) / GROW) + 1)) : 0;
+      const three = middles > 0, n = three ? Math.min(middles, 1 + Math.max(0, Math.floor((t - TOGETHER) / GROW) + 1)) : 0;
       const parts = three ? [["b", 0], ...Array(n).fill(["m", 1]), ["t", 2]] : [["w", 0]];
       let y = -ground;
       const pieces = parts.flatMap(([part, i]) => {
@@ -155,12 +159,12 @@ build(seed);
     }
 
     // The camera: from the building, filling the picture, to the whole city.
-    const CW = canvas.width, CH = canvas.height, pull = ease(out / PULL), apartHigh = height - Math.max(0, middles - 1) * storey + (middles ? 2 * GAP : 0);
-    const rise = ease((t - JOIN) / (grown - JOIN || 1)), tallNow = apartHigh + (height - apartHigh) * rise;
+    const CW = canvas.width, CH = canvas.height, pull = ease(out / PULL), apartHigh = height - repeats + (middles ? 2 * GAP : 0);
+    const rise = ease((t - JOIN) / (grown - JOIN || 1)), tallNow = mix(apartHigh, height, rise);
     const near = Math.min(CH * .7 / (Math.max(apartHigh, height) * 3 + wide + deep), CW * .6 / ((wide + deep) * 2)), wideShot = Math.max(CH / (half + skyline) * .97, CW / (half * 2) * .5);
     const S = near * (wideShot / near) ** pull;
     const [ax, ay] = iso(hero.bx + wide / 2, hero.bz + deep / 2, tallNow / 2), by = (half - skyline) / 2;
-    const x = ax + (0 - ax) * pull, y = ay + (by - ay) * pull;
+    const x = mix(ax, 0, pull), y = mix(ay, by, pull);
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, CW, CH);
     c.imageSmoothingEnabled = S < 1; c.imageSmoothingQuality = "high";
     c.drawImage(world, CW / 2 - (ox + x) * S, CH * (.46 + .04 * pull) - (oy + y) * S, world.width * S, world.height * S);

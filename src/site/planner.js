@@ -43,6 +43,8 @@ class PyRandom {
 }
 
 const range = (a, b, step = 1) => { const out = []; for (let i = a; i < b; i += step) out.push(i); return out; };
+/* Call `visit` with every cell of a rectangle. */
+export const eachCell = ({ x, y, w, h }, visit) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) visit(i, j); };
 const sortNum = list => [...new Set(list)].sort((a, b) => a - b);
 
 function roadNetwork(seed, fine, gapMixed) {
@@ -130,7 +132,7 @@ function roadLookup(tiles) {
   for (const layer in tiles) {
     lookup[layer] = {};
     for (const [name, ports] of tiles[layer]) for (let k = 0; k < 4; k++) {
-      const turned = [...ports].map(p => { const up = "NESW", low = "nesw"; return up.includes(p) ? up[(up.indexOf(p) + k) % 4] : low[(low.indexOf(p) + k) % 4]; });
+      const turned = [...ports].map(p => { const around = "NESW".includes(p) ? "NESW" : "nesw"; return around[(around.indexOf(p) + k) % 4]; });
       lookup[layer][turned.sort().join("")] ??= [name, k];
     }
   }
@@ -139,7 +141,7 @@ function roadLookup(tiles) {
 
 function roadTiles(net, tiles) {
   const lookup = roadLookup(tiles), { fine, coarse, big, bigFine, small } = net, out = [];
-  const put = (layer, ports, x, y, w, h) => { const t = lookup[layer][ports.sort().join("")]; if (t) out.push({ key: `r${t[0]}/${t[1]}`, x, y, w, h, layer }); };
+  const put = (layer, ports, x, y, w, h) => { const t = lookup[layer][ports.sort().join("")]; if (t) out.push({ key: `r${t[0]}/${t[1]}`, x, y, w, h }); };
   const bigPorts = (x, y) => Object.keys(DIRS).filter(d => big(x + DIRS[d][0], y + DIRS[d][1]));
   for (let y = 0; y < coarse; y++) for (let x = 0; x < coarse; x++) if (big(x, y)) put("big", bigPorts(x, y), 2*x, 2*y, 2, 2);
   for (let y = 0; y < fine; y++) for (let x = 0; x < fine; x++) if (small(x, y) && !bigFine(x, y))
@@ -157,7 +159,8 @@ function roadTiles(net, tiles) {
   return out;
 }
 
-export const CELL = 9, TURNS = { S: 0, W: 1, N: 2, E: 3 };
+export const CELL = 9;
+const TURNS = { S: 0, W: 1, N: 2, E: 3 };
 
 /* Landmarks along the avenues first, each once, then ordinary buildings along every street. */
 function placeBuildings(seed, net, catalog) {
@@ -178,9 +181,9 @@ function placeBuildings(seed, net, catalog) {
   };
   const placed = [];
   const place = (b, facing, rect) => {
-    const [x, y, w, h] = rect;
-    for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) free[at(i, j)] = 0;
-    placed.push({ b, facing, x, y, w, h });
+    const [x, y, w, h] = rect, cells = { x, y, w, h };
+    eachCell(cells, (i, j) => { free[at(i, j)] = 0; });
+    placed.push({ b, facing, ...cells });
   };
 
   const runs = () => {   // unbroken stretches of free cells along an avenue, longest first
@@ -247,19 +250,18 @@ export function planCity(seed, fine, gapMixed, set) {
       for (let i = 0; i < middles; i++) { parts.push([`b${p.b.id}m/${k}`, y]); y += pieces[1]; }
       parts.push([`b${p.b.id}t/${k}`, y]);
     }
-    items.push({ kind: "building", x: p.x, y: p.y, w: p.w, h: p.h, bx, bz, parts, landmark: p.b.type === 2 });
+    items.push({ kind: "building", x: p.x, y: p.y, w: p.w, h: p.h, bx, bz, parts });
     for (let z = bz / CELL | 0; z * CELL < bz + d; z++) for (let x = bx / CELL | 0; x * CELL < bx + w; x++) taken[z * n + x] = 1;
   }
   const roads = new Map();   // by cell: a crossing's tile replaces the avenue's under it
-  for (const t of roadTiles(net, set.tiles)) for (let j = 0; j < t.h; j++) for (let i = 0; i < t.w; i++) {
-    const x = t.x + i, y = t.y + j;
-    roads.set(y * n + x, { kind: "road", x, y, w: 1, h: 1, bx: x * CELL, bz: y * CELL, parts: [[`${t.key}/${i}${j}`, -set.road_off]] });
-  }
+  const oneCell = (kind, x, y, key, off) => ({ kind, x, y, w: 1, h: 1, bx: x * CELL, bz: y * CELL, parts: [[key, -off]] });
+  for (const t of roadTiles(net, set.tiles))
+    eachCell(t, (x, y) => roads.set(y * n + x, oneCell("road", x, y, `${t.key}/${x - t.x}${y - t.y}`, set.road_off)));
   items.push(...roads.values());
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
     if (net.road(x, y) || taken[y * n + x]) continue;
     const f = props.below(set.fill_off.length), k = props.int(0, 3);
-    items.push({ kind: "tree", x, y, w: 1, h: 1, bx: x * CELL, bz: y * CELL, parts: [[`f${f}/${k}`, -set.fill_off[f]]] });
+    items.push(oneCell("tree", x, y, `f${f}/${k}`, set.fill_off[f]));
   }
   return { n, items, placed, taken };
 }
@@ -267,7 +269,7 @@ export function planCity(seed, fine, gapMixed, set) {
 /* What has to be drawn before what: an item goes after everything in the cells behind it. */
 export function backToFront(city) {
   const { n, items, taken } = city, owner = new Array(n * n), out = [];
-  for (const it of items) for (let z = it.y; z < it.y + it.h; z++) for (let x = it.x; x < it.x + it.w; x++) owner[z * n + x] = it;
+  for (const it of items) eachCell(it, (x, z) => { owner[z * n + x] = it; });
   for (let i = 0; i < n * n; i++) owner[i] ??= { kind: "bare", x: i % n, y: i / n | 0, w: 1, h: 1, parts: [] };
   const visit = it => {
     if (it.done) return;

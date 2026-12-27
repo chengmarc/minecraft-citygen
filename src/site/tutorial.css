@@ -3,23 +3,28 @@
 .tutorial .sky { min-height: 0; }
 .intro { position: relative; z-index: 2; padding: clamp(16px, 5vh, 56px) var(--edge) 56px; color: var(--sky-ink); }
 .intro h1 { max-width: 13em; }
-.intro p { margin-top: 18px; max-width: 30em; font-size: 19px; color: #2a4a68; }
+.intro p { margin-top: 18px; max-width: 30em; font-size: 19px; color: var(--sky-soft); }
 .toc { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: toc; }
 .toc a { counter-increment: toc; display: block; padding: 9px 14px; border-radius: var(--r-sm); background: var(--surface); color: var(--text); font-size: 16px; font-weight: 600; text-decoration: none; box-shadow: var(--lift), 0 0 0 1px rgba(29,58,87,.1), 0 3px 0 rgba(29,58,87,.16); }
 .toc a::before { content: counter(toc) ". "; color: var(--accent-text); }
 .toc a:hover { color: var(--accent-text); }
 
-.tutorial h3 { margin: 0; font: 700 22px/1.3 var(--voice); }
+.tutorial h3 { font: 700 22px/1.3 var(--voice); }
 .under p a, .under dd a { color: inherit; text-underline-offset: .2em; }
-.under code { background: rgba(253,246,236,.16); color: inherit; overflow-wrap: anywhere; }
+code { padding: 1px 6px; border-radius: var(--r-sm); background: rgba(253,246,236,.16); font: 600 .92em var(--voice); overflow-wrap: anywhere; }
 .under .lede + p { margin-top: 16px; max-width: 38em; }
 .part { margin-top: 112px; }
 
-.stone .mark { margin-top: 36px; }
-.photo { overflow: hidden; border-radius: var(--r); box-shadow: 0 0 0 1px rgba(0,0,0,.35), var(--drop); }
+/* Marking a building: the picture, and what to do beside it. */
+.mark { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 36px; }
+.ores { display: grid; gap: 18px; }
+.ores div { display: grid; grid-template-columns: var(--block) 1fr; gap: 0 18px; align-items: center; }
+.ores dt { grid-column: 2; font-weight: 700; font-size: 19px; align-self: end; line-height: 1.3; }
+.ores dd { grid-column: 2; color: #dcdadf; align-self: start; font-size: 16.5px; line-height: 1.5; }
+.ores .south { --ore: url(blocks/facing-south.png); } .ores .gold { --ore: url(blocks/marker-gold.png); } .ores .diamond { --ore: url(blocks/marker-diamond.png); } .ores .emerald { --ore: url(blocks/marker-emerald.png); }
+.ores div::before { content: ""; grid-row: 1 / 3; width: var(--block); height: var(--block); background: var(--ore) 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 3px rgba(0,0,0,.28), 0 6px 0 3px rgba(0,0,0,.3); }
+.photo { overflow: hidden; border-radius: var(--r); box-shadow: var(--frame); }
 .photo img { display: block; width: 100%; height: auto; }
-.tutorial .mark { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-.tutorial .mark .ores { margin-top: 0; }
 .note { margin: 40px 0 44px; max-width: 44em; padding: 14px 18px; border-left: 4px solid var(--accent-top); background: rgba(0,0,0,.24); }
 .plain { margin: 16px 0 0; padding-left: 1.4em; max-width: 42em; }
 .plain li { padding-left: .3em; margin-top: 10px; }
@@ -41,7 +46,7 @@
 .more { margin: 40px 0 56px; }
 
 @media (max-width: 1000px) {
-  .tutorial .mark { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .mark { grid-template-columns: minmax(0, 1fr); gap: 24px; }
 }
 @media (max-width: 640px) {
   .fixes { grid-template-columns: minmax(0, 1fr); }

@@ -69,6 +69,13 @@ The format is based on Keep a Changelog, and versions should match the release v
 - a big city going up is smoother: what has landed is no longer drawn again while something beside it falls
 - how a city goes up is one file, `src/shared/city.js`, for the Build tab and the landing page, which each had
   their own; the landing page's road tiles come from the app's table, was a second copy in `planner.js`
+- the code is about a sixth smaller, and makes the same pieces, cities, pictures and worlds: what nothing used is gone,
+  what was written twice is written once, and what only its own file uses is marked private
+- `catalog.json` no longer has each building's `origin`, which nothing read
+- the block-colour generator is `packaging/color_render_update.py`, was in `src/citygen/data/`, and no longer ships in
+  the app
+- the website's links to Minecraft Forum and Planet Minecraft are in its footer, were in the row along the top, and
+  its photos no longer push the page down as they load
 
 ## [2.1.0] - 2026-10-31
 

@@ -80,11 +80,14 @@ def make_set(name):
 
 
 def make_photos():
+    def picture(name):
+        return Image.open(ROOT / "docs" / "pics" / f"{name}.png").convert("RGB")
+
     for number in range(1, 5):
-        photo = Image.open(ROOT / "docs" / "pics" / f"ingame{number}.png").convert("RGB")
+        photo = picture(f"ingame{number}")
         save_webp(photo, f"ingame{number}.webp", PHOTOS, quality=88 if number == 1 else 84)
-    for name, picture in (("mark-one", "type1"), ("mark-three", "type2")):
-        photo = Image.open(ROOT / "docs" / "pics" / f"{picture}.png").convert("RGB")
+    for name, source in (("mark-one", "type1"), ("mark-three", "type2")):
+        photo = picture(source)
         save_webp(photo.resize((1400, round(1400 * photo.height / photo.width)), Image.LANCZOS), f"{name}.webp", PHOTOS, quality=80)
 
 
@@ -116,6 +119,16 @@ def block(rng, colours, weights, clumps):
         colour = rgba(rng.choice(colours))
         image.putpixel((x, y), colour)
         image.putpixel((x + 1, y), colour)
+    return image
+
+
+def edged(image, dark, light):
+    """A block lit from its top left: its first row and column ``light``, its last ``dark``."""
+    for i in range(16):
+        for pixel in ((i, 0), (0, i)):
+            image.putpixel(pixel, rgba(light))
+        for pixel in ((i, 15), (15, i)):
+            image.putpixel(pixel, rgba(dark))
     return image
 
 
@@ -157,13 +170,7 @@ def make_ground():
     grass.save(RENDERED / "ground-grass.png", optimize=True)
 
     for name, (colours, dark, light) in MARKERS.items():
-        image = block(rng, colours, [6, 4, 2], 6)
-        for i in range(16):
-            for pixel in ((i, 0), (0, i)):
-                image.putpixel(pixel, rgba(light))
-            for pixel in ((i, 15), (15, i)):
-                image.putpixel(pixel, rgba(dark))
-        image.save(BLOCKS / f"marker-{name}.png", optimize=True)
+        edged(block(rng, colours, [6, 4, 2], 6), dark, light).save(BLOCKS / f"marker-{name}.png", optimize=True)
 
 
 SOUTH = ["ece6dd", "e4ddd3", "f2ede5", "ddd5ca"], "b8aea0", "fcfaf6"   # quartz: its colours, dark edge, light edge
@@ -188,11 +195,7 @@ def make_south():
     for y in range(16):
         for x in range(16):
             image.putpixel((x, y), rgba(colours[rng.randrange(4)]))
-    for i in range(16):
-        for pixel in ((i, 0), (0, i)):
-            image.putpixel(pixel, rgba(light))
-        for pixel in ((i, 15), (15, i)):
-            image.putpixel(pixel, rgba(dark))
+    edged(image, dark, light)
     for row, line in enumerate(SOUTH_ARROW):
         for x, mark in enumerate(line):
             if mark != ".":
