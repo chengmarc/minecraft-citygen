@@ -6,7 +6,7 @@
   <a href="https://apps.microsoft.com/detail/9NPSMX3TB1T7"><img src="src/site/badges/microsoft-store.svg" height="50"></a>
   <img src="src/site/badges/mc.svg" height="50">
 
-  <h1>Minecraft CityGen - Modular City Generator</h1>
+  <h1>MC CityGen - Minecraft City Generator</h1>
 
   <img src="src/site/screenshots/1-promo.jpg">
 

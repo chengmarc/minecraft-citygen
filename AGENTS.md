@@ -39,9 +39,11 @@ In this order; the first two are the big ones.
    third, two pictures of a medieval city, for another style.
 3. **Links.** Update the Minecraft Forum and Planet Minecraft pages, and make citygen.chengmarc.com the website (home
    page) on the Microsoft Store listing and everywhere else that links to the app.
-4. **Repositioning.** No "Minecraft" in the product name, but the word must be in the short description and the site's
-   headers.
-5. **SEO.** The basics are done (2026-12-21, below); what depends on the name waits for the repositioning (4).
+4. **Repositioning.** Decided with the user on 2026-12-27. The name is "MC CityGen", never "Minecraft CityGen". On the
+   website and GitHub it's followed by what it is: "MC CityGen - Minecraft City Generator". The app, its Store listing
+   and the Store's images still say "MC" only: the Store has turned down submissions with the game's name
+   (`promo/listing/microsoft.md`), and a test keeps it out. Left to do: the forum pages, with to-do 3.
+5. **SEO.** The basics are done (2026-12-21, below), and the titles have the name and phrase of to-do 4.
 6. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
@@ -65,14 +67,11 @@ discussing direction over a fixed checklist.
   `src/site/screenshots/`), and structured data: `WebSite`, `SoftwareApplication` (free, Apache-2.0, download and Store
   links, author) and the author's `Person`.
 
-### Waiting for the repositioning (to-do 4)
-
-The product name is the strongest search signal, so title, `h1`, description, `og:site_name` and the structured data's
-`name` are left on "MC CityGen" until the new name is chosen. Things to weigh then:
+### The name (to-do 4)
 
 - "CityGen" alone collides with other procedural city generators (t-mw/citygen, Blender's Medieval CityGen, a commercial
-  Citygen); people search "Minecraft city generator", so that phrase must be in the description and the headers, as
-  to-do 4 says.
+  Citygen). "Minecraft City Generator" is what people search for, so every title has it after the name. The landing
+  page's `h1` and description don't have the phrase yet.
 - The edge over the competition is "a whole city from your own buildings": Arnis builds real-world cities, mods like
   Lost Cities fill worlds with ready-made ones, AI generators make single builds from prompts.
 - A "TheoTown Style Minecraft City Generator" appears on Minecraft Forum under the same thread number as this app's
