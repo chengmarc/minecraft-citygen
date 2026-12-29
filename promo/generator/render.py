@@ -33,7 +33,7 @@ ROOT = GENERATOR.parents[1]
 STORE = "promo/out/store"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
-# Every image is in every language, with captions.js's words, each in its own folder.
+# Every image is in every language, with captions.js's words, each in its own folder, and with the language in its name.
 LANGUAGES = ("en", "de", "es", "fr", "ja", "pt", "ru", "zh")
 SHOTS = ("promo", "styles", "houses", "landmarks")
 
@@ -44,13 +44,13 @@ SITE_SCREENSHOT = (1600, 900)
 # Partner Center's sizes: screenshots 1366 x 768 or larger, box art 2160 x 2160, poster art 1440 x 2160, tile 300 x 300.
 STORE_IMAGES = [
     *(
-        (f"{STORE}/{code}/screenshot-{number}-{shot}.png", f"shots.html#{code}.{shot}", 1366, 768, 2)
+        (f"{STORE}/{code}/screenshot-{number}-{code}.png", f"shots.html#{code}.{shot}", 1366, 768, 2)
         for code in LANGUAGES
         for number, shot in enumerate(SHOTS, 1)
     ),
-    *((f"{STORE}/{code}/box-art-2160.png", f"logo.html#{code}", 1080, 1080, 2) for code in LANGUAGES),
-    *((f"{STORE}/{code}/poster-art-1440x2160.png", f"logo.html#{code}", 720, 1080, 2) for code in LANGUAGES),
-    *((f"{STORE}/{code}/store-logo-300.png", f"logo.html#{code}.tile.300", 300, 300, 1) for code in LANGUAGES),
+    *((f"{STORE}/{code}/box-art-2160-{code}.png", f"logo.html#{code}", 1080, 1080, 2) for code in LANGUAGES),
+    *((f"{STORE}/{code}/poster-art-1440x2160-{code}.png", f"logo.html#{code}", 720, 1080, 2) for code in LANGUAGES),
+    *((f"{STORE}/{code}/store-logo-300-{code}.png", f"logo.html#{code}.tile.300", 300, 300, 1) for code in LANGUAGES),
 ]
 # GitHub's social preview: 1280 x 640, under 1 MB (MAX_BYTES). The portfolio tile: square, mostly seen as a small thumbnail.
 OTHER_IMAGES = [
@@ -144,7 +144,7 @@ def save_site_screenshots(english: Path, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
     for number, shot in enumerate(SHOTS, 1):
         file = folder / f"{number}-{shot}.jpg"
-        with Image.open(english / f"screenshot-{file.stem}.png") as image:
+        with Image.open(english / f"screenshot-{number}-en.png") as image:
             image.convert("RGB").resize(SITE_SCREENSHOT, Image.Resampling.LANCZOS).save(
                 file, quality=88, optimize=True, progressive=True)
         print(f"site/screenshots/{file.name}  {file.stat().st_size:,} bytes")

@@ -6,6 +6,10 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ## [Unreleased]
 
+### Changed
+
+- the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
+
 ## [2.2.0] - 2026-12-27
 
 ### Added

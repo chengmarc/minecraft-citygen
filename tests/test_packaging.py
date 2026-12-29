@@ -155,7 +155,9 @@ def test_the_store_listing_names_every_image():
     text = (LISTING / "microsoft.md").read_text(encoding="utf-8")
 
     for name, *_rest in render.STORE_IMAGES:
-        assert f"\n{name.rsplit('/', 1)[1]}\n" in text, name
+        code, file = name.split("/")[-2:]
+        assert file.endswith(f"-{code}.png"), name
+        assert f"\n{file.removesuffix(f'{code}.png')}<code>.png\n" in text, name
 
 
 def test_the_games_name_appears_only_in_the_disclaimer_the_trademark_credit_and_the_repos_address():
@@ -235,8 +237,8 @@ def test_the_site_has_every_english_screenshot_and_the_first_is_the_readmes_and_
     from PIL import Image
 
     render = load_render_script()
-    for number, shot in enumerate(render.SHOTS, 1):
-        Image.new("RGB", (2732, 1536)).save(tmp_path / f"screenshot-{number}-{shot}.png")
+    for number in range(1, len(render.SHOTS) + 1):
+        Image.new("RGB", (2732, 1536)).save(tmp_path / f"screenshot-{number}-en.png")
 
     render.save_site_screenshots(tmp_path, tmp_path / "site")
 
