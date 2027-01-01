@@ -11,18 +11,21 @@ account, are in [promo/social/](../social/README.md).
 | MC CityGen is     | One line at the end, with the website's address | The subject                                |
 | Over time         | A new post for each piece                       | One post per site, edited for each version |
 
+**Paused** by the user on 2027-01-01: nothing new is made or posted until they say so.
+
 ## Where each is posted
 
-Links only: the text and pictures of a piece aren't kept here. Status goes To post, Waiting (for a moderator), Posted. Upload a
+Links only: the text and pictures of a piece aren't kept here. Status goes To post, Waiting (for a moderator), Posted; or Paused. Upload a
 world without `players/`, `session.lock`, `level.dat_old` and `singleplayer_uuid` in `level.dat`: they hold the player's ID.
 
 | Piece                    | Language | Where                                                                                  | Account           | Status  | To do                                                                                              |
 | ------------------------ | -------- | -------------------------------------------------------------------------------------- | ----------------- | ------- | -------------------------------------------------------------------------------------------------- |
 | Very Small Medieval Town | English  | [Planet Minecraft](https://www.planetminecraft.com/project/very-small-medieval-town/)  | minecraft-citygen | Posted  |                                                                                                    |
 | Small Modern City        | English  | [Planet Minecraft](https://www.planetminecraft.com/project/small-modern-city-7054526/) | minecraft-citygen | Posted  |                                                                                                    |
-| Townhouse Neighbourhood  | 简体中文     | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html)                                     | mc-citygen        | To post | No rules are shown without signing in. A map posted there on 2026-12-10 was approved on 2026-12-19 |
-| Townhouse Neighbourhood  | 简体中文     | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/)                    | mc-citygen        | To post | Read the section's rules                                                                           |
-| Townhouse Neighbourhood  | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/)                        | minecraft-citygen | To post | Read the section's pinned rules                                                                    |
+| Townhouse Neighbourhood  | English  | [Planet Minecraft](https://www.planetminecraft.com/project/townhouse-neighbourhood/)   | minecraft-citygen | Posted  |                                                                                                    |
+| Townhouse Neighbourhood  | 简体中文     | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html)                                     | mc-citygen        | Paused  | No rules are shown without signing in. A map posted there on 2026-12-10 was approved on 2026-12-19 |
+| Townhouse Neighbourhood  | 简体中文     | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/)                    | mc-citygen        | Paused  | Read the section's rules                                                                           |
+| Townhouse Neighbourhood  | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/)                        | minecraft-citygen | Paused  | Read the section's pinned rules                                                                    |
 
 ## Other places
 
