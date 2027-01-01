@@ -1,17 +1,97 @@
 # Social presence
 
-Every place MC CityGen is posted, and the text to paste there. A new account, page or thread gets a row here.
+Every account, post and link of MC CityGen, in one place. Start here, and update the row whenever an account is registered
+or something is posted.
 
-| Where | Language | Address | Next |
+| To find                                                        | Look in                                 |
+| -------------------------------------------------------------- | --------------------------------------- |
+| Our website, code and Store listing, and where each is managed | [Our own pages](#our-own-pages)         |
+| Where we post, with which account, and what's left to do       | [Communities](#communities)             |
+| The text of a post                                             | [posts/](posts/), one file per language |
+| The signature for a forum                                      | [signatures.md](signatures.md)          |
+| Passwords and login emails                                     | The password manager, never here        |
+
+## Our own pages
+
+What every post and profile links to.
+
+| Where | Address | Managed in | To do |
 |---|---|---|---|
-| Website | all 8 | https://citygen.chengmarc.com | |
-| GitHub | English | https://github.com/chengmarc/minecraft-citygen | |
-| Microsoft Store | all 8 | https://apps.microsoft.com/detail/9NPSMX3TB1T7 | Website field: citygen.chengmarc.com |
-| Minecraft Forum | English | https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator | Signature; new name and text in the thread |
-| Planet Minecraft | English | https://www.planetminecraft.com/member/minecraft-citygen/ | Signature, if it has one; new name and text |
+| Website | https://citygen.chengmarc.com | [Cloudflare](https://dash.cloudflare.com/) | |
+| GitHub | https://github.com/chengmarc/minecraft-citygen | GitHub, as [chengmarc](https://github.com/chengmarc) | Social preview image |
+| Microsoft Store | https://apps.microsoft.com/detail/9NPSMX3TB1T7 | [Partner Center](https://partner.microsoft.com/dashboard) | |
 
-- **Signature:** [signatures.md](signatures.md), in each language.
-- **Name:** "MC CityGen - Minecraft City Generator", or the translated title in the signature.
-- **Link:** the website in the reader's language, so they see the city before they download.
-- **One thread per site.** Minecraft Forum and Planet Minecraft both count repeated posts as spam, and Planet Minecraft is
-  mainly in English. Other languages go on sites where their players are; read each site's rules first.
+## Communities
+
+One row per place we post: the account, the post and what's left to do. One place per language, plus Planet Minecraft.
+
+- **Where** links to the site, and to the post itself once it's posted.
+- **Account** is the username, linked to its profile. A "?" is for the user to fill in.
+- **Status** goes Choose (the site isn't decided), To register, Waiting (for an email, an exam or a moderator), To post, Posted;
+  or Skipped.
+- **Shows** is the version the post describes.
+
+| Language | Where | Account | Status | Shows | Text | To do |
+|---|---|---|---|---|---|---|
+| English | [Minecraft Forum](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator) | ? | Posted | before 2.2.0 | [en.md](posts/en.md) | Replace the title and text; signature |
+| English | [Minecraft Forum, in Mods](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/3232595-minecraft-citygen-procedural-city-generator) | ? | Posted | ? | [en.md](posts/en.md) | A second thread, beside the one in Tools: check what it says |
+| English | [Planet Minecraft](https://www.planetminecraft.com/member/minecraft-citygen/) | [minecraft-citygen](https://www.planetminecraft.com/member/minecraft-citygen/) | Posted | before 2.2.0 | [en.md](posts/en.md) | Replace the text; signature, if it has one |
+| 简体中文 | [MineBBS](https://www.minebbs.com/forums/software/) or [苦力怕论坛](https://klpbbs.com/forum-43-1.html) | | Choose | | [zh.md](posts/zh.md) | |
+| Español | | | Choose | | [es.md](posts/es.md) | Find a site |
+| 日本語 | [クラフターズコロニー](https://minecraft-mcworld.com/) | | To register | | [ja.md](posts/ja.md) | |
+| Deutsch | [Minecraft-Forum.de](https://www.minecraft-forum.de/) | | To register | | [de.md](posts/de.md) | |
+| Français | [Minecraft.fr](https://forum.minecraft.fr/) | | To register | | [fr.md](posts/fr.md) | |
+| Português | [Minecraft Brasil, on Discord](https://discord.com/servers/minecraft-brasil-870126035553902742) | | To register | | [pt.md](posts/pt.md) | |
+| Русский | [Minecraft RU, on Discord](https://discord.com/servers/minecraft-ru-855114187751424021) or [RuBukkit](https://rubukkit.org/) | | Choose | | [ru.md](posts/ru.md) | Discord would use the same account as Português |
+
+### Where each field is
+
+What each site lets us fill in, and what's there now. Recorded as each account is set up.
+
+**Planet Minecraft**, 2027-01-01
+
+| Field | What's there |
+|---|---|
+| Username | `minecraft-citygen` |
+| User photo | The app's icon |
+| User banner | The default screenshot |
+| Custom status | MC CityGen Showcase account |
+| Links and social media | citygen.chengmarc.com; the other fields are blank |
+| About page | BBCode: links to the website, both Minecraft Forum threads, Planet Minecraft, the Store and GitHub |
+| Post signature | The same BBCode. It isn't synced with the About page: change both |
+
+To do: replace both with the short signature. The old one links to the communities, and its Store and GitHub links go through
+Minecraft Forum's redirect (`/linkout?remoteUrl=`).
+
+### Registering an account
+
+1. **Username:** `minecraft-citygen`, like the repository. The brand in the profile and the posts is still MC CityGen.
+2. **Password manager:** save the site, username, email and password as "MC CityGen - *site*". This repository is public, so
+   none of the last two go in it.
+3. **Profile:** the website's address in that language, and the [signature](signatures.md) if the site has them.
+4. **Here:** fill in the account and the status.
+5. **Website:** once the post is up, add it to the footer and `sameAs` in `src/site/index.html`, the only place that lists
+   them all.
+
+### Posting
+
+- **Read the site's rules first**, on promoting your own project.
+- **One post per site.** Minecraft Forum and Planet Minecraft count repeated posts as spam. For a new version, edit the post and
+  reply to it.
+- **Text:** `posts/<language>.md`, in BBCode. Discord doesn't use BBCode: post the title, the first paragraphs, a picture
+  and the website's address.
+- **Links:** only to our own three pages, in posts, profiles and signatures: the website, the Store and GitHub. Never from one
+  community to another.
+- **Signature:** [signatures.md](signatures.md).
+
+### What's known about them, 2026-12-27
+
+- **简体中文:** both are busy, with posts from the same day, and have a software section. MineBBS had 297,446 members and has
+  an entry exam; 苦力怕论坛 had 2.37 million.
+- **日本語:** active the same day, but it has no section for tools: things are shared by uploading them to a category.
+- **Français:** calls itself the biggest French one; it didn't answer when checked. fr-minecraft.net works, but its sections for this
+  have been quiet since 2022.
+- **Português, Русский:** about 137,000 and 123,000 members by their own listing. No forum in Portuguese was found. RuBukkit
+  blocks automated reading, so open it to see if it's active.
+- **Deutsch:** blocks automated reading too.
+- **Español:** nothing good found: mcers.es announced it's closing, and 3DJuegos' forums are gone.

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- The banner of the forum signatures (../social/signatures.md): render.py loads this page at 700 x 120 into
+     src/site/badges/signature.png, whose address the signatures show it from. No words to translate, so every language
+     has the same one. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="brand.css">
+<style>
+  html, body { width: 700px; height: 120px; }
+  :root { --blur: 3px; }
+  .shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.15) 100%); }
+  .name { position: absolute; z-index: 1; left: 20px; top: 0; bottom: 0; display: flex; align-items: center; gap: 16px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
+  .name img { width: 84px; height: 84px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+  h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  p { margin: 8px 0 0; font: 600 17px/1 var(--text); color: rgba(255, 255, 255, 0.9); }
+  /* Larger than the banner, so it's cropped to its towers. */
+  .city { position: absolute; left: 352px; top: -14px; width: 400px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+</style>
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="shade"></div>
+  <div class="name">
+    <img src="../../src/shared/app-icon.svg" alt="">
+    <div><h1>MC <span class="brand">CityGen</span></h1><p>citygen.chengmarc.com</p></div>
+  </div>
+  <img class="city" src="../../src/site/photos/modern-city.png" alt="">
+</body>
+</html>
