@@ -5,7 +5,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="../shared/brand.css">
 <style>
   html, body { width: 1366px; height: 768px; }
   .shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.45) 32%, rgba(0, 0, 0, 0.1) 62%, rgba(0, 0, 0, 0.18) 100%); }
@@ -44,12 +44,12 @@
     <div class="backdrop"></div>
     <div class="shade"></div>
     <div class="caption">
-      <div class="app"><img src="../../src/shared/app-icon.svg" alt=""><span>MC CityGen<small>${words.tagline}</small></span></div>
+      <div class="app"><img src="../../../src/shared/app-icon.svg" alt=""><span>MC CityGen<small>${words.tagline}</small></span></div>
       <h1>${shot.title}</h1>
       <p>${shot.text}</p>
       <div class="facts">${words.facts.map(f => `<span>${f.replace("&", "&amp;")}</span>`).join("")}</div>
     </div>
-    <div class="window"><img src="../../build/windows/${language}/${name}.png" alt=""></div>`);
+    <div class="window"><img src="../../../build/windows/${language}/${name}.png" alt=""></div>`);
 </script>
 </body>
 </html>

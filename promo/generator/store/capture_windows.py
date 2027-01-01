@@ -4,7 +4,7 @@ The real page, in headless Edge, on a stand-in for the bridge: it's told the run
 replay_scenes.py makes, and shot. No window opens, and nothing but the words changes between languages. The one thing
 drawn is the Windows title bar, which a page doesn't have.
 
-render.py runs this before it lays out the screenshots.
+../render.py runs this before it lays out the screenshots.
 """
 
 from __future__ import annotations
@@ -12,18 +12,22 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import sys
 import threading
 import time
 import wsgiref.simple_server
 from pathlib import Path
 from urllib.parse import parse_qs
 
-import replay_scenes
-from replay_scenes import PICTURES, SCENES
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "content" / "cities"))
 
-from citygen.gui import form, server
+import replay_scenes   # noqa: E402  it also puts src/ on sys.path
+from replay_scenes import PICTURES, SCENES   # noqa: E402
 
-BUILD = Path(__file__).resolve().parents[2] / "build"
+from citygen.gui import form, server   # noqa: E402
+
+BUILD = ROOT / "build"
 WINDOWS = BUILD / "windows"
 EDGE_PROFILE = BUILD / "edge-capture"
 

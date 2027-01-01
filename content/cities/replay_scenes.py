@@ -4,8 +4,8 @@ Each runs Extract, the plan Build shows first, and its construction and render, 
 the screenshots only need the pictures. Like the app's launch, this clears appdata/ but for the exported worlds and the
 saved settings, so it refuses to run with the app open.
 
-render.py runs this for any city whose pictures are missing. Run it yourself after changing the pipeline or a city:
-python promo/generator/replay_scenes.py [name ...]
+promo/generator/render.py runs this for any city whose pictures are missing. Run it yourself after changing the pipeline or a city:
+python content/cities/replay_scenes.py [name ...]
 """
 
 from __future__ import annotations
@@ -30,9 +30,9 @@ from citygen.paths import (   # noqa: E402
 from citygen.settings import Area, SAMPLE_AREAS   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
 
-GENERATOR = Path(__file__).resolve().parent
-SCENES = GENERATOR / "scenes.json"
-PICTURES = GENERATOR.parents[1] / "build" / "scenes"
+CITIES = Path(__file__).resolve().parent
+SCENES = CITIES / "scenes.json"
+PICTURES = CITIES.parents[1] / "build" / "scenes"
 
 
 def _window_program(hwnd):

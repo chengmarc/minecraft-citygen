@@ -1,27 +1,33 @@
-"""Render every designed image of the app, by where it goes:
+"""Render every designed image of the app, by where it goes. Each folder beside this script has the pages for one place:
 
+  store/
     promo/out/store/<code>/              uploaded to Partner Center, one folder per language: the logos and the
                                          screenshots (../listing/microsoft.md says where each goes)
-    promo/out/social-preview.png         GitHub's social preview, uploaded in the repo's Settings -> Social preview
-    promo/out/portfolio.png              a square tile for the portfolio section of a job profile
-    src/site/app-icon.png, screenshots/  the icon and the English screenshots, smaller, for the README and the site,
+    src/site/embedded/                   app-icon.png and readme/: the icon and the English screenshots, smaller, for the README and the site,
                                          whose address any post can show them from
-    promo/out/signatures/                the forum signatures (../social/how-to-post.md), one per language, copied to
-    src/site/signatures/                 whose address every forum shows them from: never rename one
-    promo/out/posts/                     the forum posts' pictures (../social/sites/), 900 wide, copied to
-    src/site/posts/                      whose address the posts show them from: never rename one
+  github/
+    promo/out/social-preview.png         GitHub's social preview, uploaded in the repo's Settings -> Social preview
+  portfolio/
+    promo/out/portfolio.png              a square tile for the portfolio section of a job profile
+  forums/
+    promo/out/signatures/                the forum signatures (../how-to-post.md), one per language, copied to
+    src/site/embedded/signatures/        whose address every forum shows them from: never rename one
+    promo/out/posts/                     the forum posts' pictures (../sites/), 900 wide, copied to
+    src/site/embedded/posts/             whose address the posts show them from: never rename one
 
-They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html,
-post.html) from the app's
-own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
-first from the cities replay_scenes.py builds. Uses Microsoft Edge, which comes with Windows, in headless mode.
+shared/ has the look they have in common. They are drawn from the app's own files: its icon, its cities, and its window in
+each language, which store/capture_windows.py shoots first from the cities content/cities/replay_scenes.py builds. Uses
+Microsoft Edge, which comes with Windows, in headless mode.
 
 Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, so it's made again whenever
 it's needed, and never kept.
 
-Run from the repo root: python promo/generator/render.py
-With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile, the
-signatures, the posts' pictures and the site's icon, in a few seconds.
+Run from the repo root, for everything or for the places named:
+
+    python promo/generator/render.py
+    python promo/generator/render.py forums github
+
+Only store needs the app's window, and takes minutes; the others take seconds.
 """
 
 from __future__ import annotations
@@ -48,15 +54,15 @@ SHOTS = ("promo", "styles", "houses", "landmarks")
 SITE = ROOT / "src" / "site"
 SITE_SCREENSHOT = (1600, 900)
 
-# The forum posts' pictures. Those with words are drawn per language, by post.html, and named with it, for the languages
+# The forum posts' pictures. Those with words are drawn per language, by forums/post.html, and named with it, for the languages
 # that have the new post so far. The rest are crops of the site's own: the file, what's kept of it, and its width in the
 # post. The app's window is cropped out of each language's first Store screenshot.
 POST_LANGUAGES = ("en", "fr", "zh")
 POST_DRAWN = {"top": 420, "how": 400}   # each one's height
 POST_CROPS = {
-    "castle": ("photos/castle.webp", (480, 60, 1480, 824), 445),
-    "village": ("photos/village.webp", (560, 256, 1560, 1020), 445),
-    "street": ("photos/street.webp", (0, 130, 1920, 1080), 900),
+    "castle": ("assets/home-page/castle.webp", (480, 60, 1480, 824), 445),
+    "village": ("assets/home-page/village.webp", (560, 256, 1560, 1020), 445),
+    "street": ("assets/home-page/street.webp", (0, 130, 1920, 1080), 900),
 }
 POST_WINDOW = (498, 88, 1544, 812), 760   # in a screenshot of SITE_SCREENSHOT's size
 
@@ -64,22 +70,23 @@ POST_WINDOW = (498, 88, 1544, 812), 760   # in a screenshot of SITE_SCREENSHOT's
 # Partner Center's sizes: screenshots 1366 x 768 or larger, box art 2160 x 2160, poster art 1440 x 2160, tile 300 x 300.
 STORE_IMAGES = [
     *(
-        (f"{STORE}/{code}/screenshot-{number}-{code}.png", f"shots.html#{code}.{shot}", 1366, 768, 2)
+        (f"{STORE}/{code}/screenshot-{number}-{code}.png", f"store/shots.html#{code}.{shot}", 1366, 768, 2)
         for code in LANGUAGES
         for number, shot in enumerate(SHOTS, 1)
     ),
-    *((f"{STORE}/{code}/box-art-2160-{code}.png", f"logo.html#{code}", 1080, 1080, 2) for code in LANGUAGES),
-    *((f"{STORE}/{code}/poster-art-1440x2160-{code}.png", f"logo.html#{code}", 720, 1080, 2) for code in LANGUAGES),
-    *((f"{STORE}/{code}/store-logo-300-{code}.png", f"logo.html#{code}.tile.300", 300, 300, 1) for code in LANGUAGES),
+    *((f"{STORE}/{code}/box-art-2160-{code}.png", f"store/logo.html#{code}", 1080, 1080, 2) for code in LANGUAGES),
+    *((f"{STORE}/{code}/poster-art-1440x2160-{code}.png", f"store/logo.html#{code}", 720, 1080, 2) for code in LANGUAGES),
+    *((f"{STORE}/{code}/store-logo-300-{code}.png", f"store/logo.html#{code}.tile.300", 300, 300, 1) for code in LANGUAGES),
 ]
-# GitHub's social preview: 1280 x 640, under 1 MB (MAX_BYTES). The portfolio tile: square, mostly seen as a small thumbnail.
-OTHER_IMAGES = [
-    ("promo/out/social-preview.png", "social.html", 1280, 640, 1),
-    ("promo/out/portfolio.png", "portfolio.html", 1080, 1080, 1),
-    ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1),
-    *((f"{SIGNATURES}/signature-{code}.png", f"signature.html#{code}", 700, 160, 1) for code in LANGUAGES),
-]
-IMAGES = STORE_IMAGES + OTHER_IMAGES
+# Each place's images. GitHub's social preview: 1280 x 640, under 1 MB (MAX_BYTES). The portfolio tile: square, mostly seen as
+# a small thumbnail. The forums' also have the posts' pictures (save_post_pictures).
+PLACES = {
+    "store": [*STORE_IMAGES, ("src/site/embedded/app-icon.png", "store/logo.html#en.tile.180", 180, 180, 1)],
+    "github": [("promo/out/social-preview.png", "github/social.html", 1280, 640, 1)],
+    "portfolio": [("promo/out/portfolio.png", "portfolio/portfolio.html", 1080, 1080, 1)],
+    "forums": [(f"{SIGNATURES}/signature-{code}.png", f"forums/signature.html#{code}", 700, 160, 1) for code in LANGUAGES],
+}
+IMAGES = [image for images in PLACES.values() for image in images]
 # Most bytes a file may have, where a site limits it.
 MAX_BYTES = {"promo/out/social-preview.png": 1_000_000}
 
@@ -137,12 +144,15 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-store", action="store_true",
-                        help="only the social preview, the portfolio tile, the signatures, the posts' pictures and the site's icon")
-    no_store = parser.parse_args().no_store
+    parser.add_argument("places", nargs="*", metavar="place", help=f"only these: {', '.join(PLACES)}")
+    places = parser.parse_args().places or list(PLACES)
+    unknown = [place for place in places if place not in PLACES]
+    if unknown:
+        parser.error(f"no place called {', '.join(unknown)}: choose from {', '.join(PLACES)}")
 
     edge = find_edge()
-    if not no_store:
+    if "store" in places:
+        sys.path.insert(0, str(GENERATOR / "store"))
         from capture_windows import capture   # it needs the citygen package, which nothing else here does
 
         capture(edge, LANGUAGES)
@@ -151,16 +161,19 @@ def main() -> None:
             for old in folder.glob("*.png"):
                 old.unlink()
 
-    for image in OTHER_IMAGES if no_store else IMAGES:
-        render(edge, *image)
-    for code in LANGUAGES:
-        name = f"signature-{code}.png"
-        (SITE / "signatures").mkdir(exist_ok=True)
-        shutil.copyfile(ROOT / SIGNATURES / name, SITE / "signatures" / name)
+    for place in PLACES:   # in this order: the forums' pictures use the Store's screenshots
+        if place in places:
+            for image in PLACES[place]:
+                render(edge, *image)
 
-    if not no_store:
-        save_site_screenshots(ROOT / STORE / "en", SITE / "screenshots")
-    save_post_pictures(edge, ROOT / POSTS, SITE / "posts")
+    if "store" in places:
+        save_site_screenshots(ROOT / STORE / "en", SITE / "embedded" / "readme")
+    if "forums" in places:
+        (SITE / "embedded" / "signatures").mkdir(exist_ok=True)
+        for code in LANGUAGES:
+            name = f"signature-{code}.png"
+            shutil.copyfile(ROOT / SIGNATURES / name, SITE / "embedded" / "signatures" / name)
+        save_post_pictures(edge, ROOT / POSTS, SITE / "embedded" / "posts")
 
 
 def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
@@ -176,14 +189,14 @@ def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
     for code in POST_LANGUAGES:
         for name, height in POST_DRAWN.items():
             drawn = f"{POSTS}/{name}-{code}.png"
-            render(edge, drawn, f"post.html#{code}.{name}", 900, height, 1)
+            render(edge, drawn, f"forums/post.html#{code}.{name}", 900, height, 1)
             with Image.open(ROOT / drawn) as image:
                 save(image, f"{name}-{code}")
             (ROOT / drawn).unlink()
     crops = [(name, SITE / file, box, width, 1) for name, (file, box, width) in POST_CROPS.items()]
     for code in POST_LANGUAGES:
         # English's is kept in the site. Another's is only there once the Store's images have been made.
-        file = SITE / "screenshots" / "1-promo.jpg" if code == "en" else ROOT / STORE / code / f"screenshot-1-{code}.png"
+        file = SITE / "embedded" / "readme" / "1-promo.jpg" if code == "en" else ROOT / STORE / code / f"screenshot-1-{code}.png"
         if file.is_file():
             with Image.open(file) as image:
                 crops.append((f"app-{code}", file, *POST_WINDOW, image.width / SITE_SCREENSHOT[0]))
@@ -203,7 +216,7 @@ def save_site_screenshots(english: Path, folder: Path) -> None:
         with Image.open(english / f"screenshot-{number}-en.png") as image:
             image.convert("RGB").resize(SITE_SCREENSHOT, Image.Resampling.LANCZOS).save(
                 file, quality=88, optimize=True, progressive=True)
-        print(f"site/screenshots/{file.name}  {file.stat().st_size:,} bytes")
+        print(f"src/site/embedded/readme/{file.name}  {file.stat().st_size:,} bytes")
 
 
 if __name__ == "__main__":

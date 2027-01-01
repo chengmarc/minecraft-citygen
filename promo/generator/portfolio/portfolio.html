@@ -3,11 +3,11 @@
      promo/out/portfolio.png. It's mostly seen as a thumbnail about 1.5 cm wide, four to a row, so the city fills the square
      and only the name, at the top, has to read at that size; the tag under it is for when the tile is opened.
      The same layout on every repo's tile, so they read as a set. The backdrop and the city are
-     base.png and src/site/photos/modern-city.png, as on the social preview (social.html). -->
+     base.png and modern-city.png in ../shared/, as on the social preview (../github/social.html). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="../shared/brand.css">
 <style>
   html, body { width: 1080px; height: 1080px; }
   :root { --blur: 5px; }
@@ -27,9 +27,9 @@
 <body>
   <div class="backdrop"></div>
   <div class="shade"></div>
-  <img class="city" src="../../src/site/photos/modern-city.png" alt="">
+  <img class="city" src="../shared/modern-city.png" alt="">
   <div class="label">
-    <img src="../../src/shared/app-icon.svg" alt="">
+    <img src="../../../src/shared/app-icon.svg" alt="">
     <span><b>MC <span class="brand">CityGen</span></b><small>Minecraft city generator</small></span>
   </div>
 <script>

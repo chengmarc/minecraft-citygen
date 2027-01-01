@@ -39,7 +39,7 @@ The [site's](https://klpbbs.com/thread-65605-1-1.html) and [软件资源's](http
 ```
 
 ```text
-[align=center][url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/site/posts/top-zh.jpg[/img][/url][/align]
+[align=center][url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/embedded/posts/top-zh.jpg[/img][/url][/align]
 
 MC CityGen 是一个 Windows 上的城市生成器。它读取存档里已有的建筑，生成路网，再把这些建筑摆到街道两边，输出一座完整的城市。建筑可以是自己建的，也可以用软件自带的。
 
@@ -52,11 +52,11 @@ MC CityGen 是一个 Windows 上的城市生成器。它读取存档里已有的
 [tr][td]联网[/td][td]不需要，也不用注册账号[/td][/tr]
 [/table]
 
-[align=center][url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url][/align]
+[align=center][url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/embedded/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/embedded/badges/microsoft-store.png[/img][/url][/align]
 
 [size=5][b]工作流程[/b][/size]
 
-[align=center][img]https://citygen.chengmarc.com/site/posts/how-zh.jpg[/img][/align]
+[align=center][img]https://citygen.chengmarc.com/embedded/posts/how-zh.jpg[/img][/align]
 
 [list=1]
 [*][b]标记：[/b]在存档里给每栋建筑放上金块、钻石块和绿宝石块，分别表示起点、终点和地面高度
@@ -68,20 +68,20 @@ MC CityGen 是一个 Windows 上的城市生成器。它读取存档里已有的
 
 软件自带一个示例存档，里面有现代和中世纪两套建筑，区域也已经选好。第一次用可以直接点“提取”，再点“建造”，不需要先做标记。下面是中世纪这套生成的城市：
 
-[align=center][img]https://citygen.chengmarc.com/site/posts/castle.jpg[/img]
-[img]https://citygen.chengmarc.com/site/posts/village.jpg[/img][/align]
+[align=center][img]https://citygen.chengmarc.com/embedded/posts/castle.jpg[/img]
+[img]https://citygen.chengmarc.com/embedded/posts/village.jpg[/img][/align]
 
 [size=5][b]预览和参数[/b][/size]
 
 每次点“预览”都会换一种布局。可以调整的有城市规模（五档）、路网密度、主干道和街道的间距、弯道和丁字路口的多少，以及各类建筑的比例。
 
-[align=center][img]https://citygen.chengmarc.com/site/posts/app-zh.jpg[/img][/align]
+[align=center][img]https://citygen.chengmarc.com/embedded/posts/app-zh.jpg[/img][/align]
 
 [size=5][b]输出[/b][/size]
 
 生成的存档可以直接进游戏。需要放进已有存档的话，用 WorldEdit 导入 .schem 文件。标记用的方块会自动清除。
 
-[align=center][img]https://citygen.chengmarc.com/site/posts/street.jpg[/img][/align]
+[align=center][img]https://citygen.chengmarc.com/embedded/posts/street.jpg[/img][/align]
 
 [size=5][b]标记自己的建筑[/b][/size]
 
@@ -97,7 +97,7 @@ MC CityGen 是一个 Windows 上的城市生成器。它读取存档里已有的
 
 [size=5][b]下载[/b][/size]
 
-[align=center][url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url][/align]
+[align=center][url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/embedded/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/embedded/badges/microsoft-store.png[/img][/url][/align]
 
 GitHub：[url]https://github.com/chengmarc/minecraft-citygen/releases/latest[/url]
 微软商店：[url]https://apps.microsoft.com/detail/9NPSMX3TB1T7[/url]

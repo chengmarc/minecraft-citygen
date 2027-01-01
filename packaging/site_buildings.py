@@ -1,16 +1,16 @@
-"""Make what the landing page (src/site/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/rendered/:
+"""Make what the landing page (src/site/index.html, citygen.chengmarc.com) shows but nobody draws, in src/site/assets/city-planner/:
 
-    city-<set>.json, sprites-<set>.webp   each building set as src/site/planner.js and site.js use it: the pieces'
+    city-<set>.json, sprites-<set>.webp   each building set as the page's city-planner.js and home-page.js use it: the pieces'
                                           sizes and heights, and a sprite of every piece in its four turns
 
-and, in a folder a run leaves standing, src/site/blocks/: the blocks the page teaches with, marker-*.png and
+and, in a folder a run leaves standing, src/site/assets/blocks/: the blocks the page teaches with, marker-*.png and
 facing-south.png.
 
-They come from the app's own pipeline, run on the cities in scenes.json, so the page shows the pieces the app has.
+They come from the app's own pipeline, run on the cities in content/cities/scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
 after changing the sample world, the block colours or the isometric renderer:
 
-    python promo/generator/landing_page.py
+    python packaging/site_buildings.py
 
 It takes about a minute. Like replay_scenes.py it clears appdata/, so it refuses to run with the app open.
 """
@@ -20,25 +20,28 @@ from __future__ import annotations
 import json
 import random
 import shutil
+import sys
 from pathlib import Path
 
 from PIL import Image
 
-import replay_scenes   # it also puts src/ on sys.path
-from citygen import paths
-from citygen.core.city_scene import pack, piece_pictures
-from citygen.core.road_network import iter_tile_catalogue
-from citygen.core.road_pieces import load_road_pieces
-from citygen.gui import files
-from citygen.tools.catalog import read_catalog
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "content" / "cities"))
 
-ROOT = Path(__file__).resolve().parents[2]
-RENDERED = ROOT / "src" / "site" / "rendered"
-BLOCKS = ROOT / "src" / "site" / "blocks"
+import replay_scenes   # noqa: E402  it also puts src/ on sys.path
+from citygen import paths   # noqa: E402
+from citygen.core.city_scene import pack, piece_pictures   # noqa: E402
+from citygen.core.road_network import iter_tile_catalogue   # noqa: E402
+from citygen.core.road_pieces import load_road_pieces   # noqa: E402
+from citygen.gui import files   # noqa: E402
+from citygen.tools.catalog import read_catalog   # noqa: E402
+
+PLANNER = ROOT / "src" / "site" / "assets" / "city-planner"
+BLOCKS = ROOT / "src" / "site" / "assets" / "blocks"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
 
 
-def save_webp(image, name, folder=RENDERED, **options):
+def save_webp(image, name, folder=PLANNER, **options):
     image.save(folder / name, "WEBP", method=6, **options)
 
 
@@ -69,7 +72,7 @@ def make_set(name):
                          entry.get("stack")] for number, entry in catalog.items()},
         "spr": places,
     }
-    (RENDERED / f"city-{name}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8",
+    (PLANNER / f"city-{name}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8",
                                                 newline="\n")
 
 
@@ -152,8 +155,8 @@ def main():
     if replay_scenes.app_is_open():
         raise SystemExit(f"Close {paths.APP_NAME} first: rebuilding the cities clears appdata/ underneath it.")
     scenes = json.loads(replay_scenes.SCENES.read_text(encoding="utf-8"))
-    shutil.rmtree(RENDERED, ignore_errors=True)
-    RENDERED.mkdir(parents=True)
+    shutil.rmtree(PLANNER, ignore_errors=True)
+    PLANNER.mkdir(parents=True)
     for name, scene in SETS.items():
         replay_scenes.replay(scene, scenes[scene])
         make_set(name)
@@ -162,7 +165,7 @@ def main():
     BLOCKS.mkdir(exist_ok=True)
     make_markers()
     make_south()
-    for path in sorted(RENDERED.iterdir()):
+    for path in sorted(PLANNER.iterdir()):
         print(f"{path.relative_to(ROOT).as_posix()}  {path.stat().st_size:,} bytes")
 
 

@@ -38,7 +38,7 @@ yet.
 ```
 
 ```text
-[CENTER][URL=https://citygen.chengmarc.com/fr/][IMG]https://citygen.chengmarc.com/site/posts/top-fr.jpg[/IMG][/URL][/CENTER]
+[CENTER][URL=https://citygen.chengmarc.com/fr/][IMG]https://citygen.chengmarc.com/embedded/posts/top-fr.jpg[/IMG][/URL][/CENTER]
 
 MC CityGen est un générateur modulaire de villes pour Windows. Il lit les bâtiments présents dans un de vos mondes, trace un réseau de rues et place ces bâtiments le long des rues pour former une ville entière. Vous pouvez utiliser vos propres constructions ou celles fournies avec le logiciel.
 
@@ -51,11 +51,11 @@ MC CityGen est un générateur modulaire de villes pour Windows. Il lit les bât
 [TR][TD][B]Connexion[/B][/TD][TD]Aucune, et pas de compte à créer[/TD][/TR]
 [/TABLE]
 
-[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/site/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/IMG][/URL][/CENTER]
+[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/embedded/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/embedded/badges/microsoft-store.png[/IMG][/URL][/CENTER]
 
 [HEADING=2]Fonctionnement[/HEADING]
 
-[CENTER][IMG]https://citygen.chengmarc.com/site/posts/how-fr.jpg[/IMG][/CENTER]
+[CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/how-fr.jpg[/IMG][/CENTER]
 
 [LIST=1]
 [*][B]Marquer :[/B] dans votre monde, posez un bloc d’or, un bloc de diamant et un bloc d’émeraude sur chaque bâtiment. Ils indiquent le début, la fin et le niveau du sol.
@@ -67,19 +67,19 @@ MC CityGen est un générateur modulaire de villes pour Windows. Il lit les bât
 
 Un monde d’exemple est inclus, avec un set moderne et un set médiéval, et ses zones sont déjà choisies. Pour un premier essai, il suffit de cliquer sur « Extraire » puis sur « Construire », sans rien marquer. Voici une ville faite avec le set médiéval :
 
-[CENTER][IMG]https://citygen.chengmarc.com/site/posts/castle.jpg[/IMG] [IMG]https://citygen.chengmarc.com/site/posts/village.jpg[/IMG][/CENTER]
+[CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/castle.jpg[/IMG] [IMG]https://citygen.chengmarc.com/embedded/posts/village.jpg[/IMG][/CENTER]
 
 [HEADING=2]Aperçu et réglages[/HEADING]
 
 Chaque clic sur « Aperçu » propose un autre plan. Vous pouvez régler la taille de la ville (cinq niveaux), la densité des rues, l’espacement des avenues et des rues, la fréquence des virages et des carrefours en T, et la proportion de chaque type de bâtiment.
 
-[CENTER][IMG]https://citygen.chengmarc.com/site/posts/app-fr.jpg[/IMG][/CENTER]
+[CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/app-fr.jpg[/IMG][/CENTER]
 
 [HEADING=2]Résultat[/HEADING]
 
 Le monde généré s’ouvre directement dans le jeu. Pour placer la ville dans un monde existant, importez le fichier .schem avec WorldEdit. Les blocs de repère sont retirés automatiquement.
 
-[CENTER][IMG]https://citygen.chengmarc.com/site/posts/street.jpg[/IMG][/CENTER]
+[CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/street.jpg[/IMG][/CENTER]
 
 [HEADING=2]Marquer ses propres bâtiments[/HEADING]
 
@@ -95,7 +95,7 @@ Tutoriel complet, avec images : [URL]https://citygen.chengmarc.com/fr/tutorial/[
 
 [HEADING=2]Téléchargement[/HEADING]
 
-[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/site/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/IMG][/URL][/CENTER]
+[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/embedded/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/embedded/badges/microsoft-store.png[/IMG][/URL][/CENTER]
 
 GitHub : [URL]https://github.com/chengmarc/minecraft-citygen/releases/latest[/URL]
 Microsoft Store : [URL]https://apps.microsoft.com/detail/9NPSMX3TB1T7[/URL]

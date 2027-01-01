@@ -1,14 +1,14 @@
 <!doctype html>
-<!-- The two drawn pictures of the forum posts (../social/sites/), copied to src/site/posts/: the header, and how it works. The rest of a post's
+<!-- The two drawn pictures of the forum posts (../../sites/), copied to src/site/embedded/posts/: the header, and how it works. The rest of a post's
      pictures are the site's photos and screenshots as they are. Loaded once per picture, named by the hash: en.top at
      900 x 420, en.how at 900 x 400. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="../shared/brand.css">
 <style>
   html, body { width: 900px; height: 100vh; }
-  .photo { position: absolute; inset: 0; background: url(../../src/site/photos/skyline.webp) 50% 46% / cover no-repeat; }
+  .photo { position: absolute; inset: 0; background: url(../../../src/site/assets/home-page/skyline.webp) 50% 46% / cover no-repeat; }
   .top .shade { background: linear-gradient(0deg, rgba(10, 14, 18, 0.88) 0, rgba(10, 14, 18, 0.7) 96px, rgba(10, 14, 18, 0) 190px); }
   .bar { position: absolute; left: 32px; bottom: 24px; display: flex; align-items: center; gap: 18px; }
   .bar img { width: 84px; height: 84px; }
@@ -19,7 +19,7 @@
   .how { background: linear-gradient(180deg, #b9dcfa, #e6f3fe); color: #17324a; }
   .step { position: absolute; top: 26px; display: flex; align-items: center; gap: 10px; font: 700 21px/1 var(--text); }
   .step i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #3f8f1d; color: #fff; font-style: normal; font-size: 18px; }
-  .piece { position: absolute; background-image: url(../../src/site/rendered/sprites-modern.webp); filter: drop-shadow(0 5px 5px rgba(23, 50, 74, 0.28)); }
+  .piece { position: absolute; background-image: url(../../../src/site/assets/city-planner/sprites-modern.webp); filter: drop-shadow(0 5px 5px rgba(23, 50, 74, 0.28)); }
   .blocks { position: absolute; left: 34px; bottom: 26px; display: flex; gap: 20px; font: 600 15px/1 var(--text); }
   .blocks span { display: flex; align-items: center; gap: 7px; }
   .blocks img { width: 26px; height: 26px; image-rendering: pixelated; }
@@ -38,18 +38,18 @@
   const words = WORDS[language];
   document.documentElement.lang = language;
   document.body.className = name;
-  // A building's sprite, by its place on the sheet (rendered/city-modern.json).
+  // A building's sprite, by its place on the sheet (assets/city-planner/city-modern.json).
   const piece = ([x, y, w, h], left, top) => `<div class="piece" style="left: ${left}px; top: ${top}px; width: ${w}px; height: ${h}px; background-position: -${x}px -${y}px; zoom: 0.7"></div>`;
   const step = (n, left) => `<div class="step" style="left: ${left}px"><i>${n}</i>${words.steps[n - 1]}</div>`;
   document.body.innerHTML = name === "top"
     ? `<div class="photo"></div><div class="shade"></div>
-       <div class="bar"><img src="../../src/shared/app-icon.svg" alt=""><div><b>MC <span class="brand">CityGen</span></b><span class="what">${words.what}</span></div></div>`
+       <div class="bar"><img src="../../../src/shared/app-icon.svg" alt=""><div><b>MC <span class="brand">CityGen</span></b><span class="what">${words.what}</span></div></div>`
     : `<div class="shade how">${step(1, 34)}${step(2, 430)}
        ${piece([1329, 1225, 130, 153], 66, 122)}${piece([1163, 680, 182, 185], 232, 100)}
        ${piece([934, 877, 180, 169], 46, 300)}${piece([1546, 1685, 104, 137], 272, 318)}
-       <div class="blocks">${["gold", "diamond", "emerald"].map((b, i) => `<span><img src="../../src/site/blocks/marker-${b}.png" alt="">${words.blocks[i]}</span>`).join("")}</div>
+       <div class="blocks">${["gold", "diamond", "emerald"].map((b, i) => `<span><img src="../../../src/site/assets/blocks/marker-${b}.png" alt="">${words.blocks[i]}</span>`).join("")}</div>
        <svg class="arrow" viewBox="0 0 84 64"><path d="M0 20h44V0l40 32-40 32V44H0z"/></svg>
-       <img class="city" src="../../src/site/photos/modern-city.png" alt=""></div>`;
+       <img class="city" src="../shared/modern-city.png" alt=""></div>`;
 </script>
 </body>
 </html>

@@ -47,6 +47,6 @@ The form, in its order:
 | 捐赠链接 | Blank |
 | Additional information URL | https://citygen.chengmarc.com/zh-CN/ |
 | Alternative support URL | Blank, so questions go in the thread |
-| Icon | `src/site/app-icon.png` |
+| Icon | `src/site/embedded/app-icon.png` |
 
 The description isn't here yet: copy it from the page once it's public.

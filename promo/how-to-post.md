@@ -10,7 +10,7 @@ Registering, posting and updating. What's particular to one site is in its file 
    last two never go in it.
 3. **Profile:** the app's icon, the website's address in that language, and the [signature](#signatures).
 4. **Here:** a file in `sites/`, named `<language>-<site>.md`, with the same sections as the others, and a row in
-   [pages-and-posts.md](pages-and-posts.md) or [content.md](content.md) for what's posted.
+   [pages-and-posts.md](pages-and-posts.md) or [maps-and-videos.md](../content/maps-and-videos.md) for what's posted.
 
 ## Posting about the tool
 
@@ -39,10 +39,10 @@ Registering, posting and updating. What's particular to one site is in its file 
 
 ## Pictures
 
-Posts show them from the website, in `src/site/posts/` and `src/site/signatures/`. **Never rename or delete one:** live posts load
+Posts show them from the website, in `src/site/embedded/posts/` and `src/site/embedded/signatures/`. **Never rename or delete one:** live posts load
 it from that address. Replacing one changes every post that shows it.
 
-To change one, edit `promo/generator/post.html` or `signature.html`, run `python promo/generator/render.py --no-store`, and push
+To change one, edit `post.html` or `signature.html` in `promo/generator/forums/`, run `python promo/generator/render.py forums`, and push
 to main.
 
 ## Signatures
@@ -53,19 +53,19 @@ addresses; where it allows no image, the page's only.
 **English**
 
 ```
-[url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/site/signatures/signature-en.png[/img][/url]
+[url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/embedded/signatures/signature-en.png[/img][/url]
 ```
 
 **简体中文**
 
 ```
-[url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/site/signatures/signature-zh.png[/img][/url]
+[url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/embedded/signatures/signature-zh.png[/img][/url]
 ```
 
 **Français**
 
 ```
-[url=https://citygen.chengmarc.com/fr/][img]https://citygen.chengmarc.com/site/signatures/signature-fr.png[/img][/url]
+[url=https://citygen.chengmarc.com/fr/][img]https://citygen.chengmarc.com/embedded/signatures/signature-fr.png[/img][/url]
 ```
 
 There are images for de, es, ja, pt and ru too, not in use.
