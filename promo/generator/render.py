@@ -6,9 +6,9 @@
     promo/out/portfolio.png              a square tile for the portfolio section of a job profile
     src/site/app-icon.png, screenshots/  the icon and the English screenshots, smaller, for the README and the site,
                                          whose address any post can show them from
-    promo/out/signatures/                the forum signatures (../social/signatures.md), one per language, copied to
+    promo/out/signatures/                the forum signatures (../social/guide.md), one per language, copied to
     src/site/signatures/                 whose address every forum shows them from: never rename one
-    promo/out/posts/                     the forum posts' pictures (../social/posts/), 900 wide, copied to
+    promo/out/posts/                     the forum posts' pictures (../social/sites/), 900 wide, copied to
     src/site/posts/                      whose address the posts show them from: never rename one
 
 They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html,

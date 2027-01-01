@@ -1,15 +1,34 @@
-# 简体中文 - MineBBS
+# MineBBS
 
-## Title
+简体中文. Runs on XenForo, with its BBCode.
+
+## Account
+
+`mc-citygen`: names can't have "minecraft" in them. The entry exam is passed.
+
+## Rules
+
+[Its rules](https://www.minebbs.com/help/content/), read on 2027-01-01:
+
+- Software goes in the resource center (资源中心), which makes the discussion thread itself, not in a forum post.
+- The title is "name - short description".
+- A resource's files can be 30 MB at most; bigger ones are external links.
+
+## On a new version
+
+1. Version number in the form.
+2. Anything in the description that changed.
+
+## Post
+
+[The resource](https://www.minebbs.com/resources/mc-citygen-minecraft.19632/), in
+[软件资源 / 实用软件](https://www.minebbs.com/resources/categories/14/)
 
 ```text
 MC CityGen - 模块化 Minecraft 城市生成器
 ```
 
-## Fields
-
-Its rules want software in the resource center (资源中心), which makes the discussion thread itself. Ours goes in
-[软件资源 / 实用软件](https://www.minebbs.com/resources/categories/14/). In the form's order, as seen on 2027-01-01:
+The form, in its order:
 
 | Field | What goes there |
 |---|---|
@@ -30,6 +49,4 @@ Its rules want software in the resource center (资源中心), which makes the d
 | Alternative support URL | Blank, so questions go in the thread |
 | Icon | `src/site/app-icon.png` |
 
-## Post
-
-Blank for now: what was posted on MineBBS goes here.
+The description isn't here yet: copy it from the page once it's public.

@@ -1,14 +1,42 @@
-# 简体中文 - 苦力怕论坛
+# 苦力怕论坛
 
-Discuz's BBCode, which has no headings of its own. In 软件资源, as 辅助软件. Fill in the virus scan's link before posting.
+简体中文. Runs on Discuz, whose BBCode has no headings of its own.
 
-## Title
+## Account
+
+| Field | What goes there |
+|---|---|
+| 用户名 | `mc-citygen` |
+| 代表作 | MC CityGen |
+| 个人签名 | The [Chinese signature](../guide.md#signatures), or a text link: its editor has buttons for bold, color and links, none for images |
+| 时区 | The user's own |
+| 团队认证 | Applied for. Its code, `KLP-4D10FB5B`, is in the GitHub repo's description until it's through |
+
+## Rules
+
+The [site's](https://klpbbs.com/thread-65605-1-1.html) and [软件资源's](https://klpbbs.com/thread-92493-1-1.html), read on 2027-01-01:
+
+- Say what AI made or helped with.
+- A virus scan link, as the installer isn't built by CI.
+- A download that needs no sign-up.
+- A title like `[MC version] name (version) —— what it does`.
+- Say it's original.
+
+[JE地图](https://klpbbs.com/forum-139-1.html) shows no rules without signing in. A map posted there on 2026-12-10 was approved on
+2026-12-19.
+
+## On a new version
+
+1. Version in the title and the table.
+2. The [virus scan](../guide.md#on-a-new-version)'s link.
+
+## Post
+
+[The thread](https://klpbbs.com/thread-176757-1-1.html), in 软件资源, as 辅助软件
 
 ```text
 [Java 26.1.2+] MC CityGen (2.2.0) —— 模块化 Minecraft 城市生成器
 ```
-
-## Post
 
 ```text
 [align=center][url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/site/posts/top-zh.jpg[/img][/url][/align]
@@ -75,7 +103,7 @@ GitHub：[url]https://github.com/chengmarc/minecraft-citygen/releases/latest[/ur
 微软商店：[url]https://apps.microsoft.com/detail/9NPSMX3TB1T7[/url]
 源代码：[url]https://github.com/chengmarc/minecraft-citygen[/url]
 官网：[url]https://citygen.chengmarc.com/zh-CN/[/url]
-查毒报告：【VirusTotal 链接】
+查毒报告：[url]https://www.virustotal.com/gui/file/c66e8f90dc9065057de393f128dee2db1b72b5e52b709db6e56b8fc0f61d135c[/url]
 
 [size=5][b]说明[/b][/size]
 

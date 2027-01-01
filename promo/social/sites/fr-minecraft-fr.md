@@ -1,24 +1,41 @@
-# Français - Minecraft.fr
+# Minecraft.fr
 
-XenForo's BBCode. In [Outils et Logiciels](https://minecraft.fr/forum/forums/outils-et-logiciels.276/), whose titles start with
-the kind of tool. Its [rules](https://minecraft.fr/forum/threads/85296/), read on 2027-01-01; a post that misses one is
-closed, then deleted:
+Français. The forum is at minecraft.fr/forum, was forum.minecraft.fr, and runs on XenForo, with its BBCode. Its threads block
+automated reading.
+
+## Account
+
+| Field | What's there |
+|---|---|
+| Username | `minecraft-citygen` |
+| Signature | Blank: its spam filter turned down the [French one](../guide.md#signatures) on the new account. Try again once the thread is public |
+
+## Rules
+
+[Outils et Logiciels](https://minecraft.fr/forum/forums/outils-et-logiciels.276/) has its
+[own](https://minecraft.fr/forum/threads/85296/), read on 2027-01-01. A post that misses one is closed, then deleted:
 
 - **Title:** `[Type] Subject - Name (Platform)`, the type being Web, Logiciel, WIP or Portable.
 - **Post:** screenshots, a download link, each feature in detail, and a link to a virus scan of the file.
 - **Changelog:** at the bottom, kept up to date with each version.
 - **No poll.**
 
-The scan's address is the installer's SHA-256, so it changes with every version, and works once that installer has been
-uploaded to VirusTotal.
+[Maps](https://minecraft.fr/forum/forums/maps.8/) takes cities, and gets about one new map a month. Its pinned rules aren't read
+yet.
 
-## Title
+## On a new version
+
+1. Version in the table.
+2. The [virus scan](../guide.md#on-a-new-version)'s link.
+3. An entry in the changelog at the bottom.
+
+## Post
+
+[The thread](https://minecraft.fr/forum/threads/278296/)
 
 ```text
 [Logiciel] Map - MC CityGen, générateur modulaire de villes (Windows)
 ```
-
-## Post
 
 ```text
 [CENTER][URL=https://citygen.chengmarc.com/fr/][IMG]https://citygen.chengmarc.com/site/posts/top-fr.jpg[/IMG][/URL][/CENTER]

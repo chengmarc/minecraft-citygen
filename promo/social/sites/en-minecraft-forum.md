@@ -1,12 +1,32 @@
-# English - Minecraft Forum, in Tools
+# Minecraft Forum
 
-## Title
+English. Blocks automated reading.
+
+## Account
+
+| Field | What's there |
+|---|---|
+| Username | `minecraft_citygen` |
+| Avatar | The app's icon |
+| Contact methods: website URL | https://citygen.chengmarc.com |
+| Signature | To do: the [English one](../guide.md#signatures) |
+
+## Rules
+
+The same post twice on one forum can count as spam, so the thread in Mods is shorter and sends people to the one in Tools.
+
+## On a new version
+
+Neither post names the app's version. Edit them only if what they say or show has changed, and reply to the one in Tools with
+what's new.
+
+## Post in Tools
+
+[The thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator)
 
 ```text
 MC CityGen - Minecraft City Generator
 ```
-
-## Post
 
 ```text
 [url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/site/posts/top-en.jpg[/img][/url]
@@ -48,6 +68,28 @@ Windows 10 or 11, 64-bit. The cities need Java Edition 26.1.2 or later, and your
 [url=https://citygen.chengmarc.com/]Website[/url] | [url=https://citygen.chengmarc.com/tutorial/]Tutorial[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Source code[/url]
 
 If you make a city with it, post it here. I'd like to see it.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+```
+
+## Post in Mods
+
+[The thread](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/3232595-minecraft-citygen-procedural-city-generator)
+
+```text
+MC CityGen - Minecraft City Generator (standalone app, no mods needed)
+```
+
+```text
+[url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/site/posts/top-en.jpg[/img][/url]
+
+MC CityGen takes the buildings in your Minecraft world and makes a whole city out of them. It's a free Windows program, not a mod: it gives you a normal world to open, or a .schem to paste into your own.
+
+[img]https://citygen.chengmarc.com/site/posts/how-en.jpg[/img]
+
+[size=20px][b][url=https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator]Screenshots, download and questions: see the main thread[/url][/b][/size]
+
+[url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url]
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
