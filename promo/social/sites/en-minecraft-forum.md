@@ -4,12 +4,12 @@ English. Blocks automated reading.
 
 ## Account
 
-| Field | What's there |
-|---|---|
-| Username | `minecraft_citygen` |
-| Avatar | The app's icon |
-| Contact methods: website URL | https://citygen.chengmarc.com |
-| Signature | To do: the [English one](../how-to-post.md#signatures) |
+| Field                        | What's there                                           |
+| ---------------------------- | ------------------------------------------------------ |
+| Username                     | `minecraft_citygen`                                    |
+| Avatar                       | The app's icon                                         |
+| Contact methods: website URL | https://citygen.chengmarc.com                          |
+| Signature                    | To do: the [English one](../how-to-post.md#signatures) |
 
 ## Rules
 
