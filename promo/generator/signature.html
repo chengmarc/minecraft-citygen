@@ -1,30 +1,53 @@
 <!doctype html>
-<!-- The banner of the forum signatures (../social/signatures.md): render.py loads this page at 700 x 120 into
-     src/site/badges/signature.png, whose address the signatures show it from. No words to translate, so every language
-     has the same one. -->
+<!-- The forum signatures (../social/signatures.md), one per language: render.py loads this page at 700 x 160, with the
+     language in the hash, into promo/out/signatures/, and copies them to src/site/signatures/. A signature is this one image,
+     linked to the website, so everything it says is here. The background is a city the app made, in the game. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <link rel="stylesheet" href="brand.css">
 <style>
-  html, body { width: 700px; height: 120px; }
-  :root { --blur: 3px; }
-  .shade { background: linear-gradient(90deg, rgba(0, 0, 0, 0.66) 0%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.15) 100%); }
-  .name { position: absolute; z-index: 1; left: 20px; top: 0; bottom: 0; display: flex; align-items: center; gap: 16px; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8); }
-  .name img { width: 84px; height: 84px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
-  h1 { margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
-  p { margin: 8px 0 0; font: 600 17px/1 var(--text); color: rgba(255, 255, 255, 0.9); }
-  /* Larger than the banner, so it's cropped to its towers. */
-  .city { position: absolute; left: 352px; top: -14px; width: 400px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)); }
+  html, body { width: 700px; height: 160px; }
+  body { background: #14181d; }
+  /* On the right, clear of the words, and fading into the dark behind them. */
+  .photo { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: url(../../src/site/photos/avenue.webp) 50% 45% / cover no-repeat; }
+  .shade { background: linear-gradient(90deg, #14181d 180px, rgba(20, 24, 29, 0.72) 330px, rgba(20, 24, 29, 0.25) 500px, rgba(20, 24, 29, 0) 580px); }
+
+  .icon { position: absolute; left: 20px; top: 24px; width: 112px; height: 112px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+  .words { position: absolute; left: 150px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
+  h1 { margin: 0; font-size: 38px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  h2 { margin: 5px 0 0; font: 600 18px/1.2 var(--text); white-space: nowrap; }
+  .address { margin: 3px 0 0; font: 600 15px/1.2 var(--text); color: #b5e66a; }
+  /* The README's badges, in its order. */
+  .badges { display: flex; gap: 7px; margin-top: 10px; }
+  .badges img { display: block; height: 36px; }
 </style>
 </head>
 <body>
-  <div class="backdrop"></div>
+  <div class="photo"></div>
   <div class="shade"></div>
-  <div class="name">
-    <img src="../../src/shared/app-icon.svg" alt="">
-    <div><h1>MC <span class="brand">CityGen</span></h1><p>citygen.chengmarc.com</p></div>
+  <img class="icon" src="../../src/shared/app-icon.svg" alt="">
+  <div class="words">
+    <h1>MC <span class="brand">CityGen</span></h1>
+    <h2></h2>
+    <p class="address">citygen.chengmarc.com</p>
+    <div class="badges"><img src="../../src/site/badges/download.svg" alt=""><img src="../../src/site/badges/microsoft-store.svg" alt=""><img src="../../src/site/badges/mc.svg" alt=""></div>
   </div>
-  <img class="city" src="../../src/site/photos/modern-city.png" alt="">
+<script>
+  // The website's words (src/site/i18n.json).
+  const WORDS = {
+    en: "Minecraft City Generator",
+    de: "Minecraft-Stadtgenerator",
+    es: "Generador de ciudades para Minecraft",
+    fr: "Générateur de villes Minecraft",
+    ja: "Minecraft 都市ジェネレーター",
+    pt: "Gerador de cidades para Minecraft",
+    ru: "Генератор городов для Minecraft",
+    zh: "Minecraft 城市生成器",
+  };
+  const language = location.hash.slice(1);
+  document.documentElement.lang = language;
+  document.querySelector("h2").textContent = WORDS[language];
+</script>
 </body>
 </html>
