@@ -51,7 +51,7 @@ SITE_SCREENSHOT = (1600, 900)
 # The forum posts' pictures. Those with words are drawn per language, by post.html, and named with it, for the languages
 # that have the new post so far. The rest are crops of the site's own: the file, what's kept of it, and its width in the
 # post. The app's window is cropped out of each language's first Store screenshot.
-POST_LANGUAGES = ("en", "zh")
+POST_LANGUAGES = ("en", "fr", "zh")
 POST_DRAWN = {"top": 420, "how": 400}   # each one's height
 POST_CROPS = {
     "castle": ("photos/castle.webp", (480, 60, 1480, 824), 445),

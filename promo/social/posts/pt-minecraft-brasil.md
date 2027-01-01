@@ -1,4 +1,4 @@
-# Português
+# Português - Minecraft Brasil, on Discord
 
 ## Title
 
