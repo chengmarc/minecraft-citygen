@@ -66,6 +66,13 @@ What each site lets us fill in, and what's there now. Recorded as each account i
 | 个人签名 | The Chinese [signature](signatures.md), or a text link: its editor has buttons for bold, color and links, none for images |
 | 时区 | The user's own |
 
+**Minecraft.fr**, 2027-01-01
+
+| Field | What's there |
+|---|---|
+| Username | `minecraft-citygen` |
+| Signature | Blank: its spam filter turned down the French [signature](signatures.md) on the new account. Try again once the thread is public |
+
 **Planet Minecraft**, 2027-01-01
 
 | Field | What's there |
