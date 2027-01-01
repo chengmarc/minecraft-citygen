@@ -32,13 +32,15 @@ The name is "MC CityGen", never "Minecraft CityGen". On the website and GitHub i
 Minecraft City Generator". The app, its Store listing and the Store's images say "MC" only: the Store has turned down
 submissions with the game's name (`promo/listing/microsoft.md`), and a test keeps it out.
 
+Account usernames are the exception: always `minecraft-citygen`, like the repository. A username is a handle, not the brand.
+
 ## To do
 
 In this order.
 
 1. **Links.** Update the Minecraft Forum and Planet Minecraft pages, with the name above, and make citygen.chengmarc.com
    the website (home page) on the Microsoft Store listing and everywhere else that links to the app.
-   Every place and its text are in [promo/social/](promo/social/README.md). Then post on platforms in other languages.
+   Every account, post and text is in [promo/social/](promo/social/README.md). Then post on platforms in other languages.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.

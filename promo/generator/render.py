@@ -6,8 +6,9 @@
     promo/out/portfolio.png              a square tile for the portfolio section of a job profile
     src/site/app-icon.png, screenshots/  the icon and the English screenshots, smaller, for the README and the site,
                                          whose address any post can show them from
+    src/site/badges/signature.png        the banner of the forum signatures (../social/signatures.md)
 
-They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html) from the app's
+They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html) from the app's
 own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
 first from the cities replay_scenes.py builds. Uses Microsoft Edge, which comes with Windows, in headless mode.
 
@@ -15,8 +16,8 @@ Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, 
 it's needed, and never kept.
 
 Run from the repo root: python promo/generator/render.py
-With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile and the site's
-icon, in a few seconds.
+With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile, the signature
+banner and the site's icon, in a few seconds.
 """
 
 from __future__ import annotations
@@ -57,6 +58,7 @@ OTHER_IMAGES = [
     ("promo/out/social-preview.png", "social.html", 1280, 640, 1),
     ("promo/out/portfolio.png", "portfolio.html", 1080, 1080, 1),
     ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1),
+    ("src/site/badges/signature.png", "signature.html", 700, 120, 1),
 ]
 IMAGES = STORE_IMAGES + OTHER_IMAGES
 # Most bytes a file may have, where a site limits it.
@@ -117,7 +119,7 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-store", action="store_true",
-                        help="only the social preview, the portfolio tile and the site's icon")
+                        help="only the social preview, the portfolio tile, the signature banner and the site's icon")
     no_store = parser.parse_args().no_store
 
     edge = find_edge()
