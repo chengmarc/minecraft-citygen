@@ -40,7 +40,9 @@ In this order.
 
 1. **Links.** Update the Minecraft Forum and Planet Minecraft pages, with the name above, and make citygen.chengmarc.com
    the website (home page) on the Microsoft Store listing and everywhere else that links to the app.
-   Every account, post and text is in [promo/social/](promo/social/README.md). Then post on platforms in other languages.
+   Every account, post and text is in [promo/social/](promo/social/README.md). Maps and videos, made to be looked at, are
+   kept apart from the posts about the tool, in [promo/content/](promo/content/README.md). Posts are only in English,
+   Chinese and French, which the user can review; other languages are left for later.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
