@@ -7,12 +7,12 @@ src/citygen/data/color_render.csv linguist-generated
 # packaging/build_windows_release.py --icon-only (renders src/shared/app-icon.svg with Edge)
 src/citygen/data/default_world/icon.png linguist-generated
 
-# promo/generator/render.py (renders the pages beside it with Edge)
-src/site/screenshots/* linguist-generated
-src/site/app-icon.png linguist-generated
-src/site/signatures/*.png linguist-generated
-src/site/posts/* linguist-generated
+# promo/generator/render.py (renders the pages in the folders beside it with Edge)
+src/site/embedded/readme/* linguist-generated
+src/site/embedded/app-icon.png linguist-generated
+src/site/embedded/signatures/*.png linguist-generated
+src/site/embedded/posts/* linguist-generated
 
-# promo/generator/landing_page.py (runs the app's pipeline, which the site's host can't)
-src/site/rendered/* linguist-generated
-src/site/blocks/* linguist-generated
+# packaging/site_buildings.py (runs the app's pipeline, which the site's host can't)
+src/site/assets/city-planner/* linguist-generated
+src/site/assets/blocks/* linguist-generated

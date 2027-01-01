@@ -73,6 +73,7 @@ def test_msix_manifest_renders_to_valid_xml_with_the_store_identity(monkeypatch)
 PROMO = Path(__file__).resolve().parents[1] / "promo"
 GENERATOR = PROMO / "generator"
 LISTING = PROMO / "listing"
+CITIES = PROMO.parent / "content" / "cities"
 
 
 def load_render_script():
@@ -90,7 +91,7 @@ def app_languages():
 
 
 def captions():
-    text = (GENERATOR / "captions.js").read_text(encoding="utf-8")
+    text = (GENERATOR / "store" / "captions.js").read_text(encoding="utf-8")
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
@@ -114,7 +115,7 @@ def test_every_app_language_has_its_listing_and_screenshots():
 def test_the_app_icon_png_is_rendered_from_the_svg():
     render = load_render_script()
 
-    assert ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1) in render.IMAGES
+    assert ("src/site/embedded/app-icon.png", "store/logo.html#en.tile.180", 180, 180, 1) in render.IMAGES
 
 
 def test_every_language_captions_every_shot():
@@ -166,7 +167,7 @@ def test_the_games_name_appears_only_in_the_disclaimer_the_trademark_credit_and_
 
     texts = [path.read_text(encoding="utf-8") for path in LISTING.rglob("*.md") if path.name != "PRIVACY.md"]
     texts += [path.read_text(encoding="utf-8") for path in (server.STATIC / "i18n").glob("*.json")]
-    texts.append((GENERATOR / "captions.js").read_text(encoding="utf-8"))
+    texts.append((GENERATOR / "store" / "captions.js").read_text(encoding="utf-8"))
 
     for text in texts:
         for allowed in ("not an official minecraft product", "minecraft is a trademark", "chengmarc/minecraft-citygen"):
@@ -177,13 +178,14 @@ def test_the_games_name_appears_only_in_the_disclaimer_the_trademark_credit_and_
 def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
     import sys
 
-    sys.path.insert(0, str(GENERATOR))
+    before = sys.path[:]
+    sys.path[:0] = [str(GENERATOR / "store"), str(PROMO.parent / "packaging")]
     try:
         from capture_windows import SHOTS
-        from landing_page import SETS
+        from site_buildings import SETS
     finally:
-        sys.path.pop(0)
-    recorded = json.loads((GENERATOR / "scenes.json").read_text(encoding="utf-8"))
+        sys.path[:] = before
+    recorded = json.loads((CITIES / "scenes.json").read_text(encoding="utf-8"))
 
     assert tuple(SHOTS) == load_render_script().SHOTS
     assert {name for name, *_rest in SHOTS.values()} | set(SETS.values()) == set(recorded)
@@ -192,7 +194,7 @@ def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
 def load_replay():
     import sys
 
-    sys.path.insert(0, str(GENERATOR))
+    sys.path.insert(0, str(CITIES))
     try:
         import replay_scenes
     finally:
@@ -243,9 +245,9 @@ def test_the_site_has_every_english_screenshot_and_the_first_is_the_readmes_and_
     render.save_site_screenshots(tmp_path, tmp_path / "site")
 
     saved = sorted(path.name for path in (tmp_path / "site").iterdir())
-    assert saved == sorted(path.name for path in (render.SITE / "screenshots").iterdir())
-    first = f"site/screenshots/{saved[0]}"
-    assert f"src/{first}" in (PROMO.parent / "README.md").read_text(encoding="utf-8")
+    assert saved == sorted(path.name for path in (render.SITE / "embedded" / "readme").iterdir())
+    first = f"embedded/readme/{saved[0]}"
+    assert f"src/site/embedded/readme/{saved[0]}" in (PROMO.parent / "README.md").read_text(encoding="utf-8")
     with Image.open(tmp_path / "site" / saved[0]) as image:
         width, height = image.size
     for page in ("index.html", "tutorial.html"):
@@ -255,7 +257,7 @@ def test_the_site_has_every_english_screenshot_and_the_first_is_the_readmes_and_
 
 
 def load_recorder():
-    spec = importlib.util.spec_from_file_location("record_scene", GENERATOR / "record_scene.py")
+    spec = importlib.util.spec_from_file_location("record_scene", CITIES / "record_scene.py")
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(module)

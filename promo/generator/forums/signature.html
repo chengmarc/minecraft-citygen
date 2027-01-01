@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- The forum signatures (../../how-to-post.md), one per language: render.py loads this page at 700 x 160, with the
+     language in the hash, into promo/out/signatures/, and copies them to src/site/embedded/signatures/. A signature is this one image,
+     linked to the website, so everything it says is here. The background is a city the app made, in the game. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  html, body { width: 700px; height: 160px; }
+  body { background: #14181d; }
+  /* On the right, clear of the words, and fading into the dark behind them. */
+  .photo { position: absolute; top: 0; right: 0; bottom: 0; width: 520px; background: url(../../../src/site/assets/home-page/avenue.webp) 50% 45% / cover no-repeat; }
+  .shade { background: linear-gradient(90deg, #14181d 180px, rgba(20, 24, 29, 0.72) 330px, rgba(20, 24, 29, 0.25) 500px, rgba(20, 24, 29, 0) 580px); }
+
+  .icon { position: absolute; left: 20px; top: 24px; width: 112px; height: 112px; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+  .words { position: absolute; left: 150px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9); }
+  h1 { margin: 0; font-size: 38px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; }
+  h2 { margin: 5px 0 0; font: 600 18px/1.2 var(--text); white-space: nowrap; }
+  .address { margin: 3px 0 0; font: 600 15px/1.2 var(--text); color: #b5e66a; }
+  /* The README's badges, in its order. */
+  .badges { display: flex; gap: 7px; margin-top: 10px; }
+  .badges img { display: block; height: 36px; }
+</style>
+</head>
+<body>
+  <div class="photo"></div>
+  <div class="shade"></div>
+  <img class="icon" src="../../../src/shared/app-icon.svg" alt="">
+  <div class="words">
+    <h1>MC <span class="brand">CityGen</span></h1>
+    <h2></h2>
+    <p class="address">citygen.chengmarc.com</p>
+    <div class="badges"><img src="../../../src/site/embedded/badges/download.svg" alt=""><img src="../../../src/site/embedded/badges/microsoft-store.svg" alt=""><img src="../../../src/site/embedded/badges/mc.svg" alt=""></div>
+  </div>
+<script>
+  // On forums it's a builder, not a generator, which sounds like an ad. The languages not in use yet keep the website's
+  // words (src/site/scripts/home-page-words.json).
+  const WORDS = {
+    en: "Modular City Builder",
+    de: "Minecraft-Stadtgenerator",
+    es: "Generador de ciudades para Minecraft",
+    fr: "Créateur de villes modulaire",
+    ja: "Minecraft 都市ジェネレーター",
+    pt: "Gerador de cidades para Minecraft",
+    ru: "Генератор городов для Minecraft",
+    zh: "模块化城市搭建工具",
+  };
+  const language = location.hash.slice(1);
+  document.documentElement.lang = language;
+  document.querySelector("h2").textContent = WORDS[language];
+</script>
+</body>
+</html>

@@ -28,6 +28,7 @@ GitHub Releases and an MSIX for the Microsoft Store. The website is separate: a 
 6. Tag the version, and publish `dist/MC CityGen-setup.exe` as the GitHub release.
 7. Upload `dist/MC CityGen.msix` to Partner Center, which signs it, and fill the submission in from
    [promo/listing/microsoft.md](../promo/listing/microsoft.md).
+8. Update the forum posts: [promo/how-to-post.md](../promo/how-to-post.md#on-a-new-version).
 
 ### What the build needs
 
@@ -42,17 +43,17 @@ A file the app loads at runtime ships only if it's in `src/citygen/data/`, `src/
 ## Update the promo images
 
 ```bash
-python promo/generator/render.py              # everything, about 3 minutes, with the app closed
-python promo/generator/render.py --no-store   # only the social preview, the portfolio tile and the icon
+python promo/generator/render.py          # everything, about 3 minutes, with the app closed
+python promo/generator/render.py forums   # only one place's: store, github, portfolio or forums
 ```
 
 They go to `promo/out/`, which git doesn't keep, and are uploaded by hand: `store/` to Partner Center, `social-preview.png`
-in the GitHub repo's settings. The English screenshots also go to `src/site/screenshots/`, for the README and the site.
+in the GitHub repo's settings. The English screenshots also go to `src/site/embedded/readme/`, for the README and the site.
 
-- **Words:** `promo/generator/captions.js`. The listing in `promo/listing/localization/` makes the same claims.
-- **Cities:** `promo/generator/scenes.json`. To change one, build it in the app, then run
-  `python promo/generator/record_scene.py <name>`.
-- **After a change to how cities are made or drawn:** run `python promo/generator/replay_scenes.py` first.
+- **Words:** `promo/generator/store/captions.js`. The listing in `promo/listing/localization/` makes the same claims.
+- **Cities:** `content/cities/scenes.json`. To change one, build it in the app, then run
+  `python content/cities/record_scene.py <name>`.
+- **After a change to how cities are made or drawn:** run `python content/cities/replay_scenes.py` first.
 
 ## Update the landing page
 
@@ -63,13 +64,17 @@ python packaging/build_site.py
 python -m http.server -d dist/site
 ```
 
-- **Words:** English is in `index.html` and `tutorial.html`; the other languages are in `i18n.json` and
-  `i18n-tutorial.json`. The build stops if one is missing.
-- **City planner:** `planner.js` is the app's planner again, in JavaScript. Change both together;
+- **Words:** English is in `index.html` and `tutorial.html`; the other languages are in
+  `scripts/home-page-words.json` and `scripts/tutorial-words.json`. The build stops if one is missing.
+- **City planner:** `scripts/city-planner.js` is the app's planner again, in JavaScript. Change both together;
   `tests/test_site_planner.py` compares them, and needs Node.js.
-- **Buildings and blocks:** `rendered/` and `blocks/` are made from the app's. After changing the sample world, the block
-  colours or the renderer, run `python promo/generator/landing_page.py` with the app closed.
-- **Photos:** `photos/` is put in by hand.
+- **Buildings and blocks:** `assets/city-planner/` and `assets/blocks/` are made from the app's. After changing the sample world, the block
+  colours or the renderer, run `python packaging/site_buildings.py` with the app closed.
+- **Folders:** the pages are at the top, and their scripts, styles and words in `scripts/`. `assets/` has what only
+  the website shows, in folders named for where it's seen, and can change freely. `embedded/` has what
+  other sites show: an edit changes it there too. Nothing in it is deleted, and if something moves, its old address goes in
+  `_redirects`.
+- **Pictures:** `assets/home-page/` and `assets/tutorial/` are put in by hand. Move one that's been public, and its old address goes in `_redirects`.
 
-Everything in `src/site/` is at `https://citygen.chengmarc.com/site/`, for posts elsewhere: `app-icon.png`,
-`badges/download.png`, `screenshots/1-promo.jpg`, `photos/skyline.webp`.
+A file's place in `src/site/` is its address: `src/site/embedded/posts/top-en.jpg` is at
+`https://citygen.chengmarc.com/embedded/posts/top-en.jpg`. Posts elsewhere show only what's in `embedded/`.

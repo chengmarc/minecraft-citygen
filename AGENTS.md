@@ -26,6 +26,19 @@ If the current version is already marked unreleased, don't bump again; add the c
 website, not a release: a change only there needs no bump. Never rebuild a released version's package from changed code
 under the same number.
 
+## Advertising and content
+
+Kept apart, in two folders:
+
+- **`promo/` is advertising:** anything that gets people to use the app. Our pages and posts, each site's account and text, the
+  Store listing, and `generator/`, which draws the images, with a folder for each place they go.
+- **`content/` is what people enjoy as it is**, without the app: maps and videos, and `cities/`, the recorded cities. The
+  adverts and the website take their pictures from those.
+
+The posts' pictures, signatures and badges are in `src/site/embedded/`: other sites show them, so an edit changes them there
+too. If one moves, its old address goes in `src/site/_redirects`.
+`promo/listing/PRIVACY.md` stays where it is, as the Store listing links to it.
+
 ## The name
 
 The name is "MC CityGen", never "Minecraft CityGen". On the website and GitHub it's followed by what it is: "MC CityGen -
@@ -40,9 +53,8 @@ In this order.
 
 1. **Links.** Update the Minecraft Forum and Planet Minecraft pages, with the name above, and make citygen.chengmarc.com
    the website (home page) on the Microsoft Store listing and everywhere else that links to the app.
-   Every account, post and text is in [promo/social/](promo/social/README.md). Maps and videos, made to be looked at, are
-   kept apart from the posts about the tool, in [promo/content/](promo/content/README.md). Posts are only in English,
-   Chinese and French, which the user can review; other languages are left for later.
+   [pages-and-posts.md](promo/pages-and-posts.md) has our pages and the posts. Posts are only in English, Chinese and
+   French, which the user can review; other languages are left for later.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.

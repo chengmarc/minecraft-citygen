@@ -1,20 +1,20 @@
 """Build the website into dist/site/, which citygen.chengmarc.com serves (wrangler.jsonc).
 
-src/site/index.html, the landing page, and tutorial.html beside it are in English. This writes both again for every
+The landing page, index.html in src/site/, and the tutorial, tutorial.html, are in English. This writes both again for every
 other language the app speaks, so each has its own address that search engines can index, with its words already in the
 HTML:
 
     dist/site/
         index.html  tutorial/       /: English, and the pages for every other language (x-default)
-        zh-CN/  es/  ja/  de/  fr/  pt-BR/  ru/     the same two in each
-        robots.txt  sitemap.xml
-        app-icon.svg  site/  shared/     the files the pages use: src/site/'s and src/shared/'s
-        site/sample-world.zip            the app's sample world, the tutorial's download
+        es/  fr/  pt-BR/  de/  ru/  zh-CN/  ja/     the same two in each
+        robots.txt  sitemap.xml  _redirects
+        scripts/  assets/  embedded/     as in src/site/: where a file is there is its address
+        shared/  app-icon.svg            src/shared/, and the icon
 
 The words: every element a visitor reads names its key, in data-i18n (what's in it, markup such as <code> included) or
-data-i18n-<attribute> (that attribute; aria is aria-label). The other languages' words are in src/site/i18n.json, and
-the tutorial's own in i18n-tutorial.json; a key missing for a language stops the build. The facts under the hero city
-(data-seed and the rest on .facts) are words too: site.js puts the numbers in. The buttons and areas the tutorial names,
+data-i18n-<attribute> (that attribute; aria is aria-label). The other languages' words are in
+home-page-words.json and tutorial-words.json in scripts/, those both share in the first; a key missing for a language stops the build. The facts under the hero city
+(data-seed and the rest on .facts) are words too: home-page.js puts the numbers in. The buttons and areas the tutorial names,
 such as {extract}, are the app's own words, from its language files.
 
 Each page also gets a head of its own: title and description, canonical, hreflang links to every language, og:locale,
@@ -38,24 +38,24 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'src'
 SITE = ROOT / 'dist' / 'site'
 ORIGIN = 'https://citygen.chengmarc.com'
-# What's copied, from src/ to dist/site/.
-COPY = {'site': 'site', 'shared': 'shared', 'site/robots.txt': 'robots.txt', 'shared/app-icon.svg': 'app-icon.svg'}
+# What's copied, from src/ to dist/site/. Other sites show what's in site/embedded/: if one moves, its old address goes in
+# site/_redirects.
+COPY = {'site': '.', 'shared': 'shared', 'shared/app-icon.svg': 'app-icon.svg'}
 APP_WORDS = SRC / 'citygen' / 'gui' / 'static' / 'i18n'
-SAMPLE_WORLD = SRC / 'citygen' / 'data' / 'default_world'   # the tutorial's download
 # What the folders leave out: the pages, which are written below, their words, and what goes at the root instead.
-LEAVE_OUT = {'index.html', 'tutorial.html', 'i18n.json', 'i18n-tutorial.json', 'robots.txt', 'app-icon.svg'}
+LEAVE_OUT = {'index.html', 'tutorial.html', 'home-page-words.json', 'tutorial-words.json', 'app-icon.svg'}
 
 # The app's languages (src/citygen/gui/static/text.js), English first, by their folder on the site: each one's own name,
 # for the language menu; its locale, with the region its Store listings use; and its file in APP_WORDS.
 LANGS = {
     'en': ('English', 'en_US', 'en'),
-    'zh-CN': ('简体中文', 'zh_CN', 'zh'),
     'es': ('Español', 'es_ES', 'es'),
-    'ja': ('日本語', 'ja_JP', 'ja'),
-    'de': ('Deutsch', 'de_DE', 'de'),
     'fr': ('Français', 'fr_FR', 'fr'),
     'pt-BR': ('Português', 'pt_BR', 'pt'),
+    'de': ('Deutsch', 'de_DE', 'de'),
     'ru': ('Русский', 'ru_RU', 'ru'),
+    'zh-CN': ('简体中文', 'zh_CN', 'zh'),
+    'ja': ('日本語', 'ja_JP', 'ja'),
 }
 PAGES = {'': 'index.html', 'tutorial/': 'tutorial.html'}   # where each page is, in a language's folder: its file in src/site/
 
@@ -95,7 +95,7 @@ def app_words(lang: str) -> dict:
 def load_words() -> dict:
     """Each language's words but English's, by key, the app's own filled in."""
     words = {}
-    tables = [json.loads((SRC / 'site' / name).read_text(encoding='utf-8')) for name in ('i18n.json', 'i18n-tutorial.json')]
+    tables = [json.loads((SRC / 'site' / name).read_text(encoding='utf-8')) for name in ('scripts/home-page-words.json', 'scripts/tutorial-words.json')]
     for lang in LANGS:
         if lang == 'en':
             continue
@@ -108,7 +108,7 @@ def load_words() -> dict:
 def translate(html: str, table: dict, lang: str) -> str:
     """Fill every data-i18n* in, from `table`; a key it lacks stops the build."""
     def word(key):
-        return table[key] if key in table else stop(f'no {lang} words for {key!r} in src/site/i18n.json or i18n-tutorial.json')
+        return table[key] if key in table else stop(f'no {lang} words for {key!r} in src/site/scripts/home-page-words.json or tutorial-words.json')
 
     def attributes(tag):
         filled = tag[0]
@@ -188,7 +188,7 @@ def main() -> None:
     for name, target in COPY.items():
         source = SRC / name
         if source.is_dir():
-            shutil.copytree(source, SITE / target, ignore=lambda folder, names: LEAVE_OUT & set(names))
+            shutil.copytree(source, SITE / target, ignore=lambda folder, names: LEAVE_OUT & set(names), dirs_exist_ok=True)
         else:
             shutil.copy2(source, SITE / target)
     for at in PAGES:
@@ -197,8 +197,6 @@ def main() -> None:
             out.parent.mkdir(exist_ok=True)
             out.write_text(page(html[at], words.get(lang, {}), lang, at), encoding='utf-8')
             print(f'dist/site/{path(lang, at)}index.html  {lang}')
-    shutil.make_archive(str(SITE / 'site' / 'sample-world'), 'zip', SAMPLE_WORLD.parent, SAMPLE_WORLD.name)
-    print('dist/site/site/sample-world.zip')
     (SITE / 'sitemap.xml').write_text(sitemap(), encoding='utf-8')
     print(f'dist/site/sitemap.xml  {len(LANGS) * len(PAGES)} addresses')
 

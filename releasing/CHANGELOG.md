@@ -9,6 +9,17 @@ The format is based on Keep a Changelog, and versions should match the release v
 ### Changed
 
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
+- adverts and content are apart: `promo/` has what advertises the app, its generator with a folder for each place the images
+  go, and `content/` has the maps and the recorded cities, which were in `promo/generator/`
+- `render.py` takes the places to draw, such as `render.py forums`, was `--no-store`
+- `packaging/site_buildings.py` makes the website's buildings and blocks, was `promo/generator/landing_page.py`
+- the website's pictures are in folders named for where they're seen: `assets/home-page/` and `assets/tutorial/`, were `photos/`, `readme/`,
+  was `screenshots/`, and `assets/city-planner/`, was `rendered/`
+- what other sites show, the posts' pictures, signatures, badges, README screenshots and icon, is in `src/site/embedded/`
+- a file's place in `src/site/` is its web address, which started with `/site/` before. The old addresses lead to the new ones
+- the website's scripts, styles and words are in `scripts/`, apart from its pictures
+- the tutorial doesn't offer the sample world as a download: it says to build in a world of your own, and which road pieces
+  it needs
 
 ## [2.2.0] - 2026-12-27
 

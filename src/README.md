@@ -46,7 +46,7 @@ formats and renderers they use in `tools/`.
 part of the app: `site/`, its two pages and all they use. And what both use: `shared/` (`app-icon.svg`, `cloud.svg`,
 `tokens.css`, the colours, and `city.js`, how a city goes up piece by piece; the app's local server serves it at
 `/shared/`, and the release build bundles it beside the package). Only `site/` and `shared/` go on the web;
-`site/planner.js` mirrors `core/` and has to change with it ([how](../releasing/README.md#update-the-landing-page)).
+`site/scripts/city-planner.js` mirrors `core/` and has to change with it ([how](../releasing/README.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py` are
 the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm form;
@@ -124,8 +124,8 @@ one, with an **emerald** beside the gold at ground level. An asset with malforme
 `whole` building; three stacked cuboids with the same footprint are `bottom`/`middle`/`top`, the middle repeating to
 vary height. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
 
-![One-layer convention](site/photos/mark-one.webp)
-![Three-layer convention](site/photos/mark-three.webp)
+![One-layer convention](site/assets/tutorial/mark-one.webp)
+![Three-layer convention](site/assets/tutorial/mark-three.webp)
 
 `appdata/extract/buildings/catalog.json` is the catalog everything after extraction places from
 ([tools/catalog.py](citygen/tools/catalog.py)). Keys are `"001"`, `"002"`, …; each entry has `type` (1 or 2), `size`

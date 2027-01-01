@@ -1,0 +1,25 @@
+/* The look the designed images share (the pages in the folders beside this one): an in-game shot of grass and dirt
+   blocks behind everything, which says which game this is for without naming it, and the icon's grass green as the accent. */
+
+* { box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; }
+body { position: relative; font-family: var(--display); color: #fff; background: #000; }
+
+:root {
+  --cjk: "Segoe UI";
+  --display: "Segoe UI Variable Display", "Segoe UI", var(--cjk), sans-serif;
+  --text: "Segoe UI Variable Text", "Segoe UI", var(--cjk), sans-serif;
+}
+/* Segoe UI has no Chinese or Japanese: each names its own font, as the app does (src/citygen/gui/static/app.css). */
+:root:lang(zh) { --cjk: "Microsoft YaHei UI"; }
+:root:lang(ja) { --cjk: "Yu Gothic UI"; }
+
+/* A little blurred, so it reads as a backdrop. Each page shades it darker (.shade) behind its words. */
+.backdrop { position: absolute; inset: -12px; background: url(base.png) center / cover no-repeat; filter: blur(var(--blur, 4px)); }
+.shade { position: absolute; inset: 0; }
+
+/* Text in the grass gradient. It draws its shadow over itself, so it gets a drop shadow instead. */
+.brand {
+  background: linear-gradient(90deg, #c4ef6a, #9bd94a 50%, #5fb52e); -webkit-background-clip: text; background-clip: text;
+  color: transparent; text-shadow: none; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.85));
+}
