@@ -111,6 +111,9 @@ What each site lets us fill in, and what's there now. Recorded as each account i
   an entry exam; 苦力怕论坛 had 2.37 million.
   MineBBS's [rules](https://www.minebbs.com/help/content/), read on 2027-01-01: software goes in the resource center, not in a
   forum post; the title is "name - short description"; files over 30 MB should be external links.
+  苦力怕论坛's rules ([site](https://klpbbs.com/thread-65605-1-1.html), [section](https://klpbbs.com/thread-92493-1-1.html)), read on
+  2027-01-01: say what AI made or helped with; a virus scan link, as the installer isn't built by CI; a download with no sign-up;
+  a title like "[MC version] name (version) —— what it does"; say it's original.
 - **日本語:** active the same day, but it has no section for tools: things are shared by uploading them to a category.
 - **Français:** calls itself the biggest French one; it didn't answer when checked. fr-minecraft.net works, but its sections for this
   have been quiet since 2022.
