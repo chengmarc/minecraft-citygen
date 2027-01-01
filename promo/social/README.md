@@ -37,6 +37,7 @@ One row per place we post: the account, the post and what's left to do. One plac
 | English   | [Minecraft Forum, in Mods](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/3232595-minecraft-citygen-procedural-city-generator) | minecraft_citygen                                                              | Posted      | 2.2.0 | [en.md](posts/en.md#minecraft-forum-in-mods) | |
 | English   | [Planet Minecraft](https://www.planetminecraft.com/member/minecraft-citygen/)                                                                                         | [minecraft-citygen](https://www.planetminecraft.com/member/minecraft-citygen/) | Posted      | Always current | [Signature](signatures.md), on the profile |                                                              |
 | 简体中文      | [MineBBS](https://www.minebbs.com/resources/mc-citygen-minecraft.19632/) | mc-citygen | Waiting | 2.2.0 | [zh.md](posts/zh.md)                       | In review since 2027-01-01. Once public: copy the text as posted into zh.md |
+| 简体中文 | [苦力怕论坛](https://klpbbs.com/forum-43-1.html) | mc-citygen | To post | | [zh.md](posts/zh.md) | In 软件资源, as 辅助软件. Read its two rules threads first |
 | Español   |                                                                                                                                                                       |                                                                                | Choose      |                | [es.md](posts/es.md)                       | Find a site                                                  |
 | 日本語       | [クラフターズコロニー](https://minecraft-mcworld.com/)                                                                                                                          |                                                                                | To register |                | [ja.md](posts/ja.md)                       |                                                              |
 | Deutsch   | [Minecraft-Forum.de](https://www.minecraft-forum.de/)                                                                                                                 |                                                                                | To register |                | [de.md](posts/de.md)                       |                                                              |
@@ -56,6 +57,15 @@ What each site lets us fill in, and what's there now. Recorded as each account i
 | Avatar | The app's icon |
 | Contact methods: website URL | https://citygen.chengmarc.com |
 | Signature | To do: the English [signature](signatures.md) |
+
+**苦力怕论坛**, 2027-01-01
+
+| Field | What goes there |
+|---|---|
+| 用户名 | `mc-citygen` |
+| 代表作 | MC CityGen |
+| 个人签名 | The Chinese [signature](signatures.md), or a text link: its editor has buttons for bold, color and links, none for images |
+| 时区 | The user's own |
 
 **Planet Minecraft**, 2027-01-01
 
