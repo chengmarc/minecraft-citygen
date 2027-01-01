@@ -32,7 +32,7 @@ The name is "MC CityGen", never "Minecraft CityGen". On the website and GitHub i
 Minecraft City Generator". The app, its Store listing and the Store's images say "MC" only: the Store has turned down
 submissions with the game's name (`promo/listing/microsoft.md`), and a test keeps it out.
 
-Account usernames are the exception: always `minecraft-citygen`, like the repository. A username is a handle, not the brand.
+Account usernames are the exception: `minecraft-citygen`, like the repository, or the nearest a site allows. A username is a handle, not the brand.
 
 ## To do
 

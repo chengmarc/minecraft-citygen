@@ -36,7 +36,7 @@ One row per place we post: the account, the post and what's left to do. One plac
 | English   | [Minecraft Forum](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-tools/3231254-minecraft-citygen-modular-city-generator)            | minecraft_citygen                                                              | Posted      | 2.2.0          | [en.md](posts/en.md)                       |                                                              |
 | English   | [Minecraft Forum, in Mods](https://www.minecraftforum.net/forums/mapping-and-modding-java-edition/minecraft-mods/3232595-minecraft-citygen-procedural-city-generator) | minecraft_citygen                                                              | Posted      | 2.2.0 | [en.md](posts/en.md#minecraft-forum-in-mods) | |
 | English   | [Planet Minecraft](https://www.planetminecraft.com/member/minecraft-citygen/)                                                                                         | [minecraft-citygen](https://www.planetminecraft.com/member/minecraft-citygen/) | Posted      | Always current | [Signature](signatures.md), on the profile |                                                              |
-| 简体中文      | [MineBBS](https://www.minebbs.com/resources/) |                                                                                | To register |                | [zh.md](posts/zh.md)                       | Has an entry exam. 苦力怕论坛 is the other choice |
+| 简体中文      | [MineBBS](https://www.minebbs.com/resources/) | mc-citygen | To post |                | [zh.md](posts/zh.md)                       | Has an entry exam. 苦力怕论坛 is the other choice |
 | Español   |                                                                                                                                                                       |                                                                                | Choose      |                | [es.md](posts/es.md)                       | Find a site                                                  |
 | 日本語       | [クラフターズコロニー](https://minecraft-mcworld.com/)                                                                                                                          |                                                                                | To register |                | [ja.md](posts/ja.md)                       |                                                              |
 | Deutsch   | [Minecraft-Forum.de](https://www.minecraft-forum.de/)                                                                                                                 |                                                                                | To register |                | [de.md](posts/de.md)                       |                                                              |
@@ -71,7 +71,8 @@ What each site lets us fill in, and what's there now. Recorded as each account i
 
 ### Registering an account
 
-1. **Username:** `minecraft-citygen`, like the repository. Where a hyphen isn't allowed, `minecraft_citygen`. The brand in the profile and the posts is still MC CityGen.
+1. **Username:** `minecraft-citygen`, like the repository. Where a hyphen isn't allowed, `minecraft_citygen`. Where
+   the name can't have "minecraft" in it, as on MineBBS, `mc-citygen`. The brand in the profile and the posts is still MC CityGen.
 2. **Password manager:** save the site, username, email and password as "MC CityGen - *site*". This repository is public, so
    none of the last two go in it.
 3. **Profile:** the website's address in that language, and the [signature](signatures.md) if the site has them.
