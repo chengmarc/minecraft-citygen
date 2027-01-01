@@ -20,18 +20,48 @@ The layout was generated with MC CityGen: https://citygen.chengmarc.com
 
 ## 简体中文
 
-```text
-[Java 26.1.2+] 联排住宅街区 Townhouse Neighbourhood
-```
+苦力怕论坛's form for a map, as another post there shows it:
+
+| Field | What goes there |
+|---|---|
+| 标题 | `【26.1.2+】联排住宅街区 Townhouse Neighbourhood` |
+| 中文名 | 联排住宅街区 |
+| 外语名 | Townhouse Neighbourhood |
+| 支持版本 | 26.x |
+| 类型 | 建筑地图 |
+| 来源 | 原创 |
+| 原帖地址 | Blank |
+| 下载地址 | 见附件 |
+
+MineBBS's title: `联排住宅街区 - 花园、屋顶露台和林荫街道`
 
 ```text
-一片联排住宅街区。门前有小花园，楼顶有露台和水塔，路两边是一排排路灯。
+一整片联排住宅街区，没有高楼，也没有市中心，只有一条条住宅街，外墙有橙、橄榄绿、灰、紫几种颜色。
 
-Java 版 26.1.2 以上，创造模式，超平坦世界。解压后把文件夹放进 saves 就能玩。截图开了光影。
+[b]地图里有什么[/b]
+[list]
+[*]联排住宅，门前有小花园、台阶和门廊
+[*]平屋顶上有露台、座椅、花坛和水塔
+[*]带黄色中线的主干道，和连接它们的小街
+[*]主干道两边的路灯，围着栏杆的花圃
+[*]房子背后成片的树林
+[/list]
 
-街区布局是用 MC CityGen 生成的：https://citygen.chengmarc.com/zh-CN/
+可以拿来截图取景，当作自己城市的起点，也可以挑一栋住进去慢慢改。
 
+[b]安装[/b]
+[list=1]
+[*]下载压缩包并解压
+[*]把 Townhouse Neighbourhood 文件夹放进 .minecraft/saves
+[*]用 Java 版 26.1.2 或更高版本打开
+[/list]
+
+超平坦世界，创造模式，已开启命令。截图开了光影，不开的话画面会不一样。
+
+[b]说明[/b]
+街区布局是用我做的免费工具 MC CityGen 生成的，不是一栋一栋手摆的：[url]https://citygen.chengmarc.com/zh-CN/[/url]
 本帖文字有 AI 参与。
+非 Minecraft 官方作品，与 Mojang 和微软无关。
 ```
 
 ## Français

@@ -32,7 +32,7 @@ Status goes To post, Waiting (for a moderator), Posted.
 |---|---|---|---|---|---|
 | Very Small Medieval Town | English | [Planet Minecraft](https://www.planetminecraft.com/project/very-small-medieval-town/) | minecraft-citygen | Posted | |
 | Small Modern City | English | [Planet Minecraft](https://www.planetminecraft.com/project/small-modern-city-7054526/) | minecraft-citygen | Posted | |
-| Townhouse Neighbourhood | 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | mc-citygen | To post | Read the section's rules |
+| Townhouse Neighbourhood | 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | mc-citygen | To post | No rules are shown without signing in. A map posted there on 2026-12-10 was approved on 2026-12-19 |
 | Townhouse Neighbourhood | 简体中文 | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/) | mc-citygen | To post | Read the section's rules |
 | Townhouse Neighbourhood | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/) | minecraft-citygen | To post | Read the section's pinned rules |
 
