@@ -6,7 +6,8 @@
     promo/out/portfolio.png              a square tile for the portfolio section of a job profile
     src/site/app-icon.png, screenshots/  the icon and the English screenshots, smaller, for the README and the site,
                                          whose address any post can show them from
-    src/site/badges/signature.png        the banner of the forum signatures (../social/signatures.md)
+    promo/out/signatures/                the forum signatures (../social/signatures.md), one per language, copied to
+    src/site/signatures/                 whose address every forum shows them from: never rename one
 
 They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html) from the app's
 own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
@@ -16,14 +17,15 @@ Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, 
 it's needed, and never kept.
 
 Run from the repo root: python promo/generator/render.py
-With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile, the signature
-banner and the site's icon, in a few seconds.
+With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile, the
+signatures and the site's icon, in a few seconds.
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import shutil
 import struct
 import subprocess
 import sys
@@ -32,6 +34,7 @@ from pathlib import Path
 GENERATOR = Path(__file__).resolve().parent
 ROOT = GENERATOR.parents[1]
 STORE = "promo/out/store"
+SIGNATURES = "promo/out/signatures"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
 # Every image is in every language, with captions.js's words, each in its own folder, and with the language in its name.
@@ -58,7 +61,7 @@ OTHER_IMAGES = [
     ("promo/out/social-preview.png", "social.html", 1280, 640, 1),
     ("promo/out/portfolio.png", "portfolio.html", 1080, 1080, 1),
     ("src/site/app-icon.png", "logo.html#en.tile.180", 180, 180, 1),
-    ("src/site/badges/signature.png", "signature.html", 700, 120, 1),
+    *((f"{SIGNATURES}/signature-{code}.png", f"signature.html#{code}", 700, 160, 1) for code in LANGUAGES),
 ]
 IMAGES = STORE_IMAGES + OTHER_IMAGES
 # Most bytes a file may have, where a site limits it.
@@ -119,7 +122,7 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-store", action="store_true",
-                        help="only the social preview, the portfolio tile, the signature banner and the site's icon")
+                        help="only the social preview, the portfolio tile, the signatures and the site's icon")
     no_store = parser.parse_args().no_store
 
     edge = find_edge()
@@ -134,6 +137,10 @@ def main() -> None:
 
     for image in OTHER_IMAGES if no_store else IMAGES:
         render(edge, *image)
+    for code in LANGUAGES:
+        name = f"signature-{code}.png"
+        (SITE / "signatures").mkdir(exist_ok=True)
+        shutil.copyfile(ROOT / SIGNATURES / name, SITE / "signatures" / name)
 
     if not no_store:
         save_site_screenshots(ROOT / STORE / "en", SITE / "screenshots")

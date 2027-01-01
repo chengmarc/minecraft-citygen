@@ -60,8 +60,7 @@ What each site lets us fill in, and what's there now. Recorded as each account i
 | About page | BBCode: links to the website, both Minecraft Forum threads, Planet Minecraft, the Store and GitHub |
 | Post signature | The same BBCode. It isn't synced with the About page: change both |
 
-To do: replace both with the short signature. The old one links to the communities, and its Store and GitHub links go through
-Minecraft Forum's redirect (`/linkout?remoteUrl=`).
+To do: replace both with the [signature](signatures.md).
 
 ### Registering an account
 
@@ -80,9 +79,8 @@ Minecraft Forum's redirect (`/linkout?remoteUrl=`).
   reply to it.
 - **Text:** `posts/<language>.md`, in BBCode. Discord doesn't use BBCode: post the title, the first paragraphs, a picture
   and the website's address.
-- **Links:** only to our own three pages, in posts, profiles and signatures: the website, the Store and GitHub. Never from one
-  community to another.
-- **Signature:** [signatures.md](signatures.md).
+- **Links:** only to our own three pages: the website, the Store and GitHub. Never from one community to another.
+- **Signature:** the one image, linked to the website: [signatures.md](signatures.md). Pasted once, never edited again.
 
 ### What's known about them, 2026-12-27
 
