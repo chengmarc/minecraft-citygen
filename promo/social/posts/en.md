@@ -9,57 +9,45 @@ MC CityGen - Minecraft City Generator
 ## Post
 
 ```text
-[b]A whole Minecraft city from the buildings you make.[/b]
+[url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/site/posts/top-en.jpg[/img][/url]
 
-Build a handful of buildings in your own MC world, mark each one with three blocks, and get back a complete city in their style: avenues and streets, houses along every block, and landmarks spaced through it. Open it as a ready-to-play world, or take the .schem schematic into a world of your own.
+MC CityGen takes the buildings in your Minecraft world and makes a whole city out of them, with streets, houses on every block and landmarks in between. It's a free program for Windows.
 
-[url=https://citygen.chengmarc.com/]Website[/url] | [url=https://citygen.chengmarc.com/tutorial/]Tutorial[/url] | [url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe]Download for Windows[/url] | [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7]Microsoft Store[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Source code[/url]
+[url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url]
 
-[img]https://citygen.chengmarc.com/site/photos/modern-city.png[/img]
+[size=20px][b]How it works[/b][/size]
 
-[b]Make your first city right away[/b]
-[list]
-[*]Two hand-built asset sets, modern and medieval, come with the app, so your first city needs no building at all.
-[*]A sample world is ready to go: Extract, then Build.
-[/list]
+Mark each building with a gold, a diamond and an emerald block. The app finds them in your world, lays out the roads and places your buildings along them.
 
-[b]Bring your own buildings[/b]
-[list]
-[*]Mark a building with a gold block and a diamond block at opposite corners, and an emerald block at ground level.
-[*]Stack three marked pieces, and your tower grows taller or shorter to fit the city.
-[*]Modern towers, medieval walls: the city takes the look of whatever you build.
-[/list]
+[img]https://citygen.chengmarc.com/site/posts/how-en.jpg[/img]
 
-[b]See it before you build it[/b]
-[list]
-[*]See the plan of a city at once, its streets or the whole of it, and build only when you like what you see.
-[*]Watch it go up, piece by piece, as it's built.
-[*]Every build gives you a rendered picture of the whole city.
-[/list]
+[size=20px][b]No buildings yet?[/b][/size]
 
-[img]https://citygen.chengmarc.com/site/photos/medieval-city.png[/img]
+A modern and a medieval set come with it, so you can make a city before building anything. This is the medieval one:
 
-[b]Make it yours[/b]
-[list]
-[*]Five city sizes, from a village to a metropolis.
-[*]Tune road density, avenue and street spacing, turns and T-junctions, and the building mix.
-[*]Not the one you want? Press Preview for another, as often as you like.
-[/list]
+[img]https://citygen.chengmarc.com/site/posts/castle.jpg[/img] [img]https://citygen.chengmarc.com/site/posts/village.jpg[/img]
 
-[b]Nothing to sign up for[/b]
-[list]
-[*]Works offline. No account, no ads, no tracking.
-[*]Open source under the Apache 2.0 license.
-[/list]
+[size=20px][b]Pick the city you like[/b][/size]
 
-[b]Requirements and limits[/b]
-[list]
-[*]Windows 10 or 11, 64-bit.
-[*]MC: Java Edition 26.1.2 or later, to play the cities it makes. You don't need it to run the app.
-[*]Your buildings must face south.
-[/list]
+You see the city before it's built, and Preview gives you another one. You can also set its size, how dense the roads are and the mix of buildings.
 
-[url=https://citygen.chengmarc.com/]Website[/url] | [url=https://citygen.chengmarc.com/tutorial/]Tutorial[/url] | [url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe]Download for Windows[/url] | [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7]Microsoft Store[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Source code[/url]
+[img]https://citygen.chengmarc.com/site/posts/app-en.jpg[/img]
+
+[size=20px][b]Play it[/b][/size]
+
+You get a normal world to open and walk around in, or a .schem to paste into your own.
+
+[img]https://citygen.chengmarc.com/site/posts/street.jpg[/img]
+
+[size=20px][b]Download[/b][/size]
+
+[url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url]
+
+Windows 10 or 11, 64-bit. The cities need Java Edition 26.1.2 or later, and your buildings have to face south. No account, no ads, works offline.
+
+[url=https://citygen.chengmarc.com/]Website[/url] | [url=https://citygen.chengmarc.com/tutorial/]Tutorial[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Source code[/url]
+
+If you make a city with it, post it here. I'd like to see it.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
