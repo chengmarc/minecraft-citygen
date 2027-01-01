@@ -17,7 +17,11 @@ One row per map or video. One piece can go to several places.
 
 | Piece | Kind | Status | To do |
 |---|---|---|---|
-| Medieval city | Map | To make | Confirm who built the bundled medieval buildings, generate the city, take the pictures, pack the world |
+| Very Small Medieval Town | Map | Posted | |
+| Small Modern City | Map | Posted | |
+| Medieval city | Map | To make, later | Generate the city, take the pictures, pack the world |
+
+The user built the bundled medieval buildings, the castle included, so a post can say so and offer the world.
 
 ## Where each is posted
 
@@ -25,6 +29,8 @@ Status goes To post, Waiting (for a moderator), Posted.
 
 | Piece | Language | Where | Account | Status | To do |
 |---|---|---|---|---|---|
+| Very Small Medieval Town | English | [Planet Minecraft](https://www.planetminecraft.com/project/very-small-medieval-town/) | minecraft-citygen | Posted | |
+| Small Modern City | English | [Planet Minecraft](https://www.planetminecraft.com/project/small-modern-city-7054526/) | minecraft-citygen | Posted | |
 | Medieval city | 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | mc-citygen | To post | Read the section's rules |
 | Medieval city | 简体中文 | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/) | mc-citygen | To post | Read the section's rules |
 | Medieval city | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/) | minecraft-citygen | To post | Read the section's pinned rules |
@@ -35,7 +41,6 @@ Looked up on 2027-01-01.
 
 | Language | Where | What's known |
 |---|---|---|
-| English | [Planet Minecraft](https://www.planetminecraft.com/) | The account is ready, and nothing is posted |
 | 简体中文 | [拾木空间](https://www.mcimg.com/), was 投影工坊 | For .litematic, .schematic and worlds. Needs JavaScript, so its activity and .schem support aren't checked |
 | Français | [Minecraft Francophone](https://discord.com/invite/mcfr), on Discord | Has channels for builds, by its listing |
 | Français | [Minecraft-France](https://www.minecraft-france.fr/) | A news site with Maps and Tools pages: to write to, not to post on |
