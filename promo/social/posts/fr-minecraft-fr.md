@@ -1,4 +1,4 @@
-# Français
+# Français - Minecraft.fr
 
 ## Title
 

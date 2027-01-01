@@ -1,4 +1,4 @@
-# Русский
+# Русский - Minecraft RU, on Discord
 
 ## Title
 
