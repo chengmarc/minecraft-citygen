@@ -15,7 +15,7 @@ Its rules want software in the resource center (资源中心), which makes the d
 |---|---|
 | Prefixes | 原创, 软件资源 |
 | Title | The title above |
-| Tag line | 自己盖几栋楼，自动拼成一整座城。免费开源。 |
+| Tag line | 把存档里的建筑自动拼成一座城市，免费开源 |
 | 积分出售资源, 启用售出副本份数 | Off: it's free |
 | Type | External download URL: https://github.com/chengmarc/minecraft-citygen/releases/latest |
 | Version number | 2.2.0 |
@@ -24,7 +24,7 @@ Its rules want software in the resource center (资源中心), which makes the d
 | 语言支持 | 简体中文、English、Español、日本語、Deutsch、Français、Português、Русский |
 | 前置组件 | Blank: none needed |
 | Description | The post below, in the editor's BBCode mode |
-| Tags, at least 2 | 城市生成器, 城市, 建筑, 地图生成, schem, java版 |
+| Tags, at least 2 | java, schem: both exist there. Type each one and press Enter |
 | 捐赠链接 | Blank |
 | Additional information URL | https://citygen.chengmarc.com/zh-CN/ |
 | Alternative support URL | Blank, so questions go in the thread |
@@ -35,31 +35,33 @@ Its rules want software in the resource center (资源中心), which makes the d
 ```text
 [url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/site/posts/top-zh.jpg[/img][/url]
 
-自己盖几栋楼，剩下的交给 MC CityGen：铺路、排房子、插地标，自动拼出一整座城。Windows 软件，免费开源。
+自己写的一个城市生成器，免费开源。跟一般的生成器不太一样，它用的是你自己存档里的建筑：你负责建房子，它负责规划路网，再把房子一栋栋摆上去，最后生成一座完整的城市。
 
 [url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][img]https://citygen.chengmarc.com/site/badges/download.png[/img][/url] [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7][img]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/img][/url]
 
-[HEADING=2]怎么用[/HEADING]
+[HEADING=2]使用方法[/HEADING]
 
-每栋楼放三个方块做标记：金块和钻石块放在对角，绿宝石块标地面高度。软件会自己去存档里把这些楼找出来，当成模块拼城市。
+1. 在存档里建好房子，对角放金块和钻石块框出范围，再用绿宝石块标出地面高度
+2. 在软件里选好存档和区域，点“提取”
+3. 点“建造”，等它跑完就行
 
 [img]https://citygen.chengmarc.com/site/posts/how-zh.jpg[/img]
 
-[HEADING=2]手头没有建筑？[/HEADING]
+[HEADING=2]自带素材[/HEADING]
 
-自带现代和中世纪两套，装好就能直接用。下面这座是中世纪那套拼出来的：
+不想自己建也没关系，软件自带现代和中世纪两套素材，可以直接用。下面是用中世纪素材生成的：
 
 [img]https://citygen.chengmarc.com/site/posts/castle.jpg[/img] [img]https://citygen.chengmarc.com/site/posts/village.jpg[/img]
 
-[HEADING=2]不满意就换一座[/HEADING]
+[HEADING=2]预览和设置[/HEADING]
 
-开建之前先看效果，不喜欢就点“预览”，再随机一座。城市大小、路网密度、各类建筑的比例都能调。
+生成前可以先预览，不满意就再点一次“预览”，会重新随机布局。城市规模、路网密度、建筑比例这些都可以调。
 
 [img]https://citygen.chengmarc.com/site/posts/app-zh.jpg[/img]
 
-[HEADING=2]直接进游戏逛[/HEADING]
+[HEADING=2]导出[/HEADING]
 
-导出的就是普通存档，打开就能玩。想搬进自己的存档，也有 .schem 文件可以用。
+生成完直接就是一个存档，可以进去玩。同时也会导出 .schem，用 WorldEdit 就能贴到别的存档里。
 
 [img]https://citygen.chengmarc.com/site/posts/street.jpg[/img]
 
@@ -69,12 +71,12 @@ Its rules want software in the resource center (资源中心), which makes the d
 
 系统：Windows 10 / 11，64 位
 游戏版本：Java 版 26.1.2 及以上
-注意：自己盖的楼要朝南
-不用注册，没有广告，断网也能用。
+注意：房子要朝南建
+不用注册，没有广告，不联网也能用
 
 [url=https://citygen.chengmarc.com/zh-CN/]官网[/url] | [url=https://citygen.chengmarc.com/zh-CN/tutorial/]教程[/url] | [url=https://github.com/chengmarc/minecraft-citygen]源代码[/url]
 
-拼出好看的城欢迎发上来。有 bug，或者想要什么功能，直接在帖子里说。
+有 bug 或者建议直接回帖就行，也欢迎晒图。
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 ```
