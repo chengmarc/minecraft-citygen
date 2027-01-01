@@ -48,16 +48,17 @@ SHOTS = ("promo", "styles", "houses", "landmarks")
 SITE = ROOT / "src" / "site"
 SITE_SCREENSHOT = (1600, 900)
 
-# The forum posts' pictures. Those with words are drawn per language, by post.html, and named with it; English is the only
-# one so far. The rest are crops of the site's own: the file, what's kept of it, and its width in the post.
-POST_LANGUAGES = ("en",)
+# The forum posts' pictures. Those with words are drawn per language, by post.html, and named with it, for the languages
+# that have the new post so far. The rest are crops of the site's own: the file, what's kept of it, and its width in the
+# post. The app's window is cropped out of each language's first Store screenshot.
+POST_LANGUAGES = ("en", "zh")
 POST_DRAWN = {"top": 420, "how": 400}   # each one's height
 POST_CROPS = {
     "castle": ("photos/castle.webp", (480, 60, 1480, 824), 445),
     "village": ("photos/village.webp", (560, 256, 1560, 1020), 445),
     "street": ("photos/street.webp", (0, 130, 1920, 1080), 900),
-    "app-en": ("screenshots/1-promo.jpg", (498, 88, 1544, 812), 760),   # the app's window alone
 }
+POST_WINDOW = (498, 88, 1544, 812), 760   # in a screenshot of SITE_SCREENSHOT's size
 
 # Each image: file (from the repo root), page (with its hash), its size in CSS pixels, and its scale.
 # Partner Center's sizes: screenshots 1366 x 768 or larger, box art 2160 x 2160, poster art 1440 x 2160, tile 300 x 300.
@@ -179,9 +180,16 @@ def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
             with Image.open(ROOT / drawn) as image:
                 save(image, f"{name}-{code}")
             (ROOT / drawn).unlink()
-    for name, (file, box, width) in POST_CROPS.items():
-        with Image.open(SITE / file) as image:
-            part = image.crop(box)
+    crops = [(name, SITE / file, box, width, 1) for name, (file, box, width) in POST_CROPS.items()]
+    for code in POST_LANGUAGES:
+        # English's is kept in the site. Another's is only there once the Store's images have been made.
+        file = SITE / "screenshots" / "1-promo.jpg" if code == "en" else ROOT / STORE / code / f"screenshot-1-{code}.png"
+        if file.is_file():
+            with Image.open(file) as image:
+                crops.append((f"app-{code}", file, *POST_WINDOW, image.width / SITE_SCREENSHOT[0]))
+    for name, file, box, width, scale in crops:
+        with Image.open(file) as image:
+            part = image.crop(tuple(round(edge * scale) for edge in box))
         save(part.resize((width, round(part.height * width / part.width)), Image.Resampling.LANCZOS), name)
 
 
