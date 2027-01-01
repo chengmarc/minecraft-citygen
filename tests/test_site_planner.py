@@ -1,4 +1,4 @@
-"""The landing page plans its cities in JavaScript (src/site/planner.js): the same seed must give the app's own city.
+"""The landing page plans its cities in JavaScript (src/site/scripts/city-planner.js): the same seed must give the app's own city.
 
 Needs Node.js, which nothing else here does; without it, the comparison is skipped.
 """
@@ -18,7 +18,7 @@ from citygen.tools.catalog import middle_count, STACK_PARTS, WHOLE
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "src" / "site"
-RENDERED = SITE / "rendered"
+PLANNER = SITE / "assets" / "city-planner"
 SEEDS = (0, 5, 7, 2758, 123456789, 1068557444, 2147483647)
 CITIES = [(seed, fine, gap) for seed in SEEDS for fine in (40, 60, 80) for gap in (3, 5, 7)]
 
@@ -39,7 +39,7 @@ console.log(JSON.stringify(cities.map(([seed, fine, gap]) => {
 
 
 def load_set(name):
-    return json.loads((RENDERED / f"city-{name}.json").read_text(encoding="utf-8"))
+    return json.loads((PLANNER / f"city-{name}.json").read_text(encoding="utf-8"))
 
 
 def app_catalog(data):
@@ -103,7 +103,7 @@ class SitePlannerTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_the_page_plans_the_apps_cities(self):
         with tempfile.TemporaryDirectory() as folder:
-            shutil.copyfile(SITE / "planner.js", Path(folder) / "planner.mjs")
+            shutil.copyfile(SITE / "scripts" / "city-planner.js", Path(folder) / "planner.mjs")
             (Path(folder) / "plan.mjs").write_text(PLAN, encoding="utf-8")
             for name in ("modern", "medieval"):
                 data = load_set(name)
@@ -122,7 +122,7 @@ class SitePlannerTests(unittest.TestCase):
 
 class SiteFilesTests(unittest.TestCase):
     def test_each_sets_road_tiles_are_the_apps(self):
-        # landing_page.py writes them; a change to the app's table needs the sets made again.
+        # packaging/site_buildings.py writes them; a change to the app's table needs the sets made again.
         app = {}
         for layer, ports, name in iter_tile_catalogue():
             connections = {direction if size == "b" else direction.lower() for direction, size in ports}
@@ -133,12 +133,13 @@ class SiteFilesTests(unittest.TestCase):
 
     def test_everything_the_pages_name_is_there(self):
         page = "".join((SITE / name).read_text(encoding="utf-8") for name in ("index.html", "tutorial.html"))
-        page = page.replace("site/sample-world.zip", "")   # build_site.py makes it
-        css = "".join((SITE / name).read_text(encoding="utf-8") for name in ("site.css", "tutorial.css"))
-        links = re.findall(r'(?:src|href)="((?:site/|shared/|app-icon)[^"]+)"', page)   # where build_site.py puts them
-        wanted = {ROOT / "src" / ("shared/app-icon.svg" if name == "app-icon.svg" else name) for name in links}
-        wanted |= {SITE / name for name in re.findall(r"url\(([^)]+)\)", css)}
-        wanted |= {RENDERED / name for set_name in re.findall(r'<option value="([a-z]+)"', page)
+        page = page.replace("sample-world.zip", "")   # build_site.py makes it
+        styles = (SITE / "scripts" / "both-pages.css", SITE / "scripts" / "tutorial.css")
+        links = re.findall(r'(?:src|href)="((?:scripts/|assets/|embedded/|shared/|app-icon)[^"]+)"', page)   # where build_site.py puts them
+        wanted = {ROOT / "src" / ("shared/app-icon.svg" if name == "app-icon.svg" else name if name.startswith("shared/") else f"site/{name}")
+                  for name in links}
+        wanted |= {css.parent / name for css in styles for name in re.findall(r"url\(([^)]+)\)", css.read_text(encoding="utf-8"))}
+        wanted |= {PLANNER / name for set_name in re.findall(r'<option value="([a-z]+)"', page)
                    for name in (f"city-{set_name}.json", f"sprites-{set_name}.webp")}
         self.assertGreater(len(wanted), 25)
         self.assertEqual([], sorted(str(path) for path in wanted if not path.is_file()))

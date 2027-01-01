@@ -1,4 +1,4 @@
-/* The app's own city planner (../citygen/core/road_network.py, city_layout.py and assemble.py's lot fill), in
+/* The app's own city planner (../../citygen/core/road_network.py, city_layout.py and assemble.py's lot fill), in
    JavaScript: the same seed and settings give the same roads, buildings, heights and trees, down to Python's random
    numbers. Python is the original: change it there first, then here. tests/test_site_planner.py compares the two. */
 class PyRandom {

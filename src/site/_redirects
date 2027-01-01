@@ -1,0 +1,19 @@
+# Where things were until 2027-01, for live posts and anything else outside that still asks for them there. Cloudflare reads this
+# at the website's root. The first line that fits is followed, so single files come before the folders (*).
+/site/sample-world.zip /sample-world.zip 301
+/site/app-icon.png /embedded/app-icon.png 301
+/site/photos/castle-near.webp /assets/tutorial/castle-near.webp 301
+/site/photos/castle-near-small.webp /assets/tutorial/castle-near-small.webp 301
+/site/photos/mark-one.webp /assets/tutorial/mark-one.webp 301
+/site/photos/mark-three.webp /assets/tutorial/mark-three.webp 301
+# No longer on the site: the nearest picture there is.
+/site/photos/modern-city.png /embedded/readme/1-promo.jpg 301
+/site/photos/medieval-city.png /assets/home-page/castle.webp 301
+/site/posts/* /embedded/posts/:splat 301
+/site/signatures/* /embedded/signatures/:splat 301
+/site/badges/* /embedded/badges/:splat 301
+/site/screenshots/* /embedded/readme/:splat 301
+/site/photos/* /assets/home-page/:splat 301
+/site/rendered/* /assets/city-planner/:splat 301
+/site/blocks/* /assets/blocks/:splat 301
+/site/fonts/* /assets/fonts/:splat 301

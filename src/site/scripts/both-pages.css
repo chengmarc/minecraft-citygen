@@ -1,10 +1,10 @@
 /* Pictures taken in the game carry the page, edge to edge: a slide show at the top, where the planner's city goes up, then
    a medieval town, and towers by night at the end.
-   Colours are the app's own (../shared/tokens.css); its controls are drawn after its app.css. */
+   Colours are the app's own (../../shared/tokens.css); its controls are drawn after its app.css. */
 /* Two faces. Big Shoulders is drawn from city street signs, for headlines; Public Sans was made for public services,
-   for everything else, the app's pieces included. Both under the SIL Open Font License (fonts/OFL-*.txt). */
-@font-face { font-family: "Big Shoulders Display"; font-weight: 100 900; font-display: swap; src: url(fonts/big-shoulders.woff2) format("woff2"); }
-@font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url(fonts/public-sans.woff2) format("woff2"); }
+   for everything else, the app's pieces included. Both under the SIL Open Font License (../assets/fonts/OFL-*.txt). */
+@font-face { font-family: "Big Shoulders Display"; font-weight: 100 900; font-display: swap; src: url(../assets/fonts/big-shoulders.woff2) format("woff2"); }
+@font-face { font-family: "Public Sans"; font-weight: 100 900; font-display: swap; src: url(../assets/fonts/public-sans.woff2) format("woff2"); }
 :root {
   --ink: #17324d; --ink-soft: #3a5875;   /* on the plain sky */
   --paper: #e4f0fb;                      /* the plain sky */
@@ -102,7 +102,7 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 /* --city is how wide the diamond of ground is. */
 .city { --city: min(51vw, 1120px, 112svh); position: absolute; z-index: 1; bottom: clamp(92px, 14svh, 160px); left: 70%; width: var(--city); transform: translateX(-50%); pointer-events: none; }
 /* The city is an architect's model: it goes up on a white board, which keeps it apart from the picture behind. */
-.city::before { content: ""; position: absolute; inset: auto -6% calc(var(--city) * -.058); aspect-ratio: 1120 / 588; background: url(board.svg) 0 0 / 100% 100%; filter: drop-shadow(0 26px 30px rgba(6,16,30,.6)); }
+.city::before { content: ""; position: absolute; inset: auto -6% calc(var(--city) * -.058); aspect-ratio: 1120 / 588; background: url(../assets/city-planner/board.svg) 0 0 / 100% 100%; filter: drop-shadow(0 26px 30px rgba(6,16,30,.6)); }
 #city { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); }
 .city-scene { position: relative; }
 .city-scene canvas { display: block; width: 100%; height: auto; }

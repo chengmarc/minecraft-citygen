@@ -1,10 +1,10 @@
 /* The landing page: the city in the hero and the pictures behind it, and one
-   building becoming a city. rendered/ is made by
-   promo/generator/landing_page.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../shared/city.js, as in
+   building becoming a city. The buildings, in ../assets/city-planner/, are made by
+   packaging/site_buildings.py; how a city goes up (CityScene, drawLanding, loadSheet) is ../../shared/city.js, as in
    the app. */
-import { backToFront, CELL, eachCell, planCity } from "./planner.js";
+import { backToFront, CELL, eachCell, planCity } from "./city-planner.js";
 
-const rendered = name => new URL(`rendered/${name}`, import.meta.url).href;
+const planned = name => new URL(`../assets/city-planner/${name}`, import.meta.url).href;
 const $ = id => document.getElementById(id);
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -15,8 +15,8 @@ let run = 0;
 /* A building set: what the planner needs to know of its pieces, and their sprites. Asked for again if it failed. */
 const sets = {};
 const loadSet = name => sets[name] ??= Promise.all([
-  fetch(rendered(`city-${name}.json`)).then(r => { if (!r.ok) throw new Error(`${r.url}: ${r.status}`); return r.json(); }),
-  loadSheet(rendered(`sprites-${name}.webp`)),
+  fetch(planned(`city-${name}.json`)).then(r => { if (!r.ok) throw new Error(`${r.url}: ${r.status}`); return r.json(); }),
+  loadSheet(planned(`sprites-${name}.webp`)),
 ]).catch(error => { delete sets[name]; throw error; });
 
 /* Where each sprite lands: 4 x 2 pixels of ground and 3 of height to a block, as the app renders a city. */
