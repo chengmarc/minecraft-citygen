@@ -15,7 +15,7 @@ uploaded to VirusTotal.
 ## Title
 
 ```text
-[Logiciel] Map - MC CityGen, générateur de villes (Windows)
+[Logiciel] Map - MC CityGen, générateur modulaire de villes (Windows)
 ```
 
 ## Post
@@ -23,7 +23,7 @@ uploaded to VirusTotal.
 ```text
 [CENTER][URL=https://citygen.chengmarc.com/fr/][IMG]https://citygen.chengmarc.com/site/posts/top-fr.jpg[/IMG][/URL][/CENTER]
 
-MC CityGen est un générateur de villes pour Windows. Il lit les bâtiments présents dans un de vos mondes, trace un réseau de rues et place ces bâtiments le long des rues pour former une ville entière. Vous pouvez utiliser vos propres constructions ou celles fournies avec le logiciel.
+MC CityGen est un générateur modulaire de villes pour Windows. Il lit les bâtiments présents dans un de vos mondes, trace un réseau de rues et place ces bâtiments le long des rues pour former une ville entière. Vous pouvez utiliser vos propres constructions ou celles fournies avec le logiciel.
 
 [TABLE]
 [TR][TD][B]Type[/B][/TD][TD]Logiciel gratuit, open source (Apache 2.0), dont je suis l’auteur[/TD][/TR]
