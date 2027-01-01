@@ -1,12 +1,21 @@
 # Français - Minecraft.fr
 
 XenForo's BBCode. In [Outils et Logiciels](https://minecraft.fr/forum/forums/outils-et-logiciels.276/), whose titles start with
-the kind of tool. Read its pinned rules first: [Règles de la section Outils](https://minecraft.fr/forum/threads/85296/).
+the kind of tool. Its [rules](https://minecraft.fr/forum/threads/85296/), read on 2027-01-01; a post that misses one is
+closed, then deleted:
+
+- **Title:** `[Type] Subject - Name (Platform)`, the type being Web, Logiciel, WIP or Portable.
+- **Post:** screenshots, a download link, each feature in detail, and a link to a virus scan of the file.
+- **Changelog:** at the bottom, kept up to date with each version.
+- **No poll.**
+
+The scan's address is the installer's SHA-256, so it changes with every version, and works once that installer has been
+uploaded to VirusTotal.
 
 ## Title
 
 ```text
-[Logiciel] MC CityGen - Générateur de villes Minecraft à partir de vos bâtiments
+[Logiciel] Map - MC CityGen, générateur de villes (Windows)
 ```
 
 ## Post
@@ -75,6 +84,7 @@ GitHub : [URL]https://github.com/chengmarc/minecraft-citygen/releases/latest[/UR
 Microsoft Store : [URL]https://apps.microsoft.com/detail/9NPSMX3TB1T7[/URL]
 Code source : [URL]https://github.com/chengmarc/minecraft-citygen[/URL]
 Site web : [URL]https://citygen.chengmarc.com/fr/[/URL]
+Analyse antivirus (VirusTotal) : [URL]https://www.virustotal.com/gui/file/c66e8f90dc9065057de393f128dee2db1b72b5e52b709db6e56b8fc0f61d135c[/URL]
 
 [HEADING=2]Remarques[/HEADING]
 
@@ -82,5 +92,24 @@ Site web : [URL]https://citygen.chengmarc.com/fr/[/URL]
 [*]Le code a été écrit avec l’aide d’une IA, tout comme le texte de ce message. Le français n’est pas ma langue maternelle : n’hésitez pas à me signaler les erreurs.
 [*]Pour un bug ou une suggestion, répondez à ce sujet, si possible avec une capture d’écran et la version du logiciel.
 [*]Ce logiciel n’est pas un produit Minecraft officiel. Il n’est ni approuvé par Mojang ou Microsoft, ni associé à eux.
+[/LIST]
+
+[HEADING=2]Historique des versions[/HEADING]
+
+[B]2.2.0[/B] (27 décembre 2026)
+[LIST]
+[*]Deux étapes au lieu de trois : Extraire, puis Construire
+[*]Le plan de la ville s’affiche avant la construction, et on la voit s’élever pendant celle-ci
+[*]Les mondes présents sur le PC sont trouvés automatiquement
+[*]Carte du monde environ 40 fois plus rapide, pour les mondes créés depuis Minecraft 1.2
+[*]Prise en charge de Minecraft 26.3, 26.4 et 26.4.1
+[/LIST]
+[B]2.1.0[/B] (31 octobre 2026)
+[LIST]
+[*]Interface en huit langues, dont le français
+[/LIST]
+[B]2.0.0[/B] (25 octobre 2026)
+[LIST]
+[*]Nouvelle interface
 [/LIST]
 ```
