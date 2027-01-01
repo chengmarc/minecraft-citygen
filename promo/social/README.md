@@ -112,6 +112,19 @@ What each site lets us fill in, and what's there now. Recorded as each account i
   tools, Outils et Logiciels, had 70 threads, the last from 2026-12-22. Its threads, the rules included, block automated
   reading.
 
+Places to share a city as a map, like Planet Minecraft, looked up on 2027-01-01. Nothing is posted there yet:
+
+| Language | Where | What's known |
+|---|---|---|
+| 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | Replies the same day. Has city maps, one generated from OpenStreetMap |
+| 简体中文 | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/) | 514 maps, mostly to play |
+| 简体中文 | [拾木空间](https://www.mcimg.com/), was 投影工坊 | For .litematic, .schematic and worlds. Needs JavaScript, so its activity and .schem support aren't checked |
+| Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/) | Its description names cities. Slow: about one new map a month. Has pinned rules |
+| Français | [Minecraft Francophone](https://discord.com/invite/mcfr), on Discord | Has channels for builds, by its listing |
+| Français | [Minecraft-France](https://www.minecraft-france.fr/) | A news site with Maps and Tools pages: to write to, not to post on |
+
+Skipped: fr-minecraft.net, whose last map is from 2022, and MCBBS纪念版, which is quiet.
+
 The other languages, left for later:
 
 - **日本語:** [クラフターズコロニー](https://minecraft-mcworld.com/), active the same day, but it has no section for tools: things are shared by uploading them to a category.
