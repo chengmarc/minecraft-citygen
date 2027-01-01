@@ -6,18 +6,29 @@
 MC CityGen - Minecraft 城市生成器
 ```
 
-## MineBBS's other fields
+## MineBBS's fields
 
-Its rules want software in the resource center (资源中心), which makes the discussion thread itself.
+Its rules want software in the resource center (资源中心), which makes the discussion thread itself. Ours goes in
+[软件资源 / 实用软件](https://www.minebbs.com/resources/categories/14/). In the form's order, as seen on 2027-01-01:
 
-- **Prefix (前缀):** 原创, and 源码 if it takes two
-- **Short description (简介):** see below
-- **Version:** 2.2.0
-- **Download, as an external link:** https://github.com/chengmarc/minecraft-citygen/releases/latest
-
-```text
-用你自己的建筑，生成一整座 Minecraft 城市。免费开源的 Windows 软件。
-```
+| Field | What goes there |
+|---|---|
+| Prefixes | 原创, 软件资源 |
+| Title | The title above |
+| Tag line | 用你自己的建筑，生成一整座 Minecraft 城市。免费开源的 Windows 软件。 |
+| 积分出售资源, 启用售出副本份数 | Off: it's free |
+| Type | External download URL: https://github.com/chengmarc/minecraft-citygen/releases/latest |
+| Version number | 2.2.0 |
+| 版权类型 | 原创 |
+| 版权链接 | https://github.com/chengmarc/minecraft-citygen |
+| 语言支持 | 简体中文、English、Español、日本語、Deutsch、Français、Português、Русский |
+| 前置组件 | Blank: none needed |
+| Description | The post below, in the editor's BBCode mode |
+| Tags, at least 2 | 城市生成器, 城市, 建筑, 地图生成, schem, java版 |
+| 捐赠链接 | Blank |
+| Additional information URL | https://citygen.chengmarc.com/zh-CN/ |
+| Alternative support URL | Blank, so questions go in the thread |
+| Icon | `src/site/app-icon.png` |
 
 ## Post
 
