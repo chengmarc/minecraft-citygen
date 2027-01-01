@@ -15,7 +15,7 @@ Its rules want software in the resource center (资源中心), which makes the d
 |---|---|
 | Prefixes | 原创, 软件资源 |
 | Title | The title above |
-| Tag line | 把存档里的建筑自动拼成一座城市，免费开源 |
+| Tag line | 读取存档内的建筑，自动铺路，城市生成 |
 | 积分出售资源, 启用售出副本份数 | Off: it's free |
 | Type | External download URL: https://github.com/chengmarc/minecraft-citygen/releases/latest |
 | Version number | 2.2.0 |
