@@ -1,65 +1,86 @@
 # Français - Minecraft.fr
 
+XenForo's BBCode. In [Outils et Logiciels](https://minecraft.fr/forum/forums/outils-et-logiciels.276/), whose titles start with
+the kind of tool. Read its pinned rules first: [Règles de la section Outils](https://minecraft.fr/forum/threads/85296/).
+
 ## Title
 
 ```text
-MC CityGen - Générateur de villes Minecraft
+[Logiciel] MC CityGen - Générateur de villes Minecraft à partir de vos bâtiments
 ```
 
 ## Post
 
 ```text
-[b]Une ville Minecraft entière avec vos propres bâtiments.[/b]
+[CENTER][URL=https://citygen.chengmarc.com/fr/][IMG]https://citygen.chengmarc.com/site/posts/top-fr.jpg[/IMG][/URL][/CENTER]
 
-Construisez quelques bâtiments dans votre propre monde MC, marquez chacun avec trois blocs et obtenez une ville complète dans leur style : avenues et rues, maisons dans chaque quartier et monuments répartis dans la ville. Ouvrez-la comme un monde prêt à jouer, ou emportez le schematic .schem dans l'un de vos mondes.
+MC CityGen est un générateur de villes pour Windows. Il lit les bâtiments présents dans un de vos mondes, trace un réseau de rues et place ces bâtiments le long des rues pour former une ville entière. Vous pouvez utiliser vos propres constructions ou celles fournies avec le logiciel.
 
-[url=https://citygen.chengmarc.com/fr/]Site web[/url] | [url=https://citygen.chengmarc.com/fr/tutorial/]Tutoriel[/url] | [url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe]Télécharger pour Windows[/url] | [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7]Microsoft Store[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Code source[/url]
+[TABLE]
+[TR][TD][B]Type[/B][/TD][TD]Logiciel gratuit, open source (Apache 2.0), dont je suis l’auteur[/TD][/TR]
+[TR][TD][B]Version[/B][/TD][TD]2.2.0[/TD][/TR]
+[TR][TD][B]Système[/B][/TD][TD]Windows 10 ou 11, 64 bits[/TD][/TR]
+[TR][TD][B]Minecraft[/B][/TD][TD]Java Edition 26.1.2 ou plus récent pour ouvrir les villes générées[/TD][/TR]
+[TR][TD][B]Langues[/B][/TD][TD]Français, anglais et 6 autres[/TD][/TR]
+[TR][TD][B]Connexion[/B][/TD][TD]Aucune, et pas de compte à créer[/TD][/TR]
+[/TABLE]
 
-[img]https://citygen.chengmarc.com/site/photos/modern-city.png[/img]
+[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/site/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/IMG][/URL][/CENTER]
 
-[b]Créez votre première ville tout de suite[/b]
-[list]
-[*]Deux sets faits main, moderne et médiéval, sont fournis avec l'application : votre première ville ne demande aucune construction.
-[*]Un monde d'exemple est prêt : Extraire, puis Construire.
-[/list]
+[HEADING=2]Fonctionnement[/HEADING]
 
-[b]Apportez vos propres bâtiments[/b]
-[list]
-[*]Marquez un bâtiment avec un bloc d'or et un bloc de diamant aux coins opposés, et un bloc d'émeraude au niveau du sol.
-[*]Empilez trois pièces marquées, et votre tour grandit ou rapetisse pour s'adapter à la ville.
-[*]Tours modernes, remparts médiévaux : la ville prend l'allure de ce que vous construisez.
-[/list]
+[CENTER][IMG]https://citygen.chengmarc.com/site/posts/how-fr.jpg[/IMG][/CENTER]
 
-[b]Voyez avant de construire[/b]
-[list]
-[*]Voyez aussitôt le plan d'une ville, ses rues ou l'ensemble, et ne construisez que s'il vous plaît.
-[*]Regardez-la s'élever, pièce par pièce, pendant sa construction.
-[*]Chaque construction vous donne une image rendue de toute la ville.
-[/list]
+[LIST=1]
+[*][B]Marquer :[/B] dans votre monde, posez un bloc d’or, un bloc de diamant et un bloc d’émeraude sur chaque bâtiment. Ils indiquent le début, la fin et le niveau du sol.
+[*][B]Extraire :[/B] choisissez le monde, puis délimitez sur la carte les zones de routes, de maisons et de monuments. Le logiciel y relève les bâtiments un par un.
+[*][B]Construire :[/B] le plan de la ville s’affiche d’abord. S’il vous convient, lancez la construction : vous obtenez un monde, un fichier .schem et une image de la ville entière.
+[/LIST]
 
-[img]https://citygen.chengmarc.com/site/photos/medieval-city.png[/img]
+[HEADING=2]Bâtiments fournis[/HEADING]
 
-[b]Faites-en votre ville[/b]
-[list]
-[*]Cinq tailles de ville, du village à la métropole.
-[*]Réglez la densité des routes, l'espacement des avenues et des rues, les virages, les carrefours en T et le mélange de bâtiments.
-[*]Ce n'est pas la bonne ? Cliquez sur Aperçu pour en voir une autre, autant de fois que vous voulez.
-[/list]
+Un monde d’exemple est inclus, avec un set moderne et un set médiéval, et ses zones sont déjà choisies. Pour un premier essai, il suffit de cliquer sur « Extraire » puis sur « Construire », sans rien marquer. Voici une ville faite avec le set médiéval :
 
-[b]Aucune inscription[/b]
-[list]
-[*]Fonctionne hors ligne. Sans compte, sans publicité, sans suivi.
-[*]Open source sous licence Apache 2.0.
-[/list]
+[CENTER][IMG]https://citygen.chengmarc.com/site/posts/castle.jpg[/IMG] [IMG]https://citygen.chengmarc.com/site/posts/village.jpg[/IMG][/CENTER]
 
-[b]Configuration et limites[/b]
-[list]
-[*]Windows 10 ou 11, 64 bits.
-[*]MC : Java Edition 26.1.2 ou version ultérieure, pour jouer aux villes créées. Inutile pour lancer l'application.
-[*]Vos bâtiments doivent être orientés vers le sud.
-[/list]
+[HEADING=2]Aperçu et réglages[/HEADING]
 
-[url=https://citygen.chengmarc.com/fr/]Site web[/url] | [url=https://citygen.chengmarc.com/fr/tutorial/]Tutoriel[/url] | [url=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe]Télécharger pour Windows[/url] | [url=https://apps.microsoft.com/detail/9NPSMX3TB1T7]Microsoft Store[/url] | [url=https://github.com/chengmarc/minecraft-citygen]Code source[/url]
+Chaque clic sur « Aperçu » propose un autre plan. Vous pouvez régler la taille de la ville (cinq niveaux), la densité des rues, l’espacement des avenues et des rues, la fréquence des virages et des carrefours en T, et la proportion de chaque type de bâtiment.
 
-NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
+[CENTER][IMG]https://citygen.chengmarc.com/site/posts/app-fr.jpg[/IMG][/CENTER]
+
+[HEADING=2]Résultat[/HEADING]
+
+Le monde généré s’ouvre directement dans le jeu. Pour placer la ville dans un monde existant, importez le fichier .schem avec WorldEdit. Les blocs de repère sont retirés automatiquement.
+
+[CENTER][IMG]https://citygen.chengmarc.com/site/posts/street.jpg[/IMG][/CENTER]
+
+[HEADING=2]Marquer ses propres bâtiments[/HEADING]
+
+[LIST]
+[*]La façade doit être orientée au sud (F3 pour vérifier). Sinon, le bâtiment tournera le dos à la rue.
+[*]L’or se place en bas, à l’avant droit, et le diamant en haut, au coin opposé. L’émeraude se place juste à côté de l’or, à la hauteur de la rue.
+[*]Un bâtiment mal marqué est ignoré et n’apparaît pas parmi les pièces extraites.
+[*]N’utilisez pas de blocs d’or, de diamant ou d’émeraude en décoration : ils sont retirés avec les repères.
+[*]Une tour peut être découpée en trois parties (bas, milieu, haut). Le milieu se répète, ce qui donne des hauteurs différentes.
+[/LIST]
+
+Tutoriel complet, avec images : [URL]https://citygen.chengmarc.com/fr/tutorial/[/URL]
+
+[HEADING=2]Téléchargement[/HEADING]
+
+[CENTER][URL=https://github.com/chengmarc/minecraft-citygen/releases/latest/download/MC.CityGen-setup.exe][IMG]https://citygen.chengmarc.com/site/badges/download.png[/IMG][/URL] [URL=https://apps.microsoft.com/detail/9NPSMX3TB1T7][IMG]https://citygen.chengmarc.com/site/badges/microsoft-store.png[/IMG][/URL][/CENTER]
+
+GitHub : [URL]https://github.com/chengmarc/minecraft-citygen/releases/latest[/URL]
+Microsoft Store : [URL]https://apps.microsoft.com/detail/9NPSMX3TB1T7[/URL]
+Code source : [URL]https://github.com/chengmarc/minecraft-citygen[/URL]
+Site web : [URL]https://citygen.chengmarc.com/fr/[/URL]
+
+[HEADING=2]Remarques[/HEADING]
+
+[LIST]
+[*]Le code a été écrit avec l’aide d’une IA, tout comme le texte de ce message. Le français n’est pas ma langue maternelle : n’hésitez pas à me signaler les erreurs.
+[*]Pour un bug ou une suggestion, répondez à ce sujet, si possible avec une capture d’écran et la version du logiciel.
+[*]Ce logiciel n’est pas un produit Minecraft officiel. Il n’est ni approuvé par Mojang ou Microsoft, ni associé à eux.
+[/LIST]
 ```

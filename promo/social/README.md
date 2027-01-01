@@ -41,7 +41,7 @@ One row per place we post: the account, the post and what's left to do. One plac
 | Español   |                                                                                                                                                                       |                                                                                | Choose      |                | [es.md](posts/es.md)                       | Find a site                                                  |
 | 日本語       | [クラフターズコロニー](https://minecraft-mcworld.com/)                                                                                                                          |                                                                                | To register |                | [ja-crafters-colony.md](posts/ja-crafters-colony.md)                       |                                                              |
 | Deutsch   | [Minecraft-Forum.de](https://www.minecraft-forum.de/)                                                                                                                 |                                                                                | To register |                | [de-minecraft-forum-de.md](posts/de-minecraft-forum-de.md)                       |                                                              |
-| Français  | [Minecraft.fr](https://forum.minecraft.fr/)                                                                                                                           |                                                                                | To register |                | [fr-minecraft-fr.md](posts/fr-minecraft-fr.md)                       |                                                              |
+| Français | [Minecraft.fr](https://minecraft.fr/forum/forums/outils-et-logiciels.276/) | | To register | 2.2.0 | [fr-minecraft-fr.md](posts/fr-minecraft-fr.md) | Read the section's pinned rules, then post |
 | Português | [Minecraft Brasil, on Discord](https://discord.com/servers/minecraft-brasil-870126035553902742)                                                                       |                                                                                | To register |                | [pt-minecraft-brasil.md](posts/pt-minecraft-brasil.md)                       |                                                              |
 | Русский   | [Minecraft RU, on Discord](https://discord.com/servers/minecraft-ru-855114187751424021) or [RuBukkit](https://rubukkit.org/)                                          |                                                                                | Choose      |                | [ru-minecraft-ru.md](posts/ru-minecraft-ru.md)                       | Discord would use the same account as Português              |
 
@@ -116,8 +116,9 @@ What each site lets us fill in, and what's there now. Recorded as each account i
   2027-01-01: say what AI made or helped with; a virus scan link, as the installer isn't built by CI; a download with no sign-up;
   a title like "[MC version] name (version) —— what it does"; say it's original.
 - **日本語:** active the same day, but it has no section for tools: things are shared by uploading them to a category.
-- **Français:** calls itself the biggest French one; it didn't answer when checked. fr-minecraft.net works, but its sections for this
-  have been quiet since 2022.
+- **Français:** Minecraft.fr's forum is at minecraft.fr/forum, was forum.minecraft.fr, and was active on 2027-01-01. Its section for
+  tools, Outils et Logiciels, had 70 threads, the last from 2026-12-22. Its threads, the rules included, block automated
+  reading.
 - **Português, Русский:** about 137,000 and 123,000 members by their own listing. No forum in Portuguese was found. RuBukkit
   blocks automated reading, so open it to see if it's active.
 - **Deutsch:** blocks automated reading too.
