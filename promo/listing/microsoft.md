@@ -38,7 +38,7 @@ None. "This product has been tested to meet accessibility guidelines" stays unch
 
 One for each language in the package. Export listing and Import listings take them all at once, as a `.csv` and a folder; its `default` column fills any language left blank, so what's the same in every language is entered once there.
 
-Each language has a page with its text, and a folder with its images, in `promo/out/store/`, which `python promo/generator/render.py` makes:
+Each language has a page with its text, and a folder with its images, in `promo/out/store/`, which `python promo/generator/render.py` makes. Each image's name ends with its language, `<code>` below, such as `screenshot-1-fr.png`:
 
 | Language | Text | Images |
 |---|---|---|
@@ -68,10 +68,10 @@ On the language's page, one per line; "Add more" for each. At most 20, 200 chara
 In this order; the first is shown first.
 
 ```text
-screenshot-1-promo.png
-screenshot-2-styles.png
-screenshot-3-houses.png
-screenshot-4-landmarks.png
+screenshot-1-<code>.png
+screenshot-2-<code>.png
+screenshot-3-<code>.png
+screenshot-4-<code>.png
 ```
 
 ### 9:16 Poster art (1440x2160)
@@ -79,19 +79,19 @@ screenshot-4-landmarks.png
 The main logo on Windows 10 and 11.
 
 ```text
-poster-art-1440x2160.png
+poster-art-1440x2160-<code>.png
 ```
 
 ### 1:1 Box art (2160x2160)
 
 ```text
-box-art-2160.png
+box-art-2160-<code>.png
 ```
 
 ### 1:1 App tile icon (300x300)
 
 ```text
-store-logo-300.png
+store-logo-300-<code>.png
 ```
 
 The 150x150 and 71x71 icons stay empty: the Store takes them from the package. So do the trailers and the Xbox images.
