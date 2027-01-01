@@ -19,6 +19,7 @@ One row per map or video. One piece can go to several places.
 |---|---|---|---|
 | Very Small Medieval Town | Map | Posted | |
 | Small Modern City | Map | Posted | |
+| [Townhouse Neighbourhood](townhouse-neighbourhood.md) | Map | Ready | Open the cleaned zip in the game once, then post |
 | Medieval city | Map | To make, later | Generate the city, take the pictures, pack the world |
 
 The user built the bundled medieval buildings, the castle included, so a post can say so and offer the world.
@@ -31,9 +32,9 @@ Status goes To post, Waiting (for a moderator), Posted.
 |---|---|---|---|---|---|
 | Very Small Medieval Town | English | [Planet Minecraft](https://www.planetminecraft.com/project/very-small-medieval-town/) | minecraft-citygen | Posted | |
 | Small Modern City | English | [Planet Minecraft](https://www.planetminecraft.com/project/small-modern-city-7054526/) | minecraft-citygen | Posted | |
-| Medieval city | 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | mc-citygen | To post | Read the section's rules |
-| Medieval city | 简体中文 | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/) | mc-citygen | To post | Read the section's rules |
-| Medieval city | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/) | minecraft-citygen | To post | Read the section's pinned rules |
+| Townhouse Neighbourhood | 简体中文 | [苦力怕论坛, JE地图](https://klpbbs.com/forum-139-1.html) | mc-citygen | To post | Read the section's rules |
+| Townhouse Neighbourhood | 简体中文 | [MineBBS, Java地图](https://www.minebbs.com/resources/categories/68/) | mc-citygen | To post | Read the section's rules |
+| Townhouse Neighbourhood | Français | [Minecraft.fr, Maps](https://minecraft.fr/forum/forums/maps.8/) | minecraft-citygen | To post | Read the section's pinned rules |
 
 ## Other places
 
