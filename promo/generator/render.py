@@ -8,8 +8,11 @@
                                          whose address any post can show them from
     promo/out/signatures/                the forum signatures (../social/signatures.md), one per language, copied to
     src/site/signatures/                 whose address every forum shows them from: never rename one
+    promo/out/posts/                     the forum posts' pictures (../social/posts/), 900 wide, copied to
+    src/site/posts/                      whose address the posts show them from: never rename one
 
-They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html) from the app's
+They are drawn by the pages beside this script (logo.html, shots.html, social.html, portfolio.html, signature.html,
+post.html) from the app's
 own files: its icon, its cities, and its window in each language, which capture_windows.py shoots
 first from the cities replay_scenes.py builds. Uses Microsoft Edge, which comes with Windows, in headless mode.
 
@@ -18,7 +21,7 @@ it's needed, and never kept.
 
 Run from the repo root: python promo/generator/render.py
 With --no-store, only what doesn't need the app's window: the social preview, the portfolio tile, the
-signatures and the site's icon, in a few seconds.
+signatures, the posts' pictures and the site's icon, in a few seconds.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ GENERATOR = Path(__file__).resolve().parent
 ROOT = GENERATOR.parents[1]
 STORE = "promo/out/store"
 SIGNATURES = "promo/out/signatures"
+POSTS = "promo/out/posts"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
 # Every image is in every language, with captions.js's words, each in its own folder, and with the language in its name.
@@ -43,6 +47,17 @@ SHOTS = ("promo", "styles", "houses", "landmarks")
 
 SITE = ROOT / "src" / "site"
 SITE_SCREENSHOT = (1600, 900)
+
+# The forum posts' pictures. Those with words are drawn per language, by post.html, and named with it; English is the only
+# one so far. The rest are crops of the site's own: the file, what's kept of it, and its width in the post.
+POST_LANGUAGES = ("en",)
+POST_DRAWN = {"top": 420, "how": 400}   # each one's height
+POST_CROPS = {
+    "castle": ("photos/castle.webp", (480, 60, 1480, 824), 445),
+    "village": ("photos/village.webp", (560, 256, 1560, 1020), 445),
+    "street": ("photos/street.webp", (0, 130, 1920, 1080), 900),
+    "app-en": ("screenshots/1-promo.jpg", (498, 88, 1544, 812), 760),   # the app's window alone
+}
 
 # Each image: file (from the repo root), page (with its hash), its size in CSS pixels, and its scale.
 # Partner Center's sizes: screenshots 1366 x 768 or larger, box art 2160 x 2160, poster art 1440 x 2160, tile 300 x 300.
@@ -122,7 +137,7 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-store", action="store_true",
-                        help="only the social preview, the portfolio tile, the signatures and the site's icon")
+                        help="only the social preview, the portfolio tile, the signatures, the posts' pictures and the site's icon")
     no_store = parser.parse_args().no_store
 
     edge = find_edge()
@@ -144,6 +159,30 @@ def main() -> None:
 
     if not no_store:
         save_site_screenshots(ROOT / STORE / "en", SITE / "screenshots")
+    save_post_pictures(edge, ROOT / POSTS, SITE / "posts")
+
+
+def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
+    """Draw and crop the posts' pictures into ``out``, as JPEG, and copy them to ``folder``."""
+    from PIL import Image
+
+    def save(image: Image.Image, name: str) -> None:
+        image.convert("RGB").save(out / f"{name}.jpg", quality=90, optimize=True, progressive=True)
+        shutil.copyfile(out / f"{name}.jpg", folder / f"{name}.jpg")
+
+    out.mkdir(parents=True, exist_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    for code in POST_LANGUAGES:
+        for name, height in POST_DRAWN.items():
+            drawn = f"{POSTS}/{name}-{code}.png"
+            render(edge, drawn, f"post.html#{code}.{name}", 900, height, 1)
+            with Image.open(ROOT / drawn) as image:
+                save(image, f"{name}-{code}")
+            (ROOT / drawn).unlink()
+    for name, (file, box, width) in POST_CROPS.items():
+        with Image.open(SITE / file) as image:
+            part = image.crop(box)
+        save(part.resize((width, round(part.height * width / part.width)), Image.Resampling.LANCZOS), name)
 
 
 def save_site_screenshots(english: Path, folder: Path) -> None:

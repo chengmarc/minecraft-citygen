@@ -11,6 +11,7 @@ src/citygen/data/default_world/icon.png linguist-generated
 src/site/screenshots/* linguist-generated
 src/site/app-icon.png linguist-generated
 src/site/signatures/*.png linguist-generated
+src/site/posts/* linguist-generated
 
 # promo/generator/landing_page.py (runs the app's pipeline, which the site's host can't)
 src/site/rendered/* linguist-generated
