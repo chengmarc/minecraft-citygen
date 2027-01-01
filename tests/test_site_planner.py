@@ -133,7 +133,6 @@ class SiteFilesTests(unittest.TestCase):
 
     def test_everything_the_pages_name_is_there(self):
         page = "".join((SITE / name).read_text(encoding="utf-8") for name in ("index.html", "tutorial.html"))
-        page = page.replace("sample-world.zip", "")   # build_site.py makes it
         styles = (SITE / "scripts" / "both-pages.css", SITE / "scripts" / "tutorial.css")
         links = re.findall(r'(?:src|href)="((?:scripts/|assets/|embedded/|shared/|app-icon)[^"]+)"', page)   # where build_site.py puts them
         wanted = {ROOT / "src" / ("shared/app-icon.svg" if name == "app-icon.svg" else name if name.startswith("shared/") else f"site/{name}")

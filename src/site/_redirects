@@ -1,6 +1,5 @@
 # Where things were until 2027-01, for live posts and anything else outside that still asks for them there. Cloudflare reads this
 # at the website's root. The first line that fits is followed, so single files come before the folders (*).
-/site/sample-world.zip /sample-world.zip 301
 /site/app-icon.png /embedded/app-icon.png 301
 /site/photos/castle-near.webp /assets/tutorial/castle-near.webp 301
 /site/photos/castle-near-small.webp /assets/tutorial/castle-near-small.webp 301

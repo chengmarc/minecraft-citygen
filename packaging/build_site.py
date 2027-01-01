@@ -10,7 +10,6 @@ HTML:
         robots.txt  sitemap.xml  _redirects
         scripts/  assets/  embedded/     as in src/site/: where a file is there is its address
         shared/  app-icon.svg            src/shared/, and the icon
-        sample-world.zip                 the app's sample world, the tutorial's download
 
 The words: every element a visitor reads names its key, in data-i18n (what's in it, markup such as <code> included) or
 data-i18n-<attribute> (that attribute; aria is aria-label). The other languages' words are in
@@ -43,7 +42,6 @@ ORIGIN = 'https://citygen.chengmarc.com'
 # site/_redirects.
 COPY = {'site': '.', 'shared': 'shared', 'shared/app-icon.svg': 'app-icon.svg'}
 APP_WORDS = SRC / 'citygen' / 'gui' / 'static' / 'i18n'
-SAMPLE_WORLD = SRC / 'citygen' / 'data' / 'default_world'   # the tutorial's download
 # What the folders leave out: the pages, which are written below, their words, and what goes at the root instead.
 LEAVE_OUT = {'index.html', 'tutorial.html', 'home-page-words.json', 'tutorial-words.json', 'app-icon.svg'}
 
@@ -199,8 +197,6 @@ def main() -> None:
             out.parent.mkdir(exist_ok=True)
             out.write_text(page(html[at], words.get(lang, {}), lang, at), encoding='utf-8')
             print(f'dist/site/{path(lang, at)}index.html  {lang}')
-    shutil.make_archive(str(SITE / 'sample-world'), 'zip', SAMPLE_WORLD.parent, SAMPLE_WORLD.name)
-    print('dist/site/sample-world.zip')
     (SITE / 'sitemap.xml').write_text(sitemap(), encoding='utf-8')
     print(f'dist/site/sitemap.xml  {len(LANGS) * len(PAGES)} addresses')
 
