@@ -8,7 +8,7 @@
 |---|---|
 | 用户名 | `mc-citygen` |
 | 代表作 | MC CityGen |
-| 个人签名 | The [Chinese signature](../guide.md#signatures), or a text link: its editor has buttons for bold, color and links, none for images |
+| 个人签名 | The [Chinese signature](../how-to-post.md#signatures), or a text link: its editor has buttons for bold, color and links, none for images |
 | 时区 | The user's own |
 | 团队认证 | Applied for. Its code, `KLP-4D10FB5B`, is in the GitHub repo's description until it's through |
 
@@ -28,7 +28,7 @@ The [site's](https://klpbbs.com/thread-65605-1-1.html) and [软件资源's](http
 ## On a new version
 
 1. Version in the title and the table.
-2. The [virus scan](../guide.md#on-a-new-version)'s link.
+2. The [virus scan](../how-to-post.md#on-a-new-version)'s link.
 
 ## Post
 

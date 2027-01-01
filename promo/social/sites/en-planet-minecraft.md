@@ -13,7 +13,7 @@ English. Blocks automated reading. It has our maps and no post about the tool: t
 | User banner | The default screenshot |
 | Custom status | MC CityGen Showcase account |
 | Links and social media | citygen.chengmarc.com; the other fields are blank |
-| About page | The [English signature](../guide.md#signatures) |
+| About page | The [English signature](../how-to-post.md#signatures) |
 | Post signature | The same. It isn't synced with the About page: if the line itself changes, change both |
 
 ## Rules

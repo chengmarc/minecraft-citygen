@@ -1,6 +1,6 @@
-# Guide
+# How to post
 
-How we register, post and update. What's particular to one site is in its file in [sites/](sites/).
+Registering, posting and updating. What's particular to one site is in its file in [sites/](sites/).
 
 ## Registering
 
@@ -9,8 +9,8 @@ How we register, post and update. What's particular to one site is in its file i
 2. **Password manager:** save the site, username, email and password as "MC CityGen - *site*". This repository is public, so the
    last two never go in it.
 3. **Profile:** the app's icon, the website's address in that language, and the [signature](#signatures).
-4. **Here:** a file in `sites/`, named `<language>-<site>.md`, with the same sections as the others, and a row in the
-   [README](README.md).
+4. **Here:** a file in `sites/`, named `<language>-<site>.md`, with the same sections as the others, and a row in
+   [posts.md](posts.md) or [content.md](content.md) for what's posted.
 
 ## Posting about the tool
 
@@ -19,7 +19,7 @@ How we register, post and update. What's particular to one site is in its file i
 - **Look:** [苦力怕论坛's](sites/zh-klpbbs.md) is the model: a header, a table of facts, plain headings, a diagram and real
   screenshots.
 - **Tone:** release notes. What it is, how it's used, its limits. No slogans, and a "city builder" rather than a "generator".
-- **Links:** only to our own three pages, never from one community to another.
+- **Links:** only to [our three pages](our-pages.md), never from one community to another.
 - **Once it's public:** add it to the footer and `sameAs` in `src/site/index.html`.
 
 ## Posting content
@@ -34,7 +34,7 @@ How we register, post and update. What's particular to one site is in its file i
 1. Upload the released installer to [VirusTotal](https://www.virustotal.com). The scan's address is
    `https://www.virustotal.com/gui/file/` and the installer's SHA-256, so it changes every time.
 2. If the app looks different, draw the [pictures](#pictures) again.
-3. Go down the tool's table in the [README](README.md), do what each site's file says under "On a new version", and update
+3. Go down the table in [posts.md](posts.md), do what each site's file says under "On a new version", and update
    "Shows".
 
 ## Pictures

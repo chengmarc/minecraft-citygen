@@ -8,7 +8,7 @@ automated reading.
 | Field | What's there |
 |---|---|
 | Username | `minecraft-citygen` |
-| Signature | Blank: its spam filter turned down the [French one](../guide.md#signatures) on the new account. Try again once the thread is public |
+| Signature | Blank: its spam filter turned down the [French one](../how-to-post.md#signatures) on the new account. Try again once the thread is public |
 
 ## Rules
 
@@ -26,7 +26,7 @@ yet.
 ## On a new version
 
 1. Version in the table.
-2. The [virus scan](../guide.md#on-a-new-version)'s link.
+2. The [virus scan](../how-to-post.md#on-a-new-version)'s link.
 3. An entry in the changelog at the bottom.
 
 ## Post
