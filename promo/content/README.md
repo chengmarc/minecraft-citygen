@@ -11,22 +11,10 @@ account, are in [promo/social/](../social/README.md).
 | MC CityGen is | One line at the end, with the website's address | The subject |
 | Over time | A new post for each piece | One post per site, edited for each version |
 
-## Pieces
-
-One row per map or video. One piece can go to several places.
-
-| Piece | Kind | Status | To do |
-|---|---|---|---|
-| Very Small Medieval Town | Map | Posted | |
-| Small Modern City | Map | Posted | |
-| [Townhouse Neighbourhood](townhouse-neighbourhood.md) | Map | Ready | Open the cleaned zip in the game once, then post |
-| Medieval city | Map | To make, later | Generate the city, take the pictures, pack the world |
-
-The user built the bundled medieval buildings, the castle included, so a post can say so and offer the world.
-
 ## Where each is posted
 
-Status goes To post, Waiting (for a moderator), Posted.
+Links only: the text and pictures of a piece aren't kept here. Status goes To post, Waiting (for a moderator), Posted. Upload a
+world without `players/`, `session.lock`, `level.dat_old` and `singleplayer_uuid` in `level.dat`: they hold the player's ID.
 
 | Piece | Language | Where | Account | Status | To do |
 |---|---|---|---|---|---|
