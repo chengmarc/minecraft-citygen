@@ -10,10 +10,10 @@
 // Every language, in its own name. Each has a file in i18n/, with the same keys and the same {placeholders}.
 const LANGUAGES = {
   en: "English",
-  de: "Deutsch",
   es: "Español",
   fr: "Français",
   pt: "Português",
+  de: "Deutsch",
   ru: "Русский",
   zh: "简体中文",
   ja: "日本語",

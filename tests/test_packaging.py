@@ -118,6 +118,21 @@ def test_the_app_icon_png_is_rendered_from_the_svg():
     assert ("src/site/embedded/app-icon.png", "store/logo.html#en.tile.180", 180, 180, 1) in render.IMAGES
 
 
+def test_every_list_of_languages_is_the_apps_in_the_same_order():
+    from citygen.gui import server
+
+    page = (server.STATIC / "text.js").read_text(encoding="utf-8")
+    listed = re.findall(r"^  (\w+): ", re.search(r"const LANGUAGES = \{(.*?)\};", page, re.S).group(1), re.M)
+    manifest = (PROMO.parent / "packaging" / "AppxManifest.xml").read_text(encoding="utf-8")
+    site = (PROMO.parent / "packaging" / "build_site.py").read_text(encoding="utf-8")
+
+    assert listed == ["en", "es", "fr", "pt", "de", "ru", "zh", "ja"]   # AGENTS.md, "Order of languages"
+    assert re.findall(r'<Resource Language="(\w+)-', manifest) == listed
+    assert re.findall(r"^    '[\w-]+': \('.*', '(\w+)'\),$", site, re.M) == listed
+    assert list(load_render_script().LANGUAGES) == listed
+    assert list(captions()) == listed
+
+
 def test_every_language_captions_every_shot():
     english = captions()["en"]
     for code, words in captions().items():

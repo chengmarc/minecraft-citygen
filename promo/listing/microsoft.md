@@ -43,13 +43,13 @@ Each language has a page with its text, and a folder with its images, in `promo/
 | Language | Text | Images |
 |---|---|---|
 | English | [en.md](localization/en.md) | `en/` |
-| 简体中文 | [zh.md](localization/zh.md) | `zh/` |
 | Español | [es.md](localization/es.md) | `es/` |
-| 日本語 | [ja.md](localization/ja.md) | `ja/` |
-| Deutsch | [de.md](localization/de.md) | `de/` |
 | Français | [fr.md](localization/fr.md) | `fr/` |
 | Português | [pt.md](localization/pt.md) | `pt/` |
+| Deutsch | [de.md](localization/de.md) | `de/` |
 | Русский | [ru.md](localization/ru.md) | `ru/` |
+| 简体中文 | [zh.md](localization/zh.md) | `zh/` |
+| 日本語 | [ja.md](localization/ja.md) | `ja/` |
 
 ### Description
 

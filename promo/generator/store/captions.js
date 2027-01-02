@@ -27,32 +27,6 @@ const CAPTIONS = {
       }
     }
   },
-  "de": {
-    "tagline": "Modularer Stadtgenerator",
-    "facts": [
-      "Java Edition 26.1.2+",
-      "Funktioniert offline",
-      "Moderne & mittelalterliche Sets"
-    ],
-    "shots": {
-      "promo": {
-        "title": "Eine ganze Stadt aus <span class=\"brand\">deinen Gebäuden.</span>",
-        "text": "Markiere ein paar Straßen und Gebäude in deiner MC-Welt und erhalte Straßen, Häuser und Wahrzeichen, fertig zum Spielen."
-      },
-      "styles": {
-        "title": "Jeder Stil,<br><span class=\"brand\">den du baust.</span>",
-        "text": "Deine Stadt übernimmt den Look der Gebäude, die du ihr gibst. Diese Altstadt stammt aus dem mitgelieferten Mittelalter-Set."
-      },
-      "houses": {
-        "title": "Deine Gebäude,<br><span class=\"brand\">deine Stadt.</span>",
-        "text": "Markiere jedes Gebäude mit einem Gold-, einem Diamant- und einem Smaragdblock. Die App findet sie in deiner Welt und macht Teile daraus."
-      },
-      "landmarks": {
-        "title": "Türme, so hoch<br><span class=\"brand\">wie du willst.</span>",
-        "text": "Markiere einen Turm als unteren, mittleren und oberen Teil und lege fest, wie oft sich die Mitte wiederholt. In der Stadt bekommt jeder seine eigene Höhe."
-      }
-    }
-  },
   "es": {
     "tagline": "Generador modular de ciudades",
     "facts": [
@@ -105,32 +79,6 @@ const CAPTIONS = {
       }
     }
   },
-  "ja": {
-    "tagline": "街を自動で作るアプリ",
-    "facts": [
-      "Java版 26.1.2+",
-      "オフライン対応",
-      "現代・中世セット付き"
-    ],
-    "shots": {
-      "promo": {
-        "title": "数軒の建物から、<br><span class=\"brand\">街がまるごと。</span>",
-        "text": "道路と建物に印を付けるだけ。通りも住宅もランドマークも、アプリが並べてくれます。"
-      },
-      "styles": {
-        "title": "建てたものが、<br><span class=\"brand\">街の個性に。</span>",
-        "text": "街の雰囲気は、使う建物しだい。この中世の町は付属の中世セットで作りました。"
-      },
-      "houses": {
-        "title": "あなたの建物で、<br><span class=\"brand\">あなたの街を。</span>",
-        "text": "金・ダイヤモンド・エメラルドのブロックで印を付ければ、アプリが建物を見つけてパーツにします。"
-      },
-      "landmarks": {
-        "title": "タワーの高さも、<br><span class=\"brand\">思いのままに。</span>",
-        "text": "タワーを下・中・上の 3 つに分けて印を付け、中の部分を重ねる回数を決めるだけ。高さは一棟ごとに変わります。"
-      }
-    }
-  },
   "pt": {
     "tagline": "Gerador modular de cidades",
     "facts": [
@@ -154,6 +102,32 @@ const CAPTIONS = {
       "landmarks": {
         "title": "Torres da altura<br><span class=\"brand\">que você quiser.</span>",
         "text": "Marque uma torre em três partes: base, meio e topo, e defina quantas vezes o meio se repete. Na cidade, cada uma tem sua própria altura."
+      }
+    }
+  },
+  "de": {
+    "tagline": "Modularer Stadtgenerator",
+    "facts": [
+      "Java Edition 26.1.2+",
+      "Funktioniert offline",
+      "Moderne & mittelalterliche Sets"
+    ],
+    "shots": {
+      "promo": {
+        "title": "Eine ganze Stadt aus <span class=\"brand\">deinen Gebäuden.</span>",
+        "text": "Markiere ein paar Straßen und Gebäude in deiner MC-Welt und erhalte Straßen, Häuser und Wahrzeichen, fertig zum Spielen."
+      },
+      "styles": {
+        "title": "Jeder Stil,<br><span class=\"brand\">den du baust.</span>",
+        "text": "Deine Stadt übernimmt den Look der Gebäude, die du ihr gibst. Diese Altstadt stammt aus dem mitgelieferten Mittelalter-Set."
+      },
+      "houses": {
+        "title": "Deine Gebäude,<br><span class=\"brand\">deine Stadt.</span>",
+        "text": "Markiere jedes Gebäude mit einem Gold-, einem Diamant- und einem Smaragdblock. Die App findet sie in deiner Welt und macht Teile daraus."
+      },
+      "landmarks": {
+        "title": "Türme, so hoch<br><span class=\"brand\">wie du willst.</span>",
+        "text": "Markiere einen Turm als unteren, mittleren und oberen Teil und lege fest, wie oft sich die Mitte wiederholt. In der Stadt bekommt jeder seine eigene Höhe."
       }
     }
   },
@@ -206,6 +180,32 @@ const CAPTIONS = {
       "landmarks": {
         "title": "塔楼多高，<br><span class=\"brand\">由你来定。</span>",
         "text": "把塔楼分成底部、中段和顶部分别标记，再设定中段重复几次。城市里每一栋的高度都会单独抽取。"
+      }
+    }
+  },
+  "ja": {
+    "tagline": "街を自動で作るアプリ",
+    "facts": [
+      "Java版 26.1.2+",
+      "オフライン対応",
+      "現代・中世セット付き"
+    ],
+    "shots": {
+      "promo": {
+        "title": "数軒の建物から、<br><span class=\"brand\">街がまるごと。</span>",
+        "text": "道路と建物に印を付けるだけ。通りも住宅もランドマークも、アプリが並べてくれます。"
+      },
+      "styles": {
+        "title": "建てたものが、<br><span class=\"brand\">街の個性に。</span>",
+        "text": "街の雰囲気は、使う建物しだい。この中世の町は付属の中世セットで作りました。"
+      },
+      "houses": {
+        "title": "あなたの建物で、<br><span class=\"brand\">あなたの街を。</span>",
+        "text": "金・ダイヤモンド・エメラルドのブロックで印を付ければ、アプリが建物を見つけてパーツにします。"
+      },
+      "landmarks": {
+        "title": "タワーの高さも、<br><span class=\"brand\">思いのままに。</span>",
+        "text": "タワーを下・中・上の 3 つに分けて印を付け、中の部分を重ねる回数を決めるだけ。高さは一棟ごとに変わります。"
       }
     }
   }

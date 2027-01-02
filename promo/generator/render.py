@@ -48,7 +48,7 @@ POSTS = "src/site/embedded/posts"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
 # Every image is in every language, with captions.js's words, each in its own folder, and with the language in its name.
-LANGUAGES = ("en", "de", "es", "fr", "ja", "pt", "ru", "zh")
+LANGUAGES = ("en", "es", "fr", "pt", "de", "ru", "zh", "ja")
 SHOTS = ("promo", "styles", "houses", "landmarks")
 
 SITE = ROOT / "src" / "site"
