@@ -15,7 +15,6 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
-from citygen.core.assemble import schem_offsets
 from citygen.core.city_layout import filler_rng, seat, stack_height_rng
 from citygen.core.road_network import iter_placements
 from citygen.settings import CELL
@@ -79,11 +78,10 @@ def piece_pictures(roads, catalog, builds_dir):
         if made:
             pictures[key] = made
 
-    offsets = schem_offsets(roads.tiles)
     for prefix, tile in roads.tiles.items():
         grid, states = cells_to_grid(tile.cells)
         for turn in range(4):
-            turned = _turned(grid, (turn - offsets[prefix]) % 4)
+            turned = _turned(grid, turn)
             for z in range(turned.shape[1] // CELL):
                 for x in range(turned.shape[2] // CELL):
                     add(f"r{prefix}/{turn}/{x}{z}",
@@ -162,11 +160,11 @@ def _items(seed, network, placements, catalog, roads):
         items.append(_Item(rect.x0, rect.y0, rect.cols, rect.rows, lawn(rect.cells()), parts))
 
     cells = {}   # each tile over the ones before it, as they're stamped
-    deck, offsets = -next(iter(roads.tiles.values())).ground_offset, schem_offsets(roads.tiles)
+    deck = -next(iter(roads.tiles.values())).ground_offset
     for prefix, turn, fx, fy in iter_placements(network):
         tile = roads.tiles[prefix]
         across, down = tile.width // CELL, tile.length // CELL
-        if (turn - offsets[prefix]) % 2:
+        if turn % 2:
             across, down = down, across
         for j in range(down):
             for i in range(across):

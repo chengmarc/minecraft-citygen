@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import math
 import random
-from collections import deque
 from dataclasses import dataclass, field
 from itertools import islice
 from typing import NamedTuple
@@ -88,14 +87,8 @@ def _load_buildings(catalog, banned):
 
 def _footprint(x, y, facing, building):
     """The cells ``building`` takes with its front at a cell, facing the road ``facing`` of it."""
-    fw, fd = building.fw, building.fd
-    if facing == "N":
-        return PlacementRect(x, y, fw, fd)
-    if facing == "S":
-        return PlacementRect(x, y - fd + 1, fw, fd)
-    if facing == "E":
-        return PlacementRect(x - fd + 1, y, fd, fw)
-    return PlacementRect(x, y, fd, fw)
+    cols, rows = (building.fw, building.fd) if facing in "NS" else (building.fd, building.fw)
+    return PlacementRect(x - cols + 1 if facing == "E" else x, y - rows + 1 if facing == "S" else y, cols, rows)
 
 
 def _distance(a, b):
@@ -122,20 +115,13 @@ def _find_lots(road_cells, fine):
     """The cells with no road, by the blocks the roads cut them into."""
     unseen = {(x, y) for y in range(fine) for x in range(fine)} - road_cells
     lots = []
-    for y in range(fine):
-        for x in range(fine):
-            if (x, y) not in unseen:
-                continue
-            unseen.remove((x, y))
-            queue, lot = deque([(x, y)]), set()
-            while queue:
-                cx, cy = queue.popleft()
-                lot.add((cx, cy))
-                for dx, dy in DIRS.values():
-                    cell = cx + dx, cy + dy
-                    if cell in unseen:
-                        unseen.remove(cell)
-                        queue.append(cell)
+    for start in sorted(unseen, key=lambda cell: cell[::-1]):
+        lot, edge = set(), {start} & unseen
+        while edge:   # spreading out from the start
+            unseen -= edge
+            lot |= edge
+            edge = {(x + dx, y + dy) for x, y in edge for dx, dy in DIRS.values()} & unseen
+        if lot:
             lots.append(lot)
     return lots
 
