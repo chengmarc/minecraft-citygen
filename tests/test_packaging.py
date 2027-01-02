@@ -128,7 +128,7 @@ def test_every_list_of_languages_is_the_apps_in_the_same_order():
     manifest = (PROMO.parent / "packaging" / "AppxManifest.xml").read_text(encoding="utf-8")
     site = (PROMO.parent / "packaging" / "build_site.py").read_text(encoding="utf-8")
 
-    assert listed == ["en", "es", "fr", "pt", "de", "ru", "zh", "ja"]   # AGENTS.md, "Order of languages"
+    assert listed == ["en", "es", "fr", "pt", "de", "ru", "zh", "ja"]   # AGENTS.md, "Names and words"
     assert re.findall(r'<Resource Language="(\w+)-', manifest) == listed
     assert re.findall(r"^    '[\w-]+': \('.*', '(\w+)'\),$", site, re.M) == listed
     assert list(load_render_script().LANGUAGES) == listed
