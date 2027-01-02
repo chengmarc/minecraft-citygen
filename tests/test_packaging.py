@@ -175,11 +175,11 @@ def test_the_listing_import_fills_every_language_and_keeps_the_other_fields():
     by_field = {row[0]: row[4:] for row in rows}
     assert by_field["Title"] == ["old"] * 8
     assert by_field["Feature20"] == [""] * 8   # an old feature past the last of ours is cleared
-    assert by_field["DesktopScreenshot2"][3] == "store-import/fr/screenshot-2-fr.png"
+    assert by_field["DesktopScreenshot2"][3] == "store/fr/screenshot-2-fr.png"
     for column, name in enumerate(columns):
         page = listing.read_page(LISTING / "localization" / f"{name[:2]}.md")
         assert by_field["Description"][column] == page["Description"], name
-    filled = {path.replace("store-import/", "promo/out/store/") for field in listing.IMAGE_FILES for path in by_field[field]}
+    filled = {f"promo/out/{path}" for field in listing.IMAGE_FILES for path in by_field[field]}
     assert filled == {name for name, *_rest in render.STORE_IMAGES if name.startswith("promo/out/store/")}
 
 

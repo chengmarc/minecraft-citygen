@@ -1,8 +1,8 @@
 """Fill in the Store listing in every language at once, for Partner Center's Import listings.
 
-Takes the .csv that Export listing gives, and makes a folder to import: promo/out/store-import/, with the .csv filled in
-from localization/ and microsoft.md, and the images from promo/out/store/, which promo/generator/render.py makes. Fields
-that microsoft.md leaves empty keep what the export has. Run from the repo root:
+Takes the .csv that Export listing gives, and writes listing.csv, filled in from localization/ and microsoft.md, beside the
+images that promo/generator/render.py makes in promo/out/store/: that's the folder to import. Fields that microsoft.md
+leaves empty keep what the export has. Run from the repo root:
 
     python promo/listing/fill_import.py "<the exported .csv>"
 """
@@ -12,14 +12,11 @@ from __future__ import annotations
 import argparse
 import csv
 import re
-import shutil
 import sys
 from pathlib import Path
 
 LISTING = Path(__file__).resolve().parent
-OUT = LISTING.parent / "out"
-IMAGES = OUT / "store"
-IMPORT = OUT / "store-import"   # Partner Center wants the folder's name in each image's path
+IMPORT = LISTING.parent / "out" / "store"   # Partner Center wants the folder's name in each image's path
 
 FIRST_LANGUAGE = 4   # the columns before it: Field, ID, Type, default
 
@@ -114,15 +111,13 @@ def main() -> None:
         rows = list(csv.reader(file))
     changed = fill(rows)
     images = [f"{code}/{file}-{code}.png" for code in changed for file in IMAGE_FILES.values()]
-    if missing := [image for image in images if not (IMAGES / image).is_file()]:
+    if missing := [image for image in images if not (IMPORT / image).is_file()]:
         raise SystemExit(f"Run promo/generator/render.py store first. Missing: {', '.join(missing)}")
 
-    if IMPORT.exists():
-        shutil.rmtree(IMPORT)   # the folder may hold only one .csv
-    for image in images:
-        (IMPORT / image).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(IMAGES / image, IMPORT / image)
-    with (IMPORT / "listing.csv").open("w", encoding="utf-8-sig", newline="") as file:
+    listing = IMPORT / "listing.csv"
+    if others := [path.name for path in IMPORT.rglob("*.csv") if path != listing]:
+        raise SystemExit(f"{IMPORT} may hold only one .csv. Move out: {', '.join(others)}")
+    with listing.open("w", encoding="utf-8-sig", newline="") as file:
         csv.writer(file).writerows(rows)
 
     for code, fields in changed.items():
