@@ -432,7 +432,7 @@ class ShowCityTests(_ApiTestCase):
     def test_it_shows_the_city_of_the_seed_and_settings_there_are(self):
         answer, planned, send = self.show({**form_module.default_state(), "seed": "9"})
 
-        self.assertEqual(answer["state"]["seed"], "9")
+        self.assertEqual(answer["seed"], "9")
         self.assertEqual(planned, [(9, ALGO)])
         send.assert_called_once_with(9, (), building=False)
         self.assertEqual(self.saved[-1]["algo"]["seed"], "9")
@@ -440,21 +440,13 @@ class ShowCityTests(_ApiTestCase):
     def test_a_new_city_is_a_new_seed(self):
         answer, planned, _send = self.show({**form_module.default_state(), "seed": "9"}, fresh=True)
 
-        self.assertNotEqual(answer["state"]["seed"], "9")
-        self.assertEqual(planned[0][0], int(answer["state"]["seed"]))
+        self.assertNotEqual(answer["seed"], "9")
+        self.assertEqual(planned[0][0], int(answer["seed"]))
 
     def test_a_missing_seed_gets_one(self):
         answer, planned, _send = self.show({**form_module.default_state(), "seed": ""})
 
-        self.assertEqual(planned, [(int(answer["state"]["seed"]), ALGO)])
-
-    def test_invalid_config_returns_the_error_without_planning(self):
-        state = form_module.default_state()
-        state["algo"]["GAP_BIG"] = "lots"
-        answer, planned, _send = self.show(state)
-
-        self.assertEqual(answer["error"], {"code": "invalid_config", "detail": "GAP_BIG"})
-        self.assertEqual((planned, self.events), ([], []))
+        self.assertEqual(planned, [(int(answer["seed"]), ALGO)])
 
     def test_a_city_that_cant_be_shown_is_reported(self):
         self.show({**form_module.default_state(), "seed": "9"}, side_effect=RuntimeError("no roads"))
@@ -663,7 +655,7 @@ class PageMirrorTests(unittest.TestCase):
         answered = set(re.findall(r'"code": "(\w+)"', source))
         failures = set(re.findall(r'RunFailure\(\s*"(\w+)"', source))
 
-        self.assertEqual(answered - {"running"}, set(text["errors"]) - {"unknown"})
+        self.assertEqual(answered, set(text["errors"]) - {"unknown"})
         self.assertEqual(failures, set(text["failures"]))
 
     def test_the_page_loads_every_script_and_stylesheet_it_has(self):

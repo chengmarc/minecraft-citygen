@@ -12,10 +12,6 @@ from dataclasses import replace
 from citygen.settings import ALGO, DEFAULT_SEED
 
 
-class ConfigError(ValueError):
-    """A knob's value is invalid. Its message is the knob's name, which the page words."""
-
-
 # The header's selectors: knobs chosen from a few values, which the language files name.
 SELECTOR_OPTIONS = {
     "FINE": ("40", "60", "80", "100", "120"),
@@ -54,17 +50,14 @@ def form_values(saved=None):
 
 
 def build_algo(values):
-    """The :class:`citygen.settings.Algo` that :func:`form_values` describes; raises :class:`ConfigError`."""
+    """The :class:`citygen.settings.Algo` that :func:`form_values` describes."""
     knobs = {}
     for name in KNOBS:
         value = values[name]
         if name in _FIELDS and _FIELDS[name] is None:
             knobs[name.lower()] = frozenset(part.strip() for part in value.replace(";", ",").split(",") if part.strip())
-            continue
-        try:
+        else:
             knobs[name.lower()] = int(value)
-        except ValueError as exc:
-            raise ConfigError(name) from exc
     return replace(ALGO, **knobs)
 
 

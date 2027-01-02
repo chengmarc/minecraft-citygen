@@ -50,10 +50,6 @@ class Runner:
         self._emit = emit
         self._gates = gates
         self._thread_factory = thread_factory
-        self._running = set()
-
-    def is_running(self, tab):
-        return tab in self._running
 
     def _failed(self, tab, exc):
         detail = getattr(exc, "detail", None) or str(exc).strip() or None
@@ -75,7 +71,6 @@ class Runner:
 
         ``on_success(result)`` returns the ``done`` event's payload.
         """
-        self._running.add(tab)
         self._emit("progress", {"tab": tab})
 
         def report(step, completed, total, detail=None):
@@ -91,7 +86,6 @@ class Runner:
             else:
                 self._emit("done", {"tab": tab, **payload})
             finally:
-                self._running.discard(tab)
                 self._emit("finished", {"tab": tab, "gates": self._gates()})
 
         self._thread_factory(target=worker, daemon=True).start()

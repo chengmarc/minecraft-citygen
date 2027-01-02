@@ -94,16 +94,13 @@
       "ready": "Extrae las piezas de vías, casas y monumentos de las zonas elegidas.",
       "blocked": "Elige primero un mundo de MC y una zona de casas, una de monumentos o ambas.",
       "preparing": "Preparando la extracción",
-      "failed": "Error en la extracción",
-      "running": { "title": "Extracción en curso", "message": "Ya hay una extracción en curso." }
+      "failed": "Error en la extracción"
     },
     "build": {
       "ready": "Construye esta ciudad y un mundo de MC con ella.",
       "blocked": "Primero extrae tus piezas.",
       "preparing": "Preparando la construcción",
-      "failed": "Error en la generación",
-      "running": { "title": "Construcción en curso", "message": "Ya hay una construcción en curso." },
-      "invalidConfig": "Ajustes de ciudad no válidos"
+      "failed": "Error en la generación"
     }
   },
   "areaTitles": {
@@ -198,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "«{name}» no es un ajuste válido.",
-    "invalid_seed": { "title": "Semilla no válida", "message": "La semilla debe ser un número entero." },
     "worlds_folder": { "title": "No se pudo abrir la carpeta del mundo" },
     "not_a_world": {
       "title": "No es un mundo de MC",
@@ -217,7 +212,6 @@
   },
   "failures": {
     "no_road_pieces": "No se encontraron piezas en la zona de vías. Revisa la zona y que el mundo tenga piezas de vías marcadas.",
-    "no_ground_fill": "Entre las piezas de vías falta el relleno del suelo, la pieza 18. Vuelve a extraer.",
     "missing_road_pieces": "En la zona de vías faltan estas piezas: {detail}. Añádelas en tu mundo o usa las vías que vienen con MC CityGen.",
     "no_buildings": "No se encontraron edificios marcados en las zonas elegidas. Revisa las zonas y que cada edificio tenga sus bloques de oro, diamante y esmeralda."
   }

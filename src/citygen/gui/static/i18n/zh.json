@@ -94,16 +94,13 @@
       "ready": "从所选区域提取道路、房屋和地标模块。",
       "blocked": "请先选择 MC 存档，再选择房屋区域或地标区域（也可以都选）。",
       "preparing": "准备提取",
-      "failed": "提取失败",
-      "running": { "title": "正在提取", "message": "提取正在进行中，请稍候。" }
+      "failed": "提取失败"
     },
     "build": {
       "ready": "建造这座城市，并生成 MC 存档。",
       "blocked": "请先提取模块。",
       "preparing": "正在准备建造",
-      "failed": "生成失败",
-      "running": { "title": "正在建造", "message": "建造正在进行中，请稍候。" },
-      "invalidConfig": "城市设置有误"
+      "failed": "生成失败"
     }
   },
   "areaTitles": {
@@ -198,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "“{name}”的设置无效。",
-    "invalid_seed": { "title": "种子无效", "message": "种子必须是整数。" },
     "worlds_folder": { "title": "无法打开存档所在的文件夹" },
     "not_a_world": {
       "title": "不是 MC 存档",
@@ -217,7 +212,6 @@
   },
   "failures": {
     "no_road_pieces": "道路区域里没有找到模块。请检查选区，并确认存档中的道路模块已做好标记。",
-    "no_ground_fill": "道路模块缺少地面填充（18 号模块），请重新提取。",
     "missing_road_pieces": "道路区域缺少这些道路模块：{detail}。请在存档中补上，或改用 MC CityGen 自带的道路。",
     "no_buildings": "所选区域里没有找到做好标记的建筑。请检查选区，并确认每栋建筑都有金块、钻石块和绿宝石块。"
   }

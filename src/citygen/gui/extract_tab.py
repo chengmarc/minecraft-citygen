@@ -312,8 +312,6 @@ class ExtractTab:
 
     def run(self):
         """Start the extraction on the saved world and areas."""
-        if self._runner.is_running("extract"):
-            return {"error": {"code": "running"}}
         saved = self._saved()
         if not self.ready():
             return {"error": {"code": "areas_missing"}}

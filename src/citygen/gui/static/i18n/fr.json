@@ -94,16 +94,13 @@
       "ready": "Extraire les pièces de routes, de maisons et de monuments des zones choisies.",
       "blocked": "Choisissez d'abord un monde MC, puis une zone de maisons, une zone de monuments, ou les deux.",
       "preparing": "Préparation de l'extraction",
-      "failed": "Échec de l'extraction",
-      "running": { "title": "Extraction en cours", "message": "Une extraction est déjà en cours." }
+      "failed": "Échec de l'extraction"
     },
     "build": {
       "ready": "Construire cette ville, et un monde MC qui la contient.",
       "blocked": "Extrayez d’abord vos pièces.",
       "preparing": "Préparation du chantier",
-      "failed": "Échec de la génération",
-      "running": { "title": "Construction en cours", "message": "Une construction est déjà en cours." },
-      "invalidConfig": "Réglages de ville non valides"
+      "failed": "Échec de la génération"
     }
   },
   "areaTitles": {
@@ -198,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "« {name} » n'est pas un réglage valide.",
-    "invalid_seed": { "title": "Graine non valide", "message": "La graine doit être un nombre entier." },
     "worlds_folder": { "title": "Impossible d'ouvrir le dossier du monde" },
     "not_a_world": {
       "title": "Ce n'est pas un monde MC",
@@ -217,7 +212,6 @@
   },
   "failures": {
     "no_road_pieces": "Aucune pièce trouvée dans la zone de routes. Vérifiez la zone, et que le monde contient bien des pièces de routes marquées.",
-    "no_ground_fill": "Il manque le remplissage du sol, la pièce 18, parmi les pièces de routes. Relancez l'extraction.",
     "missing_road_pieces": "Il manque ces pièces dans la zone de routes : {detail}. Ajoutez-les dans votre monde, ou utilisez les routes fournies avec MC CityGen.",
     "no_buildings": "Aucun bâtiment marqué trouvé dans les zones choisies. Vérifiez les zones, et que chaque bâtiment a ses blocs d'or, de diamant et d'émeraude."
   }

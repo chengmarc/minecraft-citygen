@@ -97,7 +97,7 @@ STAND_IN = """
 <script>
   const BOOT = %(boot)s;
   const PICTURE = (name) => ({ src: `/scene/%(scene)s/${name}.png` });
-  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {}, show_city: async (state) => ({ state }) } };
+  window.pywebview = { api: { bootstrap: async () => BOOT, save_algo: async () => {}, show_city: async (state) => state } };
   // The run bars at once, without their glide.
   const set = ProgressBar.prototype.set;
   ProgressBar.prototype.set = function (value) {

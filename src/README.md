@@ -75,7 +75,7 @@ settings, and, at a launch, the extracted pieces if extracting again would make 
 assets from one world never leak into another's city.
 
 Python owns the state; the page draws it and words it. Python answers with facts and short codes (`{"code":
-"running"}`), and every word on screen is in [gui/static/i18n/](citygen/gui/static/i18n). A run tells the page
+"no_world"}`), and every word on screen is in [gui/static/i18n/](citygen/gui/static/i18n). A run tells the page
 `progress`, `done`, `failed` and `finished`, plus `piece` and `scene` for what there is to show on the way, through
 `citygen.receive(event, payload)`. `bridge.py` imports nothing from pywebview, so `tests/test_gui_web.py` drives it
 without a window.

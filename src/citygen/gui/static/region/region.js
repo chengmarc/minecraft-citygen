@@ -65,7 +65,7 @@ class RegionMap {
     const answer = await this.api.load_world_map();
     if (answer.error) {
       this.dialog.close();
-      showError(describeError(answer.error, "extract"));
+      showError(describeError(answer.error));
     }
   }
 

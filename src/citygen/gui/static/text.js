@@ -54,13 +54,8 @@ function translate(root = document) {
   }
 }
 
-/** ``{code, detail}`` from Python, on tab ``tab``, as ``{title, message}`` for the error dialog. */
-function describeError({ code, detail }, tab) {
-  if (code === "running") return TEXT.tabs[tab].running;
-  if (code === "invalid_config") {   // ``detail`` is the knob's name
-    const name = TEXT.form.knobs[detail]?.label ?? detail;
-    return { title: TEXT.tabs[tab].invalidConfig, message: fill(TEXT.errors.invalid_config, { name }) };
-  }
+/** ``{code, detail}`` from Python as ``{title, message}`` for the error dialog. */
+function describeError({ code, detail }) {
   const words = TEXT.errors[code];
   if (!words) return { title: TEXT.errors.unknown, message: detail || code };
   return { title: words.title, message: fill(words.message ?? "{detail}", { detail }) };

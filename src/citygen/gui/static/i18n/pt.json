@@ -94,16 +94,13 @@
       "ready": "Extrai as peças de ruas, casas e marcos das áreas selecionadas.",
       "blocked": "Escolha primeiro um mundo de MC e uma área de casas, uma de marcos ou ambas.",
       "preparing": "Preparando a extração",
-      "failed": "Falha na extração",
-      "running": { "title": "Extração em andamento", "message": "Já há uma extração em andamento." }
+      "failed": "Falha na extração"
     },
     "build": {
       "ready": "Constrói esta cidade e um mundo de MC com ela.",
       "blocked": "Extraia suas peças primeiro.",
       "preparing": "Preparando a construção",
-      "failed": "Falha na geração",
-      "running": { "title": "Construção em andamento", "message": "Já há uma construção em andamento." },
-      "invalidConfig": "Configuração de cidade inválida"
+      "failed": "Falha na geração"
     }
   },
   "areaTitles": {
@@ -198,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "“{name}” não é uma configuração válida.",
-    "invalid_seed": { "title": "Semente inválida", "message": "A semente deve ser um número inteiro." },
     "worlds_folder": { "title": "Não foi possível abrir a pasta do mundo" },
     "not_a_world": {
       "title": "Não é um mundo de MC",
@@ -217,7 +212,6 @@
   },
   "failures": {
     "no_road_pieces": "Nenhuma peça foi encontrada na área de ruas. Verifique a área e se o mundo tem peças de rua marcadas.",
-    "no_ground_fill": "Falta nas peças de rua o preenchimento do solo, a peça 18. Extraia novamente.",
     "missing_road_pieces": "Faltam estas peças na área de ruas: {detail}. Adicione-as no seu mundo ou use as ruas que vêm com o MC CityGen.",
     "no_buildings": "Nenhuma construção marcada foi encontrada nas áreas escolhidas. Verifique as áreas e se cada construção tem seus blocos de ouro, diamante e esmeralda."
   }

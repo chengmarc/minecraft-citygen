@@ -101,9 +101,8 @@ async function start() {
     const { error } = await begin();
     if (!error) return;
     runs[tab].running = false;
-    if (tab === "build") busy = false;
     draw();
-    showError(describeError(error, tab));
+    showError(describeError(error));
   }
 
   // --- Extract
@@ -139,7 +138,7 @@ async function start() {
 
   // Browse to a world, or back to the sample one.
   const worldList = new WorldList($("#worlds-dialog"), api, (answer) => {
-    if (answer.warning) showError(describeError(answer.warning, "extract"));
+    if (answer.warning) showError(describeError(answer.warning));
     if (answer.changed) {   // a new world: its artifacts were cleared, so nothing is done yet
       runs.extract.bar.reset();
       cityChanged();
@@ -195,12 +194,7 @@ async function start() {
     if (!runs.build.ready || runs.build.running) return;
     shown = busy = true;
     draw();
-    const answer = await api.show_city(form.state(), fresh);
-    if (answer.error) {
-      busy = false;
-      draw();
-      showError(describeError(answer.error, "build"));
-    } else form.setState(answer.state);   // the seed
+    form.setState(await api.show_city(form.state(), fresh));   // the seed
   }
 
   /** The city on show isn't what a build would make any more: show the one that is, if the tab's open. */
@@ -233,7 +227,7 @@ async function start() {
   runs.build.button.addEventListener("click", async () => {
     if (built) {
       const { error } = await api.show_world();
-      if (error) showError(describeError(error, "build"));
+      if (error) showError(describeError(error));
       return;
     }
     clearTimeout(showTimer);

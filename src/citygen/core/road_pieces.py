@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import NamedTuple
 
 from citygen.core.road_network import iter_tile_catalogue, rot_ports
-from citygen.errors import RunFailure
 from citygen.tools.schem import read_tile, rot_tile, Tile
 
 _FILL_TOKEN = "fill"
@@ -57,13 +56,10 @@ def _as_in_catalogue(prefix, tile):
 
 
 def load_road_pieces(roads_dir):
-    """Every road piece extracted into ``roads_dir``, as Tiles; raises if the ground fill is missing."""
+    """Every road piece extracted into ``roads_dir``, as Tiles."""
     pieces = {Path(path).stem: read_tile(path) for path in sorted(glob.glob(os.path.join(roads_dir, "*.schem")))}
-    ground_fill = next((tile for name, tile in pieces.items() if name[:2] == _GROUND_FILL_PREFIX), None)
-    if ground_fill is None:
-        raise RunFailure("no_ground_fill", "missing road ground-fill asset 18 among the extracted road pieces; extract again")
     return RoadPieces(
         {name[:2]: _as_in_catalogue(name[:2], tile) for name, tile in pieces.items() if name[:2] in _BASE_PORTS},
         [tile for name, tile in pieces.items() if _FILL_TOKEN in name and name[:2] != _GROUND_FILL_PREFIX],
-        ground_fill,
+        next(tile for name, tile in pieces.items() if name[:2] == _GROUND_FILL_PREFIX),
     )
