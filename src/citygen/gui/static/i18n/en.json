@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Sample world",
-      "sampleNote": "Comes with MC CityGen, its three areas already chosen",
+      "sampleNote": "Comes with MC CityGen, its areas already chosen",
       "folder": "Other folder…",
       "searching": "Looking for your worlds…",
       "done": "Not here? Choose its folder.",
@@ -63,6 +63,12 @@
       "how": "How do I mark my buildings?",
       "choose": "Choose on map"
     },
+    "roads": {
+      "tip": "The city's roads. Use the ones that come with MC CityGen, or your own from your world.",
+      "modern": "Modern",
+      "medieval": "Medieval",
+      "own": "My own…"
+    },
     "build": {
       "streets": "Streets",
       "city": "City",
@@ -83,7 +89,7 @@
   "tabs": {
     "extract": {
       "ready": "Extract road, house, and landmark pieces from the selected areas.",
-      "blocked": "Choose an MC world and all three areas first.",
+      "blocked": "Choose an MC world first, and a house area, a landmark area, or both.",
       "preparing": "Preparing extraction",
       "failed": "Extract failed",
       "running": { "title": "Extract running", "message": "An extraction is already running." }
@@ -200,12 +206,14 @@
     },
     "areas_missing": {
       "title": "Invalid extraction region",
-      "message": "Choose an MC world and all three areas first."
+      "message": "Choose an MC world first, and a house area, a landmark area, or both."
     },
     "unknown": "Something went wrong"
   },
   "failures": {
     "no_road_pieces": "Road extraction found no pieces in the road area. Check the area, or that the world has marked road pieces.",
-    "no_ground_fill": "The road pieces are missing the ground fill, piece 18. Extract again."
+    "no_ground_fill": "The road pieces are missing the ground fill, piece 18. Extract again.",
+    "missing_road_pieces": "The road area is missing these road pieces: {detail}. Add them in your world, or use the roads that come with MC CityGen, under More settings.",
+    "no_buildings": "No marked buildings were found in the areas you chose. Check the areas, and that each building has its gold, diamond and emerald blocks."
   }
 }

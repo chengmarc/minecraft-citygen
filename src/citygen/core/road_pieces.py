@@ -19,6 +19,12 @@ from citygen.tools.schem import read_tile, Tile
 _FILL_TOKEN = "fill"
 _GROUND_FILL_PREFIX = "18"
 _ROAD_TILE_PREFIXES = frozenset(name[:2] for _layer, _base, name in iter_tile_catalogue())
+_REQUIRED_PREFIXES = _ROAD_TILE_PREFIXES | {_GROUND_FILL_PREFIX}
+
+
+def missing_pieces(names):
+    """The prefixes, in order, of the pieces a city needs that aren't among ``names``. The fill props are optional."""
+    return sorted(_REQUIRED_PREFIXES - {name[:2] for name in names})
 
 
 class RoadPieces(NamedTuple):

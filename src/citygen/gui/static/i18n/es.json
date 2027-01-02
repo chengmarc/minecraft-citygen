@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Mundo de ejemplo",
-      "sampleNote": "Incluido con MC CityGen, con sus tres zonas ya elegidas",
+      "sampleNote": "Incluido con MC CityGen, con sus zonas ya elegidas",
       "folder": "Otra carpeta…",
       "searching": "Buscando tus mundos…",
       "done": "¿No está? Elige su carpeta.",
@@ -63,6 +63,12 @@
       "how": "¿Cómo marcar edificios?",
       "choose": "En el mapa"
     },
+    "roads": {
+      "tip": "Las vías de la ciudad. Usa las que vienen con MC CityGen o las tuyas, de tu mundo.",
+      "modern": "Modernas",
+      "medieval": "Medievales",
+      "own": "Las mías…"
+    },
     "build": {
       "streets": "Calles",
       "city": "Ciudad",
@@ -83,7 +89,7 @@
   "tabs": {
     "extract": {
       "ready": "Extrae las piezas de vías, casas y monumentos de las zonas elegidas.",
-      "blocked": "Elige primero un mundo de MC y las tres zonas.",
+      "blocked": "Elige primero un mundo de MC y una zona de casas, una de monumentos o ambas.",
       "preparing": "Preparando la extracción",
       "failed": "Error en la extracción",
       "running": { "title": "Extracción en curso", "message": "Ya hay una extracción en curso." }
@@ -200,12 +206,14 @@
     },
     "areas_missing": {
       "title": "Zona de extracción no válida",
-      "message": "Elige primero un mundo de MC y las tres zonas."
+      "message": "Elige primero un mundo de MC y una zona de casas, una de monumentos o ambas."
     },
     "unknown": "Algo salió mal"
   },
   "failures": {
     "no_road_pieces": "No se encontraron piezas en la zona de vías. Revisa la zona y que el mundo tenga piezas de vías marcadas.",
-    "no_ground_fill": "Entre las piezas de vías falta el relleno del suelo, la pieza 18. Vuelve a extraer."
+    "no_ground_fill": "Entre las piezas de vías falta el relleno del suelo, la pieza 18. Vuelve a extraer.",
+    "missing_road_pieces": "En la zona de vías faltan estas piezas: {detail}. Añádelas en tu mundo o usa las vías que vienen con MC CityGen, en Más ajustes.",
+    "no_buildings": "No se encontraron edificios marcados en las zonas elegidas. Revisa las zonas y que cada edificio tenga sus bloques de oro, diamante y esmeralda."
   }
 }

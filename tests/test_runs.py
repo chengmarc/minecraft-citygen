@@ -9,8 +9,12 @@ import pytest
 from PIL import Image
 
 from citygen import step1_extract, step2_build
+from citygen.core.road_pieces import load_road_pieces
+from citygen.errors import RunFailure
+from citygen.paths import DEFAULT_WORLD
+from citygen.settings import ALGO, Area, ROAD_SETS
 from citygen.tools import contact_sheet
-from citygen.settings import ALGO, Area
+from citygen.tools.world_reader import World
 
 
 def _component(cuboid, *, ground_offset=0, emerald=(1, 64, 1)):
@@ -24,18 +28,44 @@ AREA = Area(0, 15, 0, 15)
 
 # --- extract
 
+PIECES = [f"{number:02d}" for number in (*range(1, 15), 18)]   # what every city needs
+
+
 def test_road_pieces_are_named_by_their_sign_and_seated_by_their_ground_offset(tmp_path):
     component = _component((0, 2, 65, 70, 0, 2), ground_offset=2)
+    signs = [" 02_big _2x2 _I ", *(name for name in PIECES if name != "02")]
     with mock.patch.object(step1_extract, "ROADS_SCHEM", str(tmp_path)), \
-            mock.patch.object(step1_extract, "detect_marker_assets", return_value=[component]), \
-            mock.patch.object(step1_extract, "sign_text_above", return_value=" 02_big _2x2 _I "), \
+            mock.patch.object(step1_extract, "detect_marker_assets", return_value=[component] * len(signs)), \
+            mock.patch.object(step1_extract, "sign_text_above", side_effect=signs), \
             mock.patch.object(step1_extract, "extract_cuboid", return_value=([[["minecraft:stone"]]], [])), \
             mock.patch.object(step1_extract, "write_schem_cells") as write_schem:
         step1_extract.extract_roads(object(), AREA, 4790, lambda *report: None)
 
-    write_schem.assert_called_once()
-    assert write_schem.call_args.args[1] == str(tmp_path / "02_big_2x2_I.schem")
-    assert write_schem.call_args.kwargs["offset"] == (0, -2, 0)
+    first = write_schem.call_args_list[0]
+    assert first.args[1] == str(tmp_path / "02_big_2x2_I.schem")
+    assert first.kwargs["offset"] == (0, -2, 0)
+
+
+def test_road_extraction_names_the_pieces_that_are_missing(tmp_path):
+    signs = [name for name in PIECES if name not in ("03", "18")] + ["15_fill_1x1_A"]
+    with mock.patch.object(step1_extract, "ROADS_SCHEM", str(tmp_path)), \
+            mock.patch.object(step1_extract, "detect_marker_assets",
+                              return_value=[_component((0, 2, 65, 70, 0, 2))] * len(signs)), \
+            mock.patch.object(step1_extract, "sign_text_above", side_effect=signs), \
+            mock.patch.object(step1_extract, "extract_cuboid", return_value=([[["minecraft:stone"]]], [])), \
+            mock.patch.object(step1_extract, "write_schem_cells"):
+        with pytest.raises(RunFailure) as failure:
+            step1_extract.extract_roads(object(), AREA, 4790, lambda *report: None)
+    assert (failure.value.code, failure.value.detail) == ("missing_road_pieces", "03, 18")
+
+
+@pytest.mark.parametrize("name", ROAD_SETS)
+def test_each_road_set_that_comes_with_the_app_is_whole(name, tmp_path):
+    with mock.patch.object(step1_extract, "ROADS_SCHEM", str(tmp_path)):
+        step1_extract.extract_roads(World(DEFAULT_WORLD), Area.between(*ROAD_SETS[name]), 4786, lambda *report: None)
+    pieces = load_road_pieces(str(tmp_path))
+    assert len({tile.ground_offset for tile in pieces.tiles.values()}) == 1
+    assert pieces.fill_props
 
 
 def test_road_extraction_clears_the_last_runs_pieces_even_when_it_finds_none(tmp_path):
@@ -52,19 +82,45 @@ def test_an_area_counts_the_chunks_it_touches_partly_and_below_zero():
     assert Area.between((16, 0, 15), (-1, 0, 0)).chunks() == [(-1, 0), (0, 0), (1, 0)]
 
 
+def _sheets(folder):
+    sheets = {name: str(folder / f"{name}.png") for name in ("roads", "houses", "landmarks")}
+    for sheet in sheets.values():
+        Path(sheet).write_bytes(b"the last run's")
+    return sheets
+
+
+def test_the_apps_roads_come_from_its_own_world_and_finding_no_buildings_fails(monkeypatch, tmp_path):
+    used = []
+    monkeypatch.setattr(step1_extract, "CONTACT_SHEETS", _sheets(tmp_path))
+    monkeypatch.setattr(step1_extract, "BUILDS_SCHEM", str(tmp_path / "builds"))
+    monkeypatch.setattr(step1_extract, "World", lambda save: save)
+    monkeypatch.setattr(step1_extract, "extract_roads", lambda world, area, version, _progress: used.append((world, area, version)))
+    monkeypatch.setattr(step1_extract, "detect_marker_assets", lambda *_args: [])
+    monkeypatch.setattr(step1_extract, "render_contact_sheet", lambda _items, _render, _out, sheet, _progress: Path(sheet).write_bytes(b"new"))
+
+    with pytest.raises(RunFailure) as failure:
+        step1_extract.run("mine", {"road": "medieval", "house": AREA, "landmark": None}, lambda *_report: None)
+
+    assert used == [(DEFAULT_WORLD, Area.between(*ROAD_SETS["medieval"]), 4786)]
+    assert failure.value.code == "no_buildings"
+    assert not list(tmp_path.glob("*.png"))   # so there's nothing to build from
+
+
 def test_extraction_reports_its_steps_in_order(monkeypatch, tmp_path):
     def fake_extract_roads(_world, _box, _version, progress):
         progress("scan_roads", 1, 1)
         progress("road_pieces", 1, 1)
 
-    def fake_extract_builds(_world, _region, kind, _catalog, _version, progress):
+    def fake_extract_builds(_world, _region, kind, catalog, _version, progress):
         progress(f"scan_{kind}s", 1, 1)
         progress(f"{kind}_pieces", 1, 1)
+        catalog[kind] = {}
         return []
 
     def fake_sheet(_items, _render_item, _out, _sheet, progress):
         progress(1, 1, "piece")
 
+    monkeypatch.setattr(step1_extract, "CONTACT_SHEETS", _sheets(tmp_path))
     monkeypatch.setattr(step1_extract, "World", lambda save: save)
     monkeypatch.setattr(step1_extract, "extract_roads", fake_extract_roads)
     monkeypatch.setattr(step1_extract, "extract_builds", fake_extract_builds)

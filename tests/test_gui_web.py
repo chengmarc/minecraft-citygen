@@ -24,7 +24,10 @@ from citygen.gui import files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
-from citygen.settings import ALGO, Area, CHUNK_SIZE
+from citygen.settings import ALGO, Area, CHUNK_SIZE, ROAD_SETS
+
+
+NO_AREA = {"start": None, "end": None}
 
 
 class _ImmediateThread:
@@ -107,7 +110,7 @@ class ExtractTests(_ApiTestCase):
         save, areas = calls[0]
         self.assertEqual(save, extract_module.default_extraction()["world_path"])
         self.assertEqual(areas, {
-            "road": Area(-80, -17, 16, 127), "house": Area(-384, -17, -192, -17), "landmark": Area(16, 351, -320, 143),
+            "road": "modern", "house": Area(-384, -17, -192, -17), "landmark": Area(16, 351, -320, 143),
         })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):
@@ -126,15 +129,64 @@ class ExtractTests(_ApiTestCase):
         pieces = [payload for event, payload in self.events if event == "piece"]
         self.assertEqual([(p["viewer"], p["index"]) for p in pieces], [("roads", 1)])
 
-    def test_extract_needs_all_three_areas(self):
-        self.api.set_area("road", [0, 0, 0], [15, 64, 15])
-        state = self.saved[-1]["extraction"]
-        state["house"] = {"start": None, "end": None}
+    def api_with(self, **extraction):
+        """An :class:`Api` whose saved extraction is a fresh install's but for ``extraction``; None leaves a key out."""
+        state = {**extract_module.default_extraction(), **extraction}
+        state = {key: value for key, value in state.items() if value is not None}
         with mock.patch.object(files, "load_settings", return_value={"extraction": state}):
-            api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
+            return Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
+    def extracted_areas(self, api):
+        with mock.patch.object(step1_extract, "run") as run:
+            self.assertEqual(api.run_extract(), {})
+        return run.call_args.args[1]
+
+    def test_extract_needs_an_area_of_houses_or_of_landmarks(self):
+        for key, other in (("house", "landmark"), ("landmark", "house")):
+            api = self.api_with(**{key: NO_AREA})
+            self.assertTrue(api.bootstrap()["gates"]["extract"])
+            areas = self.extracted_areas(api)
+            self.assertIsNone(areas[key])
+            self.assertIsInstance(areas[other], Area)
+
+        api = self.api_with(house=NO_AREA, landmark=NO_AREA)
         self.assertFalse(api.bootstrap()["gates"]["extract"])
         self.assertEqual(api.run_extract()["error"]["code"], "areas_missing")
+
+    def test_the_roads_are_a_set_that_comes_with_the_app_or_the_road_area(self):
+        self.assertEqual(self.api.set_roads("medieval")["extraction"]["roads"], "medieval")
+        self.assertEqual(self.extracted_areas(self.api)["road"], "medieval")
+
+        self.assertEqual(self.api.set_area("road", [0, 0, 0], [15, 64, 15])["extraction"]["roads"], "own")
+        self.assertEqual(self.extracted_areas(self.api)["road"], Area(0, 15, 0, 15))
+
+        self.assertEqual(self.api.set_roads("modern")["extraction"]["roads"], "modern")
+        self.assertEqual(self.extracted_areas(self.api)["road"], "modern")
+        self.assertEqual(self.api.area_bounds("road")["end"], [15, 64, 15])   # kept, to go back to
+
+    def test_roads_saved_before_there_was_a_choice(self):
+        """Before 2.3.0 there was only a road area, and the sample world's two sets were areas like any other."""
+        def roads(**saved):
+            return self.api_with(roads=None, **saved).bootstrap()["extraction"]["roads"]
+
+        modern, medieval = ({"start": list(start), "end": list(end)} for start, end in ROAD_SETS.values())
+        own = {"start": [0, 0, 0], "end": [15, 64, 15]}
+        self.assertEqual(roads(road=modern), "modern")
+        self.assertEqual(roads(road=medieval), "medieval")
+        self.assertEqual(roads(road=own), "own")
+        self.assertEqual(roads(road=modern, world_path="C:/mc/mine"), "own")
+        self.assertEqual(roads(road=NO_AREA, world_path="C:/mc/mine"), "modern")
+
+    def test_a_new_world_keeps_the_apps_roads_but_not_ones_own(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            self.api.set_roads("medieval")
+            answer = self.api.choose_world(_make_world(folder, "A"))
+            self.assertEqual(answer["extraction"]["roads"], "medieval")
+
+            self.api.set_area("road", [0, 0, 0], [15, 64, 15])
+            answer = self.api.choose_world(_make_world(folder, "B"))
+            self.assertEqual(answer["extraction"]["roads"], "modern")
+            self.assertEqual(self.saved[-1]["extraction"]["road"], NO_AREA)
 
     def test_picking_a_folder_without_region_files_warns_and_changes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -317,6 +369,11 @@ class KeptExtractionTests(unittest.TestCase):
     def test_another_area_doesnt(self):
         self.extract()
         self.saved = {**self.saved, "house": {"start": [0, 0, 0], "end": [15, 64, 15]}}
+        self.assertFalse(extract_module.extraction_is_current())
+
+    def test_other_roads_dont(self):
+        self.extract()
+        self.saved = {**self.saved, "roads": "medieval"}
         self.assertFalse(extract_module.extraction_is_current())
 
     def test_an_extraction_that_failed_doesnt(self):
@@ -670,7 +727,7 @@ class LanguageTests(_ApiTestCase):
         english = dict(_strings(_language("en")))
         borrowed = {
             "autoVersion", "form.options.GAP_MIXED.4", "page.ok",
-            "segments.build.schematic",
+            "segments.build.schematic", "page.roads.modern",
         }
         for code in set(self.codes()) - {"en"}:
             words = dict(_strings(_language(code)))
@@ -713,3 +770,10 @@ class LanguageTests(_ApiTestCase):
             self.api.run_extract()
 
         self.assertEqual(self.last("failed"), {"tab": "extract", "code": "no_road_pieces", "detail": "no roads"})
+
+    def test_a_failure_that_names_something_sends_it(self):
+        failure = RunFailure("missing_road_pieces", "missing: 03, 18", "03, 18")
+        with mock.patch.object(step1_extract, "run", side_effect=failure):
+            self.api.run_extract()
+
+        self.assertEqual(self.last("failed")["detail"], "03, 18")

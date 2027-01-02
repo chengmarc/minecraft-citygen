@@ -70,5 +70,5 @@ function describeError({ code, detail }, tab) {
  *  none, or the title again. */
 function describeFailure(tab, { code, detail }) {
   const title = TEXT.tabs[tab].failed;
-  return { title, message: TEXT.failures[code] ?? (detail || title) };
+  return { title, message: code in TEXT.failures ? fill(TEXT.failures[code], { detail }) : detail || title };
 }

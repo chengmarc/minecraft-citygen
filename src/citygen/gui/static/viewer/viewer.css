@@ -107,7 +107,8 @@
 /* Extract's comes with its first piece: once any of its viewers shows something in place of its message. */
 .viewer:has(.viewer-placeholder[hidden]) ~ .plan-switch.pieces { display: flex; }
 .plan-switch button { padding: 6px 16px; line-height: normal; }
-.plan-switch button:hover { background: rgba(255, 255, 255, 0.8); }
+.plan-switch button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.8); }
+.plan-switch button:disabled { opacity: 0.45; }
 .plan-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* A city here casts no shadow: it would be worked out again at every step of a zoom or a drag, or of its going up. */
 .viewer:has(.city-scene) .viewer-canvas { filter: none; }

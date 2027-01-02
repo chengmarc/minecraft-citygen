@@ -53,10 +53,12 @@ def extraction():
         "worldName": "",
         "sampleWorld": True,
         "worldReady": True,
-        "sourceVersion": "26.1.2",
-        "versions": ["auto", "26.1.2"],
+        "sourceVersion": "26.1",
+        "versions": ["auto", "26.1"],
         "targetVersion": "auto",
-        "areas": {"road": True, "house": True, "landmark": True},
+        "areas": {"house": True, "landmark": True},
+        "roads": "modern",
+        "roadChoices": ["modern", "medieval", "own"],
     }
 
 

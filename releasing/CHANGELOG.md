@@ -6,8 +6,19 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ## [Unreleased]
 
+### Added
+
+- roads come with the app, modern or medieval, so a city from your own world only takes buildings. Your own roads are an
+  option, under More settings on the Extract tab
+- Extract says which road pieces are missing, was a `KeyError` when building, and says when it finds no buildings
+
 ### Changed
 
+- Extract needs a house area or a landmark area, was both and a road area
+- a failed extraction can't be built from
+- the sample world, and so the cities made from it, no longer names the player who made it
+- cities open in MC 26.1 and later, was 26.1.2: the sample world is a 26.1 world, and 26.1 is the oldest version an
+  output is stamped with. 26.1 and 26.1.1 are among the versions
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
 - adverts and content are apart: `promo/` has what advertises the app, its generator with a folder for each place the images
   go, and `content/` has the maps and the recorded cities, which were in `promo/generator/`

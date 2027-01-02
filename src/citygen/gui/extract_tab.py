@@ -1,4 +1,4 @@
-"""Extract: the source world, its three sample areas, the region map over the world's top-down preview
+"""Extract: the source world, its areas, the roads, the region map over the world's top-down preview
 (:func:`citygen.tools.render_topdown.cached_topdown_preview`), and the extraction run.
 """
 
@@ -17,22 +17,31 @@ from citygen.paths import (
     BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_RENDERS,
     WORLD_PREVIEW_CACHE,
 )
-from citygen.settings import Area, SAMPLE_AREAS
+from citygen.settings import Area, ROAD_SETS, SAMPLE_AREAS
 from citygen.tools.world_reader import (
     detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES, resolve_region_dir,
 )
 
 
-# --- Settings: source world, sample areas, and the version stamp
+# --- Settings: source world, areas, roads, and the version stamp
 
 # Sentinel meaning "no explicit paste target chosen" in the selector.
 _AUTO_VERSION = "auto"
+
+# The roads are one of ROAD_SETS, or the user's own, from the source world's road area.
+_OWN_ROADS = "own"
+_DEFAULT_ROADS = next(iter(ROAD_SETS))
+
+_BUILDING_AREAS = tuple(SAMPLE_AREAS)   # house, landmark: a city needs either
+_NO_AREA = {"start": None, "end": None}
 
 
 def default_extraction():
     return {
         "world_path": DEFAULT_WORLD,
         "target_version": _AUTO_VERSION,
+        "roads": _DEFAULT_ROADS,
+        "road": dict(_NO_AREA),
         **{key: {"start": list(start), "end": list(end)} for key, (start, end) in SAMPLE_AREAS.items()},
     }
 
@@ -54,8 +63,6 @@ def _version_selector_items(min_data_version):
 
 
 # --- The tab
-
-_AREAS = tuple(SAMPLE_AREAS)   # road, house, landmark
 
 # Extract's reports are coalesced into this many buckets per step, so the page isn't sent events that don't move its bar.
 PROGRESS_BUCKETS = 100
@@ -86,23 +93,35 @@ def _area_pair(area_state):
     return tuple(int(v) for v in start), tuple(int(v) for v in end)
 
 
+def _roads(saved):
+    """Which roads the saved extraction uses. Before 2.3.0 it only had a road area, the sample world's own among them."""
+    area = _area_pair(saved.get("road"))
+    roads = saved.get("roads")
+    if roads is None and area:
+        in_sample = worlds.same_folder(str(saved.get("world_path", "")), DEFAULT_WORLD)
+        roads = next((name for name, corners in ROAD_SETS.items() if in_sample and area == corners), _OWN_ROADS)
+    return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and area) else _DEFAULT_ROADS
+
+
 # --- Keeping the pieces between launches
 
 
 def _extraction_stamp(saved):
-    """Everything the extracted pieces depend on: the world and its region files as they are, the areas, and the app
-    that extracts them (another build of it may do it differently)."""
+    """Everything the extracted pieces depend on: the world and its region files as they are, the areas, the roads, and
+    the app that extracts them (another build of it may do it differently, or come with other roads)."""
     def as_it_is(path):
         stat = os.stat(path)
         return [os.path.basename(path), stat.st_size, stat.st_mtime_ns]
 
     world = str(saved.get("world_path", ""))
     regions = sorted(Path(resolve_region_dir(world)).glob("*.mca"))
+    roads = _roads(saved)
     return {
         "app": as_it_is(sys.executable if getattr(sys, "frozen", False) else step1_extract.__file__),
         "world": world,
         "regions": [as_it_is(path) for path in regions],
-        "areas": {key: saved.get(key) for key in _AREAS},
+        "areas": {key: saved.get(key) for key in _BUILDING_AREAS},
+        "roads": saved.get("road") if roads == _OWN_ROADS else roads,
     }
 
 
@@ -146,7 +165,7 @@ class ExtractTab:
 
     def ready(self):
         saved = self._saved()
-        return self.world_ready() and all(_area_pair(saved.get(key)) for key in _AREAS)
+        return self.world_ready() and any(_area_pair(saved.get(key)) for key in _BUILDING_AREAS)
 
     def view(self):
         """The tab as the page draws it: the saved state plus what's derived from the world."""
@@ -165,7 +184,9 @@ class ExtractTab:
             "sourceVersion": release_name_for(version) if version is not None else "",
             "versions": versions,
             "targetVersion": target,
-            "areas": {key: _area_pair(saved.get(key)) is not None for key in _AREAS},   # whether each is chosen
+            "areas": {key: _area_pair(saved.get(key)) is not None for key in _BUILDING_AREAS},   # whether each is chosen
+            "roads": _roads(saved),
+            "roadChoices": [*ROAD_SETS, _OWN_ROADS],
         }
 
     def sheets(self):
@@ -217,7 +238,8 @@ class ExtractTab:
 
     def choose_world(self, folder):
         """Extract from the world in ``folder``; a new world clears the areas and the pipeline's artifacts, and the
-        bundled one brings its own areas, back too if they were moved.
+        bundled one brings its own areas, back too if they were moved. Roads that come with the app stay; the user's own
+        were the old world's.
 
         Returns ``{"changed": True}``, ``{"warning": {"code": "not_a_world", ...}}``, or ``{}`` when it's the world
         there is already.
@@ -226,15 +248,16 @@ class ExtractTab:
             return {"warning": {"code": "not_a_world", "detail": folder}}
         saved, sample = self._saved(), default_extraction()
         is_sample = worlds.same_folder(folder, DEFAULT_WORLD)
+        roads = _roads(saved)
         if worlds.same_folder(folder, self.world_path()) and (
-            not is_sample or all(saved.get(key) == sample[key] for key in _AREAS)
+            not is_sample or roads != _OWN_ROADS and all(saved.get(key) == sample[key] for key in _BUILDING_AREAS)
         ):
             return {}
         if is_sample:
             state = sample
         else:
-            state = {**saved, "world_path": folder, **{key: {"start": None, "end": None} for key in _AREAS}}
-        self._save(state)
+            state = {**saved, "world_path": folder, **{key: dict(_NO_AREA) for key in ("road", *_BUILDING_AREAS)}}
+        self._save({**state, "roads": roads if roads in ROAD_SETS else _DEFAULT_ROADS})
         files.clear_pipeline_artifacts()
         return {"changed": True}
 
@@ -259,12 +282,20 @@ class ExtractTab:
         return next((saves for saves in self._known_saves() if os.path.isdir(saves)), str(Path.home()))
 
     def area_bounds(self, key):
-        """The area the region map opens on: the saved selection, or the default sample area."""
-        start, end = _area_pair(self._saved().get(key)) or SAMPLE_AREAS[key]
+        """The area the region map opens on: the saved selection, or the sample world's own."""
+        start, end = _area_pair(self._saved().get(key)) or {"road": ROAD_SETS[_DEFAULT_ROADS], **SAMPLE_AREAS}[key]
         return {"start": list(start), "end": list(end)}
 
     def set_area(self, key, start, end):
-        self._save({**self._saved(), key: {"start": [int(v) for v in start], "end": [int(v) for v in end]}})
+        """Save an area. Choosing a road area is choosing one's own roads."""
+        saved = self._saved()
+        roads = _OWN_ROADS if key == "road" else _roads(saved)
+        self._save({**saved, "roads": roads, key: {"start": [int(v) for v in start], "end": [int(v) for v in end]}})
+
+    def set_roads(self, name):
+        """Use one of the road sets that come with the app."""
+        if name in ROAD_SETS:
+            self._save({**self._saved(), "roads": name})
 
     def load_world_map(self):
         """Render (or load the cached) top-down world preview; answers with ``worldMap`` events: progress, the map so
@@ -301,11 +332,14 @@ class ExtractTab:
         if self._runner.is_running("extract"):
             return {"error": {"code": "running"}}
         saved = self._saved()
-        pairs = {key: _area_pair(saved.get(key)) for key in _AREAS}
-        if not self.world_ready() or not all(pairs.values()):
+        if not self.ready():
             return {"error": {"code": "areas_missing"}}
         save = self.world_path()
-        areas = {key: Area.between(*pair) for key, pair in pairs.items()}
+        pairs = {key: _area_pair(saved.get(key)) for key in ("road", *_BUILDING_AREAS)}
+        areas = {key: Area.between(*pair) if pair else None for key, pair in pairs.items()}
+        roads = _roads(saved)
+        if roads != _OWN_ROADS:
+            areas["road"] = roads
 
         # Each piece's render is saved as <its name>.png before its progress names it: shown as it lands.
         renders = {

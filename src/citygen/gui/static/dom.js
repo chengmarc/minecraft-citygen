@@ -14,6 +14,23 @@ function make(tag, { data = {}, ...properties } = {}, ...children) {
   return element;
 }
 
+/** A button that opens and closes ``panel``, worded as it goes: ``onPress()`` as it's pressed. Returns what opens or
+ *  closes it from code. */
+function setUpDisclosure(button, panel, onPress = () => {}) {
+  const show = (open) => {
+    button.ariaExpanded = open;
+    $("span", button).dataset.text = open ? "form.fewer" : "form.more";
+    translate(button);
+    panel.classList.toggle("open", open);
+    panel.inert = !open;   // closed, its fields can't take focus
+  };
+  button.addEventListener("click", () => {
+    show(button.ariaExpanded !== "true");
+    onPress();
+  });
+  return show;
+}
+
 /** Follow the drag that ``event`` starts on ``root``: ``onMove(event)`` as it goes, ``onEnd(event)`` as it's let go. */
 function drag(root, event, onMove, onEnd) {
   const end = (last) => {

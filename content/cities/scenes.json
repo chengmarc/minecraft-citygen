@@ -7,19 +7,8 @@
     "algo": {
       "FINE": "40"
     },
+    "roads": "medieval",
     "areas": {
-      "road": {
-        "start": [
-          -144,
-          65,
-          16
-        ],
-        "end": [
-          -81,
-          75,
-          127
-        ]
-      },
       "house": {
         "start": [
           -240,
@@ -51,19 +40,8 @@
     "algo": {
       "FINE": "60"
     },
+    "roads": "medieval",
     "areas": {
-      "road": {
-        "start": [
-          -144,
-          65,
-          16
-        ],
-        "end": [
-          -81,
-          75,
-          127
-        ]
-      },
       "house": {
         "start": [
           -240,

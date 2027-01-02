@@ -29,7 +29,7 @@ class Api:
         self._build = BuildTab(self._settings, self._runner, emit, world_path=self._extract.world_path)
 
     def _gates(self):
-        """Whether each tab's run can start: Extract needs a world and its areas, Build the extracted assets."""
+        """Whether each tab's run can start: Extract needs a world and an area of buildings, Build the extracted assets."""
         return {"extract": self._extract.ready(), "build": files.extracted_assets_ready()}
 
     def _extraction(self):
@@ -87,6 +87,10 @@ class Api:
 
     def set_area(self, key, start, end):
         self._extract.set_area(key, start, end)
+        return self._extraction()
+
+    def set_roads(self, name):
+        self._extract.set_roads(name)
         return self._extraction()
 
     def load_world_map(self):

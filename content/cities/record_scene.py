@@ -2,7 +2,7 @@
 
 Two cities make the four screenshots: ``promo`` (1, and the pieces on 3 and 4) and ``styles`` (2). The landing page has
 ``promo`` too, and ``town``.
-Each is kept in scenes.json as what sets it apart from a fresh install: its seed, and any settings, areas or world that
+Each is kept in scenes.json as what sets it apart from a fresh install: its seed, and any settings, roads, areas or world that
 differ. The same values make the same city: everything random in the pipeline is drawn from the seed.
 
 Run it from the repo root once the app has started the Build: python content/cities/record_scene.py promo
@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from citygen.gui.form import form_values   # noqa: E402
 from citygen.paths import DEFAULT_WORLD, SETTINGS   # noqa: E402
-from citygen.settings import SAMPLE_AREAS   # noqa: E402
+from citygen.settings import ROAD_SETS, SAMPLE_AREAS   # noqa: E402
 
 SCENES = Path(__file__).with_name("scenes.json")
 
@@ -46,6 +46,12 @@ def scene_of(config):
         scene["world"] = world
 
     areas = {}
+    roads = extraction.get("roads", next(iter(ROAD_SETS)))
+    if roads not in ROAD_SETS:   # the user's own
+        areas["road"] = extraction["road"]
+    elif roads != next(iter(ROAD_SETS)):
+        scene["roads"] = roads
+
     for key, (start, end) in SAMPLE_AREAS.items():
         area = extraction.get(key, {"start": list(start), "end": list(end)})
         if (area["start"], area["end"]) != (list(start), list(end)):

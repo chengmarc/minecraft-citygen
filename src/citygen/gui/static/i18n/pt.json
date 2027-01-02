@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Mundo de exemplo",
-      "sampleNote": "Vem com o MC CityGen, com as três áreas já escolhidas",
+      "sampleNote": "Vem com o MC CityGen, com as áreas já escolhidas",
       "folder": "Outra pasta…",
       "searching": "Procurando seus mundos…",
       "done": "Não está aqui? Escolha a pasta.",
@@ -63,6 +63,12 @@
       "how": "Como marcar construções?",
       "choose": "No mapa"
     },
+    "roads": {
+      "tip": "As ruas da cidade. Use as que vêm com o MC CityGen ou as suas, do seu mundo.",
+      "modern": "Modernas",
+      "medieval": "Medievais",
+      "own": "As minhas…"
+    },
     "build": {
       "streets": "Ruas",
       "city": "Cidade",
@@ -83,7 +89,7 @@
   "tabs": {
     "extract": {
       "ready": "Extrai as peças de ruas, casas e marcos das áreas selecionadas.",
-      "blocked": "Escolha primeiro um mundo de MC e as três áreas.",
+      "blocked": "Escolha primeiro um mundo de MC e uma área de casas, uma de marcos ou ambas.",
       "preparing": "Preparando a extração",
       "failed": "Falha na extração",
       "running": { "title": "Extração em andamento", "message": "Já há uma extração em andamento." }
@@ -200,12 +206,14 @@
     },
     "areas_missing": {
       "title": "Região de extração inválida",
-      "message": "Escolha primeiro um mundo de MC e as três áreas."
+      "message": "Escolha primeiro um mundo de MC e uma área de casas, uma de marcos ou ambas."
     },
     "unknown": "Algo deu errado"
   },
   "failures": {
     "no_road_pieces": "Nenhuma peça foi encontrada na área de ruas. Verifique a área e se o mundo tem peças de rua marcadas.",
-    "no_ground_fill": "Falta nas peças de rua o preenchimento do solo, a peça 18. Extraia novamente."
+    "no_ground_fill": "Falta nas peças de rua o preenchimento do solo, a peça 18. Extraia novamente.",
+    "missing_road_pieces": "Faltam estas peças na área de ruas: {detail}. Adicione-as no seu mundo ou use as ruas que vêm com o MC CityGen, em Mais configurações.",
+    "no_buildings": "Nenhuma construção marcada foi encontrada nas áreas escolhidas. Verifique as áreas e se cada construção tem seus blocos de ouro, diamante e esmeralda."
   }
 }

@@ -289,6 +289,16 @@ def test_a_city_records_only_what_differs_from_a_fresh_install():
     }
 
 
+def test_a_city_records_its_roads():
+    config = fresh_config()
+    config["extraction"]["roads"] = "medieval"
+    assert load_recorder().scene_of(config) == {"seed": "7", "roads": "medieval"}
+
+    own = {"start": [1, 64, 2], "end": [3, 65, 4]}
+    config["extraction"].update(roads="own", road=own)
+    assert load_recorder().scene_of(config) == {"seed": "7", "areas": {"road": own}}
+
+
 def test_packaging_mirrors_the_app_name_from_config():
     # The build script and installer don't import citygen.paths, so they repeat the
     # name; a rename that misses one ships an installer for a missing .exe.

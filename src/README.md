@@ -109,7 +109,11 @@ from extraction to export, its position turning with its tile.
 Each asset is a cuboid between a **gold** block at its bottom south-east corner and a **diamond** at its top north-west
 one, with an **emerald** beside the gold at ground level. An asset with malformed markers is skipped, not repaired.
 
-**Roads and fill props**, inside the road area: one cuboid each, named by the sign one block above the emerald (e.g.
+**Roads and fill props** come with the app, in two sets (`ROAD_SETS` in settings.py), each an area of the sample world.
+Extract reads the chosen one from there whatever the source world is, stamped with the source world's version, so their
+blocks must still go by the same names in every version the app names. A road area of the user's own, under More
+settings, takes their place, and must have every piece but the fill props: sets aren't mixed, as each has its own ground
+offset. Either way: one cuboid each, named by the sign one block above the emerald (e.g.
 `02_big_2x2_I`). The first two characters decide what it is:
 
 | Prefix | Meaning |
@@ -117,12 +121,12 @@ one, with an **emerald** beside the gold at ground level. An asset with malforme
 | `01`–`05` | big 2x2 tiles (`BIG_TILES` in core/road_network.py) |
 | `06`–`10` | small 1x1 tiles (`SMALL_TILES`) |
 | `11`–`14` | mixed 1x2 crossings (`MIXED_TILES`) |
-| `18` | the empty-lot ground fill, required |
+| `18` | the empty-lot ground fill |
 | any other, name contains `fill` | a 9x9 fill prop with its own ground, one per empty lot cell |
 
 **Buildings**, inside the house area (type 1, repeatable) and the landmark area (type 2, once per city): one cuboid is a
 `whole` building; three stacked cuboids with the same footprint are `bottom`/`middle`/`top`, the middle repeating to
-vary height. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
+vary height. Either area is enough. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
 
 ![One-layer convention](site/assets/tutorial/mark-one.webp)
 ![Three-layer convention](site/assets/tutorial/mark-three.webp)
@@ -135,7 +139,7 @@ buildings only, `stack` (`[min, max]`).
 ## Versions and data
 
 **Forward-only.** Block strings are copied straight from the source world, so every output is stamped with the source
-world's own `DataVersion`, clamped up to MC 26.1.2 (`HARD_FLOOR_DATA_VERSION`): a schematic can be upgraded into a newer
+world's own `DataVersion`, clamped up to MC 26.1 (`HARD_FLOOR_DATA_VERSION`): a schematic can be upgraded into a newer
 world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab's target version
 only shows where the output can go; it changes nothing.
 

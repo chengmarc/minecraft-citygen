@@ -40,7 +40,7 @@ class Algo:
 ALGO = Algo()
 
 
-# --- The sample areas
+# --- The areas
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,10 +63,17 @@ class Area:
                 for cz in range(self.z0 // CHUNK_SIZE, self.z1 // CHUNK_SIZE + 1)]
 
 
-# The bundled world's three sample areas, as the (start, end) block corners the Extract tab saves. Only x and z
-# select: markers are found anywhere in BUILD_MARKER_Y_RANGE.
+# Areas of the bundled world, as the (start, end) block corners the Extract tab saves. Only x and z select: markers are
+# found anywhere in BUILD_MARKER_Y_RANGE.
+
+# The road sets that come with the app, for a city from any world. The first is the default.
+ROAD_SETS = {
+    "modern": ((-80, 65, 16), (-17, 75, 127)),
+    "medieval": ((-144, 65, 16), (-81, 75, 127)),
+}
+
+# The bundled world's own areas: what a fresh install extracts.
 SAMPLE_AREAS = {
-    "road": ((-80, 65, 16), (-17, 75, 127)),
     "house": ((-384, 64, -192), (-17, 65, -17)),
     "landmark": ((16, 64, -320), (351, 65, 143)),
 }

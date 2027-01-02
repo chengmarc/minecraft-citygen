@@ -8,11 +8,7 @@ class AlgoControls {
     this.seed = "";
     this.onChange = onChange;
     this.toggle = $(".disclosure", root);
-    this.panel = $(".advanced", root);
-    this.toggle.addEventListener("click", () => {
-      this.setAdvanced(!this.advanced);
-      onChange();
-    });
+    this.setAdvanced = setUpDisclosure(this.toggle, $(".advanced", root), onChange);
 
     for (const { name, options } of form.selectors) {
       const select = make("select", { data: { textTitle: `form.knobs.${name}.tip` } }, ...options.map(
@@ -59,14 +55,6 @@ class AlgoControls {
 
   get advanced() {
     return this.toggle.ariaExpanded === "true";
-  }
-
-  setAdvanced(visible) {
-    this.toggle.ariaExpanded = visible;
-    $("span", this.toggle).dataset.text = visible ? "form.fewer" : "form.more";
-    translate(this.toggle);
-    this.panel.classList.toggle("open", visible);
-    this.panel.inert = !visible;   // closed, its fields can't take focus
   }
 
   state() {

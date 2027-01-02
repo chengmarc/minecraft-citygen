@@ -313,8 +313,12 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 
 .how { padding: 10px 8px; white-space: nowrap; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
 
-/* One card per sample area: its mark is an empty ring until it's chosen, then a green tick. */
-.areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* One card per area, and what opens the roads' settings. A card's mark is an empty ring until its area's chosen, then a
+   green tick. */
+.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: 12px; }
+.roads { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+.roads label { font: 650 14px var(--font-display); }
+.roads select { min-width: 160px; }
 
 .area-card {
   display: grid;

@@ -22,7 +22,7 @@ from citygen.tools import world_writer
 STONE = "minecraft:stone"
 STAIRS = "minecraft:oak_stairs[facing=east,half=bottom,shape=straight,waterlogged=false]"
 SIGN = "minecraft:oak_sign[rotation=0,waterlogged=false]"
-DATA_VERSION = 4790  # 26.1.2
+DATA_VERSION = 4786  # 26.1
 WORLD_NAME = "MC CityGen World"
 # write_blocks anchors the grid's centre column (9, 9) at world x=0, z=0.
 ANCHOR = 9

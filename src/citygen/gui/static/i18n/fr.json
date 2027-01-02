@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Monde d’exemple",
-      "sampleNote": "Fourni avec MC CityGen, ses trois zones déjà choisies",
+      "sampleNote": "Fourni avec MC CityGen, ses zones déjà choisies",
       "folder": "Autre dossier…",
       "searching": "Recherche de vos mondes…",
       "done": "Il n’y est pas ? Choisissez son dossier.",
@@ -63,6 +63,12 @@
       "how": "Comment marquer ?",
       "choose": "Sur la carte"
     },
+    "roads": {
+      "tip": "Les routes de la ville. Utilisez celles fournies avec MC CityGen, ou les vôtres, prises dans votre monde.",
+      "modern": "Modernes",
+      "medieval": "Médiévales",
+      "own": "Les miennes…"
+    },
     "build": {
       "streets": "Rues",
       "city": "Ville",
@@ -83,7 +89,7 @@
   "tabs": {
     "extract": {
       "ready": "Extraire les pièces de routes, de maisons et de monuments des zones choisies.",
-      "blocked": "Choisissez d'abord un monde MC et les trois zones.",
+      "blocked": "Choisissez d'abord un monde MC, puis une zone de maisons, une zone de monuments, ou les deux.",
       "preparing": "Préparation de l'extraction",
       "failed": "Échec de l'extraction",
       "running": { "title": "Extraction en cours", "message": "Une extraction est déjà en cours." }
@@ -200,12 +206,14 @@
     },
     "areas_missing": {
       "title": "Zone d'extraction non valide",
-      "message": "Choisissez d'abord un monde MC et les trois zones."
+      "message": "Choisissez d'abord un monde MC, puis une zone de maisons, une zone de monuments, ou les deux."
     },
     "unknown": "Une erreur s'est produite"
   },
   "failures": {
     "no_road_pieces": "Aucune pièce trouvée dans la zone de routes. Vérifiez la zone, et que le monde contient bien des pièces de routes marquées.",
-    "no_ground_fill": "Il manque le remplissage du sol, la pièce 18, parmi les pièces de routes. Relancez l'extraction."
+    "no_ground_fill": "Il manque le remplissage du sol, la pièce 18, parmi les pièces de routes. Relancez l'extraction.",
+    "missing_road_pieces": "Il manque ces pièces dans la zone de routes : {detail}. Ajoutez-les dans votre monde, ou utilisez les routes fournies avec MC CityGen, dans Plus de réglages.",
+    "no_buildings": "Aucun bâtiment marqué trouvé dans les zones choisies. Vérifiez les zones, et que chaque bâtiment a ses blocs d'or, de diamant et d'émeraude."
   }
 }

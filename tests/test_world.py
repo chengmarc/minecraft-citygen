@@ -40,7 +40,12 @@ from citygen.core.markers import (
 class VersionTests(unittest.TestCase):
     def test_detect_world_data_version_reads_bundled_world(self):
         world = Path(__file__).resolve().parents[1] / "src" / "citygen" / "data" / "default_world"
-        self.assertEqual(world_reader.detect_world_data_version(str(world)), 4790)  # bundled world is 26.1.2
+        self.assertEqual(world_reader.detect_world_data_version(str(world)), 4786)  # bundled world is 26.1
+
+    def test_the_bundled_world_names_no_player(self):
+        from citygen.paths import DEFAULT_WORLD
+
+        self.assertNotIn("singleplayer_uuid", File.load(Path(DEFAULT_WORLD) / "level.dat", gzipped=True)["Data"])
 
     def test_detect_world_data_version_is_none_without_a_readable_level_dat(self):
         with tempfile.TemporaryDirectory() as tempdir:
