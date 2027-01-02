@@ -18,7 +18,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the website's pictures are in folders named for where they're seen: `assets/home-page/` and `assets/tutorial/`, were `photos/`, `readme/`,
   was `screenshots/`, and `assets/city-planner/`, was `rendered/`
 - what other sites show, the posts' pictures, signatures, badges, README screenshots and icon, is in `src/site/embedded/`
-- a file's place in `src/site/` is its web address, which started with `/site/` before. The old addresses lead to the new ones
+- a file's place in `src/site/` is its web address, which started with `/site/` before.
 - the website's scripts, styles and words are in `scripts/`, apart from its pictures
 - the tutorial doesn't offer the sample world as a download: it says to build in a world of your own, and which road pieces
   it needs

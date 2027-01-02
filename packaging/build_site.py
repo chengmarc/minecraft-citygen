@@ -7,7 +7,7 @@ HTML:
     dist/site/
         index.html  tutorial/       /: English, and the pages for every other language (x-default)
         es/  fr/  pt-BR/  de/  ru/  zh-CN/  ja/     the same two in each
-        robots.txt  sitemap.xml  _redirects
+        robots.txt  sitemap.xml
         scripts/  assets/  embedded/     as in src/site/: where a file is there is its address
         shared/  app-icon.svg            src/shared/, and the icon
 
@@ -39,7 +39,7 @@ SRC = ROOT / 'src'
 SITE = ROOT / 'dist' / 'site'
 ORIGIN = 'https://citygen.chengmarc.com'
 # What's copied, from src/ to dist/site/. Other sites show what's in site/embedded/: if one moves, its old address goes in
-# site/_redirects.
+# site/_redirects, which there's none of now.
 COPY = {'site': '.', 'shared': 'shared', 'shared/app-icon.svg': 'app-icon.svg'}
 APP_WORDS = SRC / 'citygen' / 'gui' / 'static' / 'i18n'
 # What the folders leave out: the pages, which are written below, their words, and what goes at the root instead.

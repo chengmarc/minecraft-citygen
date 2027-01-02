@@ -87,6 +87,5 @@ In 软件资源, as 辅助软件.
 [size=5][b]说明[/b][/size]
 
 [size=2][url=https://www.virustotal.com/gui/file/c66e8f90dc9065057de393f128dee2db1b72b5e52b709db6e56b8fc0f61d135c]查毒报告[/url]
-代码和本帖文字都有 AI 参与编写。
 非 Minecraft 官方产品，未经 Mojang 或微软批准，也与其无关。[/size]
 ```

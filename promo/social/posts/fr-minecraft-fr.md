@@ -80,7 +80,6 @@ Si vous faites une ville avec vos propres bâtiments, postez une capture d’éc
 [HEADING=2]Informations[/HEADING]
 
 [B]Analyse antivirus :[/B] [URL=https://www.virustotal.com/gui/file/c66e8f90dc9065057de393f128dee2db1b72b5e52b709db6e56b8fc0f61d135c]VirusTotal[/URL]
-[B]IA :[/B] le code et le texte de ce message ont été écrits avec l’aide d’une IA. Le français n’est pas ma langue maternelle : signalez-moi les erreurs.
 
 [HEADING=2]Historique des versions[/HEADING]
 

@@ -22,7 +22,7 @@ One per site: a second one counts as spam, so edit the first. Copy the layout of
 5. Making a city
 6. Requirements, with a table of facts if the site has tables
 7. Download links
-8. What the site's rules ask for, such as a virus scan, a changelog or a note on AI
+8. What the site's rules ask for, such as a virus scan or a changelog
 
 Write it in the maker's [voice](voices.md). Link only to [our pages](pages.md#our-pages), never to
 a post on another site. Once it's public, add it to the
