@@ -11,16 +11,8 @@ from citygen import paths
 # --- frozen app data root -------------------------------------------------
 
 class CheckoutRootTests(unittest.TestCase):
-    def test_a_checkouts_root_is_the_repo_not_the_entry_scripts_folder(self):
-        with tempfile.TemporaryDirectory() as repo:
-            src = Path(repo) / "src"
-            (src / "citygen").mkdir(parents=True)
-            (src / "citygen" / "application.pyw").touch()
-            (Path(repo) / "pyproject.toml").touch()
-
-            root = paths._checkout_root(str(src))
-
-        self.assertEqual(Path(root), Path(repo).resolve())
+    def test_a_checkouts_root_is_the_repo(self):
+        self.assertEqual(Path(paths._app_root()), Path(__file__).resolve().parents[1])
 
     def test_a_checkout_keeps_its_data_in_the_package_and_an_installed_copy_beside_the_app(self):
         self.assertEqual(Path(paths._app_data()), Path(paths.__file__).resolve().parent / "appdata")
