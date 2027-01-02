@@ -111,8 +111,8 @@ one, with an **emerald** beside the gold at ground level. An asset with malforme
 
 **Roads and fill props** come with the app, in two sets (`ROAD_SETS` in settings.py), each an area of the sample world.
 Extract reads the chosen one from there whatever the source world is, stamped with the source world's version, so their
-blocks must still go by the same names in every version the app names. A road area of the user's own, under More
-settings, takes their place, and must have every piece but the fill props: sets aren't mixed, as each has its own ground
+blocks must still go by the same names in every version the app names. A road area of the user's own takes
+their place, and must have every piece but the fill props: sets aren't mixed, as each has its own ground
 offset. Either way: one cuboid each, named by the sign one block above the emerald (e.g.
 `02_big_2x2_I`). The first two characters decide what it is:
 

@@ -65,6 +65,7 @@
     },
     "roads": {
       "tip": "The city's roads. Use the ones that come with MC CityGen, or your own from your world.",
+      "included": "Included",
       "modern": "Modern",
       "medieval": "Medieval",
       "own": "My own…"
@@ -213,7 +214,7 @@
   "failures": {
     "no_road_pieces": "Road extraction found no pieces in the road area. Check the area, or that the world has marked road pieces.",
     "no_ground_fill": "The road pieces are missing the ground fill, piece 18. Extract again.",
-    "missing_road_pieces": "The road area is missing these road pieces: {detail}. Add them in your world, or use the roads that come with MC CityGen, under More settings.",
+    "missing_road_pieces": "The road area is missing these road pieces: {detail}. Add them in your world, or use the roads that come with MC CityGen.",
     "no_buildings": "No marked buildings were found in the areas you chose. Check the areas, and that each building has its gold, diamond and emerald blocks."
   }
 }

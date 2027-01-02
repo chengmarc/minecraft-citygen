@@ -28,7 +28,7 @@ async function start() {
     card.dataset.area = key;
     card.dataset.textTitle = `page.areas.${key}.tip`;
     $("h3", card).dataset.text = `page.areas.${key}.name`;
-    $(".areas .disclosure").before(card);
+    $(".areas").append(card);
     return [key, card];
   }));
   await useLanguage(boot.language in LANGUAGES ? boot.language : systemLanguage());
@@ -86,7 +86,6 @@ async function start() {
     const held = running || runs.extract.running;
     $("#extract .dock").classList.toggle("held", held);
     $(".areas").inert = held;
-    $("#extract .advanced").inert = held || $("#extract .disclosure").ariaExpanded !== "true";
     $("#browse-button").disabled = held;
   }
 
@@ -138,6 +137,7 @@ async function start() {
     roads.value = chosenRoads;
     $('[value="own"]', roads).disabled = !extraction.worldReady;
     $("#road-area-button").hidden = chosenRoads !== "own";
+    $("#roads-state").textContent = chosenRoads === "own" ? TEXT.areaSelected : TEXT.page.roads.included;
     setGates(gates);
   }
   targetVersion.addEventListener("change", async () => showExtraction(await api.set_target_version(targetVersion.value)));
@@ -175,7 +175,6 @@ async function start() {
   });
   $("#road-area-button").addEventListener("click", () => chooseArea("road"));
   $("#region-dialog").addEventListener("close", () => { roads.value = chosenRoads; });
-  setUpDisclosure($("#extract .disclosure"), $("#extract .advanced"))(boot.extraction.roads !== boot.extraction.roadChoices[0]);
 
   // The roads, the houses or the landmarks. A run shows each as it gets to it, until one is picked by hand.
   let following = false;

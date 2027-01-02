@@ -65,6 +65,7 @@
     },
     "roads": {
       "tip": "As ruas da cidade. Use as que vêm com o MC CityGen ou as suas, do seu mundo.",
+      "included": "Incluídas",
       "modern": "Modernas",
       "medieval": "Medievais",
       "own": "As minhas…"
@@ -213,7 +214,7 @@
   "failures": {
     "no_road_pieces": "Nenhuma peça foi encontrada na área de ruas. Verifique a área e se o mundo tem peças de rua marcadas.",
     "no_ground_fill": "Falta nas peças de rua o preenchimento do solo, a peça 18. Extraia novamente.",
-    "missing_road_pieces": "Faltam estas peças na área de ruas: {detail}. Adicione-as no seu mundo ou use as ruas que vêm com o MC CityGen, em Mais configurações.",
+    "missing_road_pieces": "Faltam estas peças na área de ruas: {detail}. Adicione-as no seu mundo ou use as ruas que vêm com o MC CityGen.",
     "no_buildings": "Nenhuma construção marcada foi encontrada nas áreas escolhidas. Verifique as áreas e se cada construção tem seus blocos de ouro, diamante e esmeralda."
   }
 }

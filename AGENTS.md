@@ -82,7 +82,7 @@ In this order.
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
 3. **2.3.0, in progress: roads that come with the app.** The app's part is done: Extract uses the sample world's modern or
-   medieval roads, and one's own are under More settings. Left:
+   medieval roads, or one's own. Left:
    - the tutorial: only buildings, with roads last, as an advanced step. Every push to main updates the website, so it
      waits for 2.3.0 to be public. The sample world isn't offered as a download there, by the user's decision;
    - the Store's screenshots and the listing's text show the three areas and 26.1.2: redo them with the submission.

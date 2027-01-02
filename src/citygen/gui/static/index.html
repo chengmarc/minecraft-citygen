@@ -65,16 +65,17 @@
         <button type="button" class="btn primary big" id="extract-button" disabled><i class="icon icon-extract"></i><span data-text="page.world.run"></span></button>
       </div>
       <div class="areas">
-        <button type="button" class="disclosure" aria-expanded="false"><span></span><i class="chevron"></i></button>
+        <!-- The roads come with the app; here they can be others, or one's own. -->
+        <div class="area-card selected" data-text-title="page.roads.tip">
+          <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
+          <h3><label for="roads" data-text="page.extract.roads"></label></h3>
+          <p class="area-state" id="roads-state"></p>
+          <div class="roads-choice">
+            <button type="button" class="btn secondary" id="road-area-button" data-text-title="page.areas.choose" data-text-label="page.areas.choose" hidden><i class="icon icon-map"></i></button>
+            <select id="roads"></select>
+          </div>
+        </div>
       </div>
-      <!-- The roads come with the app; here they can be others, or one's own. -->
-      <div class="advanced"><div class="advanced-inner">
-        <fieldset class="roads" data-text-title="page.roads.tip">
-          <label for="roads" data-text="page.extract.roads"></label>
-          <select id="roads"></select>
-          <button type="button" class="btn secondary" id="road-area-button" data-text-title="page.areas.road.tip" hidden><i class="icon icon-map"></i><span data-text="page.areas.choose"></span></button>
-        </fieldset>
-      </div></div>
       <template id="area-card">
         <div class="area-card">
           <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>

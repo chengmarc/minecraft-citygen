@@ -313,12 +313,8 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 
 .how { padding: 10px 8px; white-space: nowrap; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
 
-/* One card per area, and what opens the roads' settings. A card's mark is an empty ring until its area's chosen, then a
-   green tick. */
-.areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) auto; align-items: center; gap: 12px; }
-.roads { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
-.roads label { font: 650 14px var(--font-display); }
-.roads select { min-width: 160px; }
+/* The roads' card, then one per area, its mark an empty ring until it's chosen, then a green tick. */
+.areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 .area-card {
   display: grid;
@@ -331,6 +327,10 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 .area-card h3 { grid-area: name; align-self: end; font: 650 14px var(--font-display); }
 .area-state { grid-area: state; align-self: start; color: var(--muted); font-size: 12px; font-weight: 600; }
 .area-card .btn { grid-area: button; }
+/* The roads' list stands where the others have their button, and looks like one. */
+.roads-choice { grid-area: button; display: flex; gap: 8px; }
+.roads-choice .btn { width: 38px; padding: 0; }
+.roads-choice select { width: 152px; box-shadow: var(--shadow-sm); color: var(--text-soft); font-weight: 600; cursor: pointer; }
 .area-mark {
   grid-area: mark;
   width: 22px;

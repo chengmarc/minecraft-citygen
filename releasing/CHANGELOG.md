@@ -9,7 +9,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 ### Added
 
 - roads come with the app, modern or medieval, so a city from your own world only takes buildings. Your own roads are an
-  option, under More settings on the Extract tab
+  option, beside the areas on the Extract tab
 - Extract says which road pieces are missing, was a `KeyError` when building, and says when it finds no buildings
 
 ### Changed

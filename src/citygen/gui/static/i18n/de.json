@@ -65,6 +65,7 @@
     },
     "roads": {
       "tip": "Die Straßen der Stadt. Nimm die, die bei MC CityGen dabei sind, oder deine eigenen aus deiner Welt.",
+      "included": "Enthalten",
       "modern": "Modern",
       "medieval": "Mittelalterlich",
       "own": "Eigene…"
@@ -213,7 +214,7 @@
   "failures": {
     "no_road_pieces": "Im Straßenbereich wurden keine Teile gefunden. Prüfe den Bereich, oder ob die Welt markierte Straßenteile enthält.",
     "no_ground_fill": "Bei den Straßenteilen fehlt die Bodenfüllung, Teil 18. Extrahiere erneut.",
-    "missing_road_pieces": "Im Straßenbereich fehlen diese Teile: {detail}. Ergänze sie in deiner Welt, oder nimm unter „Mehr Einstellungen“ die Straßen, die bei MC CityGen dabei sind.",
+    "missing_road_pieces": "Im Straßenbereich fehlen diese Teile: {detail}. Ergänze sie in deiner Welt, oder nimm die Straßen, die bei MC CityGen dabei sind.",
     "no_buildings": "In den gewählten Bereichen wurden keine markierten Gebäude gefunden. Prüfe die Bereiche, und ob jedes Gebäude seinen Gold-, Diamant- und Smaragdblock hat."
   }
 }
