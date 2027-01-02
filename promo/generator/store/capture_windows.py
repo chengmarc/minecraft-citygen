@@ -20,7 +20,7 @@ from pathlib import Path
 from urllib.parse import parse_qs
 
 ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "promo" / "generator" / "cities"))
+sys.path.insert(0, str(ROOT / "promo" / "generator" / "shared" / "cities"))
 
 import replay_scenes   # noqa: E402  it also puts src/ on sys.path
 from replay_scenes import PICTURES, SCENES   # noqa: E402

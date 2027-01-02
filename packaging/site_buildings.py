@@ -6,7 +6,7 @@
 and, in a folder a run leaves standing, src/site/assets/blocks/: the blocks the page teaches with, marker-*.png and
 facing-south.png.
 
-They come from the app's own pipeline, run on the cities in promo/generator/cities/scenes.json, so the page shows the pieces the app has.
+They come from the app's own pipeline, run on the cities in promo/generator/shared/cities/scenes.json, so the page shows the pieces the app has.
 Git keeps them, because the site is served straight from the repo and the host can't run the pipeline. Run it again
 after changing the sample world, the block colours or the isometric renderer:
 
@@ -26,7 +26,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "promo" / "generator" / "cities"))
+sys.path.insert(0, str(ROOT / "promo" / "generator" / "shared" / "cities"))
 
 import replay_scenes   # noqa: E402  it also puts src/ on sys.path
 from citygen import paths   # noqa: E402

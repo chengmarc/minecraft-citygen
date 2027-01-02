@@ -16,8 +16,8 @@ folder if there's more than one:
     src/site/embedded/posts/             the forum posts' pictures (../social/posts/), 900 wide, whose address the posts
                                          show them from: never rename one
 
-shared/ has the look they have in common. They are drawn from the app's own files: its icon, its cities, and its window in
-each language, which store/capture_windows.py shoots first from the cities that cities/replay_scenes.py builds. Uses
+shared/ has the look they have in common, and in cities/, the recorded cities. They are drawn from the app's own files: its icon, its cities, and its window in
+each language, which store/capture_windows.py shoots first from the cities that shared/cities/replay_scenes.py builds. Uses
 Microsoft Edge, which comes with Windows, in headless mode.
 
 Git keeps only the site's images. Everything in promo/out/ is uploaded by hand, so it's made again whenever

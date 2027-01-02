@@ -5,7 +5,7 @@ Two cities make the four screenshots: ``promo`` (1, and the pieces on 3 and 4) a
 Each is kept in scenes.json as what sets it apart from a fresh install: its seed, and any settings, roads, areas or world that
 differ. The same values make the same city: everything random in the pipeline is drawn from the seed.
 
-Run it from the repo root once the app has started the Build: python promo/generator/cities/record_scene.py promo
+Run it from the repo root once the app has started the Build: python promo/generator/shared/cities/record_scene.py promo
 Every press of Preview picks a new seed, and the Build takes the last one, so record after Build, not before.
 """
 
@@ -15,7 +15,7 @@ import json
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "src"))
 
 from citygen.gui.form import form_values   # noqa: E402
 from citygen.gui.worlds import same_folder   # noqa: E402
