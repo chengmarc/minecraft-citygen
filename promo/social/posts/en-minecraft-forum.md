@@ -43,7 +43,7 @@ It comes with a modern set and a medieval set, both built by me, so you can make
 
 [size=20px][b]Marking your own builds[/b][/size]
 
-For your own builds, you put a gold block and a diamond block on opposite corners, and an emerald block at street level. Then you open the world in the program and drag over where your houses and landmarks are. The roads come with it, modern or medieval.
+For your own builds, you put a gold block and a diamond block on opposite corners, and an emerald block at street level. Then you open the world in the program and Shift + drag over where your houses and landmarks are. The roads come with it, modern or medieval.
 
 [img]https://citygen.chengmarc.com/embedded/posts/how-en.jpg[/img]
 

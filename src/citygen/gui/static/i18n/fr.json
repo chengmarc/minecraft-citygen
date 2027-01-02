@@ -81,7 +81,6 @@
     "map": {
       "select": "glisser pour ajouter une zone",
       "remove": "Retirer la zone",
-      "middle": "Bouton du milieu",
       "pan": "glisser pour déplacer",
       "zoom": "molette pour zoomer",
       "cancel": "Annuler",
@@ -109,9 +108,9 @@
     "landmark": "Choisissez la zone de monuments"
   },
   "areaHints": {
-    "road": "Glissez sur vos morceaux de route",
-    "house": "Glissez sur vos maisons",
-    "landmark": "Glissez sur vos monuments"
+    "road": "Maintenez Shift et glissez sur vos morceaux de route",
+    "house": "Maintenez Shift et glissez sur vos maisons",
+    "landmark": "Maintenez Shift et glissez sur vos monuments"
   },
   "areaSelected": "Choisie",
   "areaNotSelected": "Non choisie",

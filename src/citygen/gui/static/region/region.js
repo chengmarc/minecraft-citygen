@@ -1,4 +1,4 @@
-// The region map: the world from above, where each drag adds an area, snapped to whole chunks.
+// The region map: the world from above, where each Shift + drag adds an area, snapped to whole chunks.
 // The preview's ``meta`` maps its pixels to blocks: block x0..x1 and z0..z1, ``step`` blocks per pixel.
 
 "use strict";
@@ -12,7 +12,10 @@ class RegionMap {
     this.api = api;
     this.viewer = new ImageViewer($(".viewer", dialog));
     this.viewer.onDraw = (event) => this.onDraw(event);
-    this.viewer.root.classList.add("draws");
+    // The cursor says what a drag would do.
+    const draws = (on) => this.viewer.root.classList.toggle("draws", on);
+    for (const type of ["keydown", "keyup", "pointermove"]) window.addEventListener(type, (event) => draws(event.shiftKey));
+    window.addEventListener("blur", () => draws(false));   // let go of elsewhere
     this.hint = $(".map-hint", dialog);   // what to do, over the map while nothing's chosen
     this.status = $(".foot-info > .status", dialog);
     // The same run bar as the tabs', in the footer in the selection's place while the map is being drawn (a cached
@@ -90,7 +93,7 @@ class RegionMap {
     return [Math.floor(worldX / CHUNK_SIZE), Math.floor(worldZ / CHUNK_SIZE)];
   }
 
-  /** A drag adds an area. */
+  /** A Shift + drag adds an area. */
   onDraw(event) {
     if (!this.meta) return;
     const first = this.chunkAt(event);

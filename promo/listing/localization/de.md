@@ -45,7 +45,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Die Straßen sind jetzt dabei: Für deine eigene Stadt brauchst du nur noch Gebäude.
 • Wähle moderne oder mittelalterliche Straßen oder nimm die aus deiner Welt.
 • Häuser oder Wahrzeichen genügen, du brauchst nicht mehr beides.
-• Wähle mehrere Bereiche auf der Karte: Jedes Ziehen fügt einen hinzu.
+• Wähle mehrere Bereiche auf der Karte: Jedes Shift + Ziehen fügt einen hinzu.
 • Die Beispielwelt ist aufgeräumt, mit Gebäuden nach Stil gruppiert.
 • Beim Extrahieren siehst du, welche Straßenteile fehlen und ob keine Gebäude gefunden wurden.
 • Städte werden schneller gebaut.

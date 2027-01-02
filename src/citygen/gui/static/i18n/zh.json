@@ -81,7 +81,6 @@
     "map": {
       "select": "拖动添加区域",
       "remove": "移除区域",
-      "middle": "鼠标中键",
       "pan": "拖动平移",
       "zoom": "滚轮缩放",
       "cancel": "取消",
@@ -109,9 +108,9 @@
     "landmark": "选择地标区域"
   },
   "areaHints": {
-    "road": "拖动鼠标，框选你的道路模块",
-    "house": "拖动鼠标，框选你的房屋",
-    "landmark": "拖动鼠标，框选你的地标"
+    "road": "按住 Shift 拖动鼠标，框选你的道路模块",
+    "house": "按住 Shift 拖动鼠标，框选你的房屋",
+    "landmark": "按住 Shift 拖动鼠标，框选你的地标"
   },
   "areaSelected": "已选择",
   "areaNotSelected": "未选择",

@@ -45,7 +45,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Las vías vienen con la app: para una ciudad tuya solo hacen falta edificios.
 • Elige vías modernas o medievales, o usa las de tu mundo.
 • Basta con casas o con monumentos: ya no hacen falta ambos.
-• Elige varias zonas en el mapa: cada vez que arrastras se añade una.
+• Elige varias zonas en el mapa: cada Shift + arrastrar añade una.
 • El mundo de ejemplo está más ordenado, con los edificios agrupados por estilo.
 • Extraer te dice qué piezas de vías faltan y si no encuentra edificios.
 • Construir una ciudad es más rápido.

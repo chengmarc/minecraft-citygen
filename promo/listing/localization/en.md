@@ -45,7 +45,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Roads come with the app, so a city of your own only takes buildings.
 • Choose modern or medieval roads, or use your own from your world.
 • Houses or landmarks are enough: you no longer need both.
-• Choose several areas on the map: each drag adds one.
+• Choose several areas on the map: each Shift + drag adds one.
 • The sample world is tidied up, with its buildings grouped by style.
 • Extract says which road pieces are missing, and when it finds no buildings.
 • Building a city is faster.

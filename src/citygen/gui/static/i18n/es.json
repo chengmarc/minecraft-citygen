@@ -81,7 +81,6 @@
     "map": {
       "select": "arrastra para añadir una zona",
       "remove": "Quitar zona",
-      "middle": "Botón central",
       "pan": "arrastra para mover",
       "zoom": "rueda para acercar",
       "cancel": "Cancelar",
@@ -109,9 +108,9 @@
     "landmark": "Elige la zona de monumentos"
   },
   "areaHints": {
-    "road": "Arrastra sobre tus piezas de vía",
-    "house": "Arrastra sobre tus casas",
-    "landmark": "Arrastra sobre tus monumentos"
+    "road": "Mantén Shift y arrastra sobre tus piezas de vía",
+    "house": "Mantén Shift y arrastra sobre tus casas",
+    "landmark": "Mantén Shift y arrastra sobre tus monumentos"
   },
   "areaSelected": "Elegida",
   "areaNotSelected": "Sin elegir",

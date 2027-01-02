@@ -81,7 +81,6 @@
     "map": {
       "select": "drag to add an area",
       "remove": "Remove area",
-      "middle": "Middle button",
       "pan": "drag to pan",
       "zoom": "scroll to zoom",
       "cancel": "Cancel",
@@ -109,9 +108,9 @@
     "landmark": "Choose the landmark area"
   },
   "areaHints": {
-    "road": "Drag over your road pieces",
-    "house": "Drag over your houses",
-    "landmark": "Drag over your landmarks"
+    "road": "Hold Shift and drag over your road pieces",
+    "house": "Hold Shift and drag over your houses",
+    "landmark": "Hold Shift and drag over your landmarks"
   },
   "areaSelected": "Selected",
   "areaNotSelected": "Not selected",

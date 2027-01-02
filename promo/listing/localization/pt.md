@@ -45,7 +45,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 As ruas vêm com o app: para uma cidade sua, bastam as construções.
 • Escolha ruas modernas ou medievais, ou use as do seu mundo.
 • Bastam casas ou marcos: não é mais preciso ter os dois.
-• Escolha várias áreas no mapa: cada vez que você arrasta, uma é adicionada.
+• Escolha várias áreas no mapa: cada Shift + arrastar adiciona uma.
 • O mundo de exemplo está mais organizado, com as construções agrupadas por estilo.
 • Extrair avisa quais peças de rua faltam e quando não encontra construções.
 • Construir uma cidade ficou mais rápido.

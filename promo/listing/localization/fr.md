@@ -45,7 +45,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 Les routes sont fournies : pour une ville à vous, il ne faut plus que des bâtiments.
 • Choisissez des routes modernes ou médiévales, ou celles de votre monde.
 • Des maisons ou des monuments suffisent : plus besoin des deux.
-• Choisissez plusieurs zones sur la carte : chaque tracé en ajoute une.
+• Choisissez plusieurs zones sur la carte : chaque Shift + glisser en ajoute une.
 • Le monde d'exemple est mieux rangé, avec ses bâtiments regroupés par style.
 • Extraire indique les pièces de routes manquantes, et prévient si aucun bâtiment n'est trouvé.
 • La construction d'une ville est plus rapide.

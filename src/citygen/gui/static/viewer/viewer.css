@@ -12,8 +12,8 @@
   box-shadow: inset 0 0 0 1px rgba(47, 82, 116, 0.12), var(--shadow-panel);
 }
 .viewer.has-image { cursor: grab; }
-.viewer.draws.has-image { cursor: crosshair; }
-.viewer.dragging, .viewer.draws.dragging { cursor: grabbing; }
+.viewer.dragging { cursor: grabbing; }
+.viewer.draws.has-image { cursor: crosshair; }   /* Shift is held over the region map */
 
 /* The picture's shadow is on this unscaled wrapper, not the zoomed layer inside it, so it's the same at any zoom. */
 .viewer-canvas { position: absolute; inset: 0; filter: var(--picture-shadow); }
