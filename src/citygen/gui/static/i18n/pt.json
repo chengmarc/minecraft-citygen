@@ -159,10 +159,6 @@
     ],
     "build": {
       "construct": [
-        "Gerando a rede de ruas",
-        "Montando a grade de ruas",
-        "Carregando o catálogo",
-        "Planejando as posições",
         "Montando as construções",
         "Compondo os voxels",
         "Preenchendo os lotes",

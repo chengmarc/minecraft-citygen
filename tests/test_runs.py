@@ -205,7 +205,7 @@ def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(m
     calls = []
     city = City(np.ones((1, 1, 1), np.int16), {"minecraft:air": 0, "minecraft:stone": 1}, 0, [])
 
-    def fake_construct(seed, algo, data_version, step, planned, known):
+    def fake_construct(seed, algo, data_version, step, planned):
         calls.append(("construct", seed, data_version))
         step(0)
         step(step2_build.CONSTRUCT_STEPS)

@@ -159,10 +159,6 @@
     ],
     "build": {
       "construct": [
-        "Generando la red de vías",
-        "Creando la cuadrícula",
-        "Cargando el catálogo",
-        "Planificando la colocación",
         "Montando los edificios",
         "Componiendo los vóxeles",
         "Árboles y parcelas",

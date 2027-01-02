@@ -159,10 +159,6 @@
     ],
     "build": {
       "construct": [
-        "Génération du réseau",
-        "Création de la grille",
-        "Chargement du catalogue",
-        "Planification",
         "Assemblage des bâtiments",
         "Composition des voxels",
         "Arbres et parcelles",

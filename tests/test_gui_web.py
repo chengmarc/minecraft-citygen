@@ -481,7 +481,7 @@ class BuildTests(_ApiTestCase):
     def test_build_run_exports_city_using_the_selected_source_world(self):
         calls = []
 
-        def fake_build(seed, algo, save, on_progress, planned, known):
+        def fake_build(seed, algo, save, on_progress, planned):
             calls.append((seed, algo, save))
             on_progress("construct", 5, 8)
             on_progress("world", 1, 1)
@@ -497,20 +497,6 @@ class BuildTests(_ApiTestCase):
             reports[1], {"tab": "build", "step": "construct", "completed": 5, "total": 8, "detail": None},
         )
         self.assertEqual(self.event_names()[-2:], ["done", "finished"])
-
-
-    def test_a_build_goes_on_from_the_plan_of_the_city_on_show(self):
-        state = {**form_module.default_state(), "seed": "9"}
-        with (
-            mock.patch.object(step2_build, "plan", return_value=("the", "plan")),
-            mock.patch.object(BuildTab, "_send_scene"),
-            mock.patch.object(step2_build, "run") as run,
-        ):
-            self.api.show_city(state, False)
-            self.api.run_build(state)
-            self.api.run_build({**state, "seed": "10"})   # another city: not that plan
-
-        self.assertEqual([call.kwargs["known"] for call in run.call_args_list], [("the", "plan"), None])
 
     def test_the_built_world_is_shown_when_the_page_asks(self):
         with mock.patch.object(step2_build, "run"):
@@ -530,7 +516,7 @@ class BuildTests(_ApiTestCase):
 class BuildSceneTests(_ApiTestCase):
     def build(self, **patches):
         """A build that gets as far as its plan, with the scene's own work stubbed out."""
-        def fake_build(seed, algo, save, on_progress, planned, known):
+        def fake_build(seed, algo, save, on_progress, planned):
             planned("network", "placements", "catalog", "road pieces")
 
         with (

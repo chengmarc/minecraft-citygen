@@ -23,33 +23,28 @@ from citygen.tools.world_writer import write_world
 
 # How many steps construction reports, by index as it starts each (see construct); gui/static/progress/steps.js weights
 # each one, and the language files word each one.
-CONSTRUCT_STEPS = 8
+CONSTRUCT_STEPS = 4
 
 
-def plan(seed, algo, step=lambda n: None):
+def plan(seed, algo):
     """What goes where in the city of ``seed`` under ``algo``, without building any of it: ``(network, placements,
-    catalog, road pieces)``, as :func:`construct` hands to its ``planned``. It takes a moment: :func:`construct`'s first
-    four steps, each reported by ``step(n)``."""
-    step(0)
+    catalog, road pieces)``. It takes a moment, and is the same each time."""
     network = gen_networks(seed, algo)
-    step(1)
     road_pieces = load_road_pieces(ROADS_SCHEM)
-    step(2)
     catalog = read_catalog(BUILD_CATALOG)
-    step(3)
     return network, plan_city(seed, network, catalog, algo), catalog, road_pieces
 
 
-def run(seed, algo, save, progress, planned=None, known=None):
+def run(seed, algo, save, progress, planned=None):
     """Build the city of ``seed`` under ``algo``, render it, and write it into a copy of the ``save`` world.
 
     The city is stamped with the source world's version (see ``source_data_version``). ``progress(step, completed,
     total)`` reports ``construct`` (whose ``completed`` is the index of the step it's starting,
     or on its way to the next, a fraction more), ``render``, then
-    ``world``. ``planned`` and ``known`` are :func:`construct`'s.
+    ``world``. ``planned`` is :func:`construct`'s.
     """
     city = construct(
-        seed, algo, source_data_version(save), lambda n: progress("construct", n, CONSTRUCT_STEPS), planned, known,
+        seed, algo, source_data_version(save), lambda n: progress("construct", n, CONSTRUCT_STEPS), planned,
     )
     progress("render", 0, 1)
     render(seed, city)
@@ -68,29 +63,21 @@ def render(seed, city):
     image.save(out)
 
 
-def construct(seed, algo, data_version, step, planned=None, known=None):
+def construct(seed, algo, data_version, step, planned=None):
     """Compose the city's voxel grid and write it as ``city_schem_path(seed)``. Returns the city. ``step(n)`` as
     step ``n`` starts, and ``step(n + share)`` along the longest, the buildings.
 
-    The steps: the road network, the road pieces, the building catalog, the placements, then (in ``assemble_city``) the
-    buildings, the voxel grid and the lot fill, and last the schematic. ``planned(network, placements, catalog, road
-    pieces)`` is called once it's known what goes where, before the long part. ``known`` is this city's :func:`plan`, if
-    it's been worked out already: the first four steps are then done, and it starts at the buildings.
+    The steps: the buildings, the voxel grid and the lot fill (in ``assemble_city``), and last the schematic.
+    ``planned(network, placements, catalog, road pieces)``, the city's :func:`plan`, is called before the long part.
     """
-    if known:
-        step(4)
-    else:
-        known = plan(seed, algo, step)
-    network, placements, catalog, road_pieces = known
+    network, placements, catalog, road_pieces = plan(seed, algo)
     roads = build_road_grid(network, road_pieces.tiles)
     if planned:
-        planned(*known)
+        planned(network, placements, catalog, road_pieces)
 
-    city = assemble_city(
-        seed, roads, placements, catalog, road_pieces, BUILDS_SCHEM, lambda n: step(4 + n),
-    )
+    city = assemble_city(seed, roads, placements, catalog, road_pieces, BUILDS_SCHEM, step)
 
-    step(7)
+    step(3)
     write_schem_grid(
         city.grid, city.palette, city_schem_path(seed), data_version,
         offset=(0, -(city.ground + 1), 0),   # pasted, its ground is under the player's feet

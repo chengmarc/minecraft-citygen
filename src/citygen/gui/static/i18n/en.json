@@ -159,10 +159,6 @@
     ],
     "build": {
       "construct": [
-        "Generating road network",
-        "Building road grid",
-        "Loading building catalog",
-        "Planning placements",
         "Assembling buildings",
         "Composing voxel grid",
         "Placing trees and filling lots",

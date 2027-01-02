@@ -159,10 +159,6 @@
     ],
     "build": {
       "construct": [
-        "Straßennetz erzeugen",
-        "Straßenraster bauen",
-        "Gebäudekatalog laden",
-        "Platzierung planen",
         "Gebäude zusammensetzen",
         "Voxelraster erstellen",
         "Bäume und Flächen füllen",
