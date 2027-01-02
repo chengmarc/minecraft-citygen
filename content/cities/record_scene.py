@@ -52,12 +52,14 @@ def scene_of(config):
     elif roads != next(iter(ROAD_SETS)):
         scene["roads"] = roads
 
-    chosen = {key: extraction.get(key, {"start": list(start), "end": list(end)}) for key, (start, end) in SAMPLE_AREAS.items()}
+    def saved(areas):   # as the app saves them
+        return [{"start": list(start), "end": list(end)} for start, end in areas]
+
+    chosen = {key: extraction.get(key, saved(own)) for key, own in SAMPLE_AREAS.items()}
     style = next((name for name, sample in SAMPLE_STYLES.items()
-                  if all(chosen[key] == {"start": list(start), "end": list(end)} for key, (start, end) in sample.items())), None)
+                  if all(chosen[key] == saved(own) for key, own in sample.items())), None)
     if style is None:
-        areas.update({key: area for key, area in chosen.items()
-                      if (area["start"], area["end"]) != tuple(map(list, SAMPLE_AREAS[key]))})
+        areas.update({key: area for key, area in chosen.items() if area != saved(SAMPLE_AREAS[key])})
     elif style != "modern":   # a fresh install's
         scene["style"] = style
     if areas:

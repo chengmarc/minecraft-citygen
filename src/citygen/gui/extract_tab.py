@@ -34,7 +34,11 @@ _OWN_ROADS = "own"
 _DEFAULT_ROADS = next(iter(ROAD_SETS))
 
 _BUILDING_AREAS = tuple(SAMPLE_AREAS)   # house, landmark: a city needs either
-_NO_AREA = {"start": None, "end": None}
+
+
+def _saved_areas(corners):
+    """Areas as they're saved, from their ``(start, end)`` block corners."""
+    return [{"start": list(start), "end": list(end)} for start, end in corners]
 
 
 def default_extraction():
@@ -42,8 +46,8 @@ def default_extraction():
         "world_path": DEFAULT_WORLD,
         "target_version": _AUTO_VERSION,
         "roads": _DEFAULT_ROADS,
-        "road": dict(_NO_AREA),
-        **{key: {"start": list(start), "end": list(end)} for key, (start, end) in SAMPLE_AREAS.items()},
+        "road": [],
+        **{key: _saved_areas(corners) for key, corners in SAMPLE_AREAS.items()},
     }
 
 
@@ -84,24 +88,24 @@ def coalesce(report):
     return on_progress
 
 
-def _area_pair(area_state):
-    """A saved area's ``(start, end)`` block corners, or None if it isn't selected."""
-    if not isinstance(area_state, dict):
-        return None
-    start, end = area_state.get("start"), area_state.get("end")
-    if not (isinstance(start, list) and isinstance(end, list) and len(start) == 3 and len(end) == 3):
-        return None
-    return tuple(int(v) for v in start), tuple(int(v) for v in end)
+def _corners(saved_areas):
+    """The ``(start, end)`` block corners of each saved area. Before 2.3.0 there was only one, not in a list."""
+    corners = []
+    for area in saved_areas if isinstance(saved_areas, list) else [saved_areas]:
+        start, end = (area.get("start"), area.get("end")) if isinstance(area, dict) else (None, None)
+        if isinstance(start, list) and isinstance(end, list) and len(start) == len(end) == 3:
+            corners.append((tuple(int(v) for v in start), tuple(int(v) for v in end)))
+    return corners
 
 
 def _roads(saved):
     """Which roads the saved extraction uses. Before 2.3.0 it only had a road area, the sample world's own among them."""
-    area = _area_pair(saved.get("road"))
+    own = _corners(saved.get("road"))
     roads = saved.get("roads")
-    if roads is None and area:
+    if roads is None and own:
         in_sample = worlds.same_folder(str(saved.get("world_path", "")), DEFAULT_WORLD)
-        roads = next((name for name, corners in ROAD_SETS.items() if in_sample and area == corners), _OWN_ROADS)
-    return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and area) else _DEFAULT_ROADS
+        roads = next((name for name, corners in ROAD_SETS.items() if in_sample and own == [corners]), _OWN_ROADS)
+    return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and own) else _DEFAULT_ROADS
 
 
 # --- Keeping the pieces between launches
@@ -170,7 +174,7 @@ class ExtractTab:
 
     def ready(self):
         saved = self._saved()
-        return self.world_ready() and any(_area_pair(saved.get(key)) for key in _BUILDING_AREAS)
+        return self.world_ready() and any(_corners(saved.get(key)) for key in _BUILDING_AREAS)
 
     def view(self):
         """The tab as the page draws it: the saved state plus what's derived from the world."""
@@ -189,7 +193,7 @@ class ExtractTab:
             "sourceVersion": release_name_for(version) if version is not None else "",
             "versions": versions,
             "targetVersion": target,
-            "areas": {key: _area_pair(saved.get(key)) is not None for key in _BUILDING_AREAS},   # whether each is chosen
+            "areas": {key: bool(_corners(saved.get(key))) for key in _BUILDING_AREAS},   # whether each has any
             "roads": _roads(saved),
             "roadChoices": [*ROAD_SETS, _OWN_ROADS],
         }
@@ -261,7 +265,7 @@ class ExtractTab:
         if is_sample:
             state = sample
         else:
-            state = {**saved, "world_path": folder, **{key: dict(_NO_AREA) for key in ("road", *_BUILDING_AREAS)}}
+            state = {**saved, "world_path": folder, **{key: [] for key in ("road", *_BUILDING_AREAS)}}
         self._save({**state, "roads": roads if roads in ROAD_SETS else _DEFAULT_ROADS})
         files.clear_pipeline_artifacts()
         return {"changed": True}
@@ -286,16 +290,18 @@ class ExtractTab:
             return os.path.dirname(os.path.normpath(path))
         return next((saves for saves in self._known_saves() if os.path.isdir(saves)), str(Path.home()))
 
-    def area_bounds(self, key):
-        """The area the region map opens on: the saved selection, or the sample world's own."""
-        start, end = _area_pair(self._saved().get(key)) or {"road": ROAD_SETS[_DEFAULT_ROADS], **SAMPLE_AREAS}[key]
-        return {"start": list(start), "end": list(end)}
+    def chosen_areas(self, key):
+        """The areas the region map opens with: those saved, or on the sample world, its own."""
+        saved = _corners(self._saved().get(key))
+        if not saved and worlds.same_folder(self.world_path(), DEFAULT_WORLD):
+            saved = {"road": [ROAD_SETS[_DEFAULT_ROADS]], **SAMPLE_AREAS}[key]
+        return _saved_areas(saved)
 
-    def set_area(self, key, start, end):
-        """Save an area. Choosing a road area is choosing one's own roads."""
+    def set_areas(self, key, areas):
+        """Save the areas of ``key``. Choosing the roads' is choosing one's own roads."""
         saved = self._saved()
         roads = _OWN_ROADS if key == "road" else _roads(saved)
-        self._save({**saved, "roads": roads, key: {"start": [int(v) for v in start], "end": [int(v) for v in end]}})
+        self._save({**saved, "roads": roads, key: _saved_areas(_corners(areas))})
 
     def set_roads(self, name):
         """Use one of the road sets that come with the app."""
@@ -340,8 +346,7 @@ class ExtractTab:
         if not self.ready():
             return {"error": {"code": "areas_missing"}}
         save = self.world_path()
-        pairs = {key: _area_pair(saved.get(key)) for key in ("road", *_BUILDING_AREAS)}
-        areas = {key: Area.between(*pair) if pair else None for key, pair in pairs.items()}
+        areas = {key: [Area.between(*corners) for corners in _corners(saved.get(key))] for key in ("road", *_BUILDING_AREAS)}
         roads = _roads(saved)
         if roads != _OWN_ROADS:
             areas["road"] = roads

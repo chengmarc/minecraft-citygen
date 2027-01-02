@@ -79,7 +79,8 @@
       "run": "Bauen"
     },
     "map": {
-      "select": "ziehen zum Auswählen",
+      "select": "ziehen für einen weiteren Bereich",
+      "remove": "Bereich entfernen",
       "pan": "ziehen zum Verschieben",
       "zoom": "scrollen zum Zoomen",
       "cancel": "Abbrechen",
@@ -120,6 +121,7 @@
   "mapLoading": "Weltvorschau wird geladen ...",
   "mapDrawing": "Deine Welt wird von oben gezeichnet. Du kannst schon verschieben, zoomen und deinen Bereich wählen.",
   "selection": "Auswahl: x {x0} bis {x1}, z {z0} bis {z1} ({chunksX} x {chunksZ} Chunks)",
+  "selections": "{count} Bereiche gewählt",
   "autoVersion": "Auto",
   "segments": {
     "extract": {

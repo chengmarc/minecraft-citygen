@@ -21,12 +21,27 @@
 .viewer-layer img { display: block; }
 /* Over the map while it's drawn, its newest chunks popping in (reveal.js). */
 .viewer-reveal { position: absolute; top: 0; left: 0; }
-.viewer-overlay {
+.viewer-boxes { position: absolute; top: 0; left: 0; pointer-events: none; }
+.viewer-box { position: absolute; border: calc(2 * var(--pixel)) solid var(--selection); background: var(--selection-fill); }
+.viewer-box button {
   position: absolute;
-  border: 2px solid var(--selection);
-  background: var(--selection-fill);
-  pointer-events: none;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0 6px;
+  background: var(--selection);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: scale(var(--unzoom));
+  transform-origin: top right;
 }
+.viewer-box button:hover { filter: brightness(1.15); }
 
 /* A run's pieces as it renders them, each landing in the grid; the newest kept in view. */
 .viewer-gallery {

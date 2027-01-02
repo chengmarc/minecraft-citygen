@@ -29,7 +29,7 @@ class ChunkReveal {
     const done = new Promise((resolve) => { this.resolve = resolve; });
     const width = after.naturalWidth;
     this.canvas = make("canvas", { className: "viewer-reveal", width, height: after.naturalHeight });
-    this.viewer.overlay.before(this.canvas);
+    this.viewer.boxes.before(this.canvas);
     const ctx = this.canvas.getContext("2d");
 
     // A wave across the band, from its top left to its bottom right: down it, and left to right along each row, each

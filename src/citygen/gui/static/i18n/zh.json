@@ -79,7 +79,8 @@
       "run": "建造"
     },
     "map": {
-      "select": "拖动框选",
+      "select": "拖动添加区域",
+      "remove": "移除区域",
       "pan": "拖动平移",
       "zoom": "滚轮缩放",
       "cancel": "取消",
@@ -120,6 +121,7 @@
   "mapLoading": "正在加载存档地图...",
   "mapDrawing": "正在绘制俯视地图，现在就可以拖动、缩放和框选区域。",
   "selection": "已选：x {x0} ~ {x1}，z {z0} ~ {z1}（{chunksX} × {chunksZ} 区块）",
+  "selections": "已选 {count} 个区域",
   "autoVersion": "自动",
   "segments": {
     "extract": {

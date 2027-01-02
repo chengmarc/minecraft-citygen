@@ -326,7 +326,7 @@ def test_marker_blocks_in_region_clips_section_results_to_selected_bounds():
         ]
     })
     markers = marker_blocks_in_region(
-        world, Area(0, 15, 0, 15), (64, 79), lambda _done, _total: None,
+        world, [Area(0, 15, 0, 15)], (64, 79), lambda _done, _total: None,
     )
 
     assert markers == {
@@ -334,6 +334,17 @@ def test_marker_blocks_in_region_clips_section_results_to_selected_bounds():
         "minecraft:diamond_block": [],
         "minecraft:emerald_block": [],
     }
+
+
+def test_areas_that_overlap_find_each_marker_once():
+    world = _SectionMarkerWorld({(0, 0, 4): [(5, 64, 5, "minecraft:gold_block")], (1, 0, 4): [(20, 64, 5, "minecraft:gold_block")]})
+    searched = []
+    markers = marker_blocks_in_region(
+        world, [Area(0, 15, 0, 15), Area(0, 31, 0, 15)], (64, 79), lambda *step: searched.append(step),
+    )
+
+    assert markers["minecraft:gold_block"] == [(5, 64, 5), (20, 64, 5)]
+    assert searched == [(1, 2), (2, 2)]
 
 
 class _SignWorld:

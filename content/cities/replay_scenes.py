@@ -72,9 +72,9 @@ def app_is_open():
 
 def areas(scene):
     """The scene's roads and areas: its own, else those of its style of the sample world, a fresh install's if it names none."""
-    own = {key: (area["start"], area["end"]) for key, area in scene.get("areas", {}).items()}
+    own = {key: [(area["start"], area["end"]) for area in chosen] for key, chosen in scene.get("areas", {}).items()}
     return {"road": scene.get("roads", next(iter(ROAD_SETS))),
-            **{key: Area.between(*corners) for key, corners in {**SAMPLE_STYLES[scene.get("style", "modern")], **own}.items()}}
+            **{key: [Area.between(*corners) for corners in chosen] for key, chosen in {**SAMPLE_STYLES[scene.get("style", "modern")], **own}.items()}}
 
 
 def replay(name, scene):

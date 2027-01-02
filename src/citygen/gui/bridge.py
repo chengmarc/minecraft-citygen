@@ -82,11 +82,11 @@ class Api:
     def browse_world(self):
         return {**self._extract.browse_world(), **self._extraction()}
 
-    def area_bounds(self, key):
-        return self._extract.area_bounds(key)
+    def chosen_areas(self, key):
+        return self._extract.chosen_areas(key)
 
-    def set_area(self, key, start, end):
-        self._extract.set_area(key, start, end)
+    def set_areas(self, key, areas):
+        self._extract.set_areas(key, areas)
         return self._extraction()
 
     def set_roads(self, name):

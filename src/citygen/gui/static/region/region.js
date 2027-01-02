@@ -1,4 +1,4 @@
-// The region map: the world from above, where Shift+drag selects an area snapped to whole chunks.
+// The region map: the world from above, where each Shift+drag adds an area, snapped to whole chunks.
 // The preview's ``meta`` maps its pixels to blocks: block x0..x1 and z0..z1, ``step`` blocks per pixel.
 
 "use strict";
@@ -18,7 +18,7 @@ class RegionMap {
     this.progress = $(".progress", this.runbar);
     this.applyButton = $('[data-action="apply"]', dialog);
     this.meta = null;
-    this.selection = null;   // [[x, y, z], [x, y, z]] in blocks
+    this.areas = [];      // {start, end}, each [x, y, z] in blocks
     this.reveal = new ChunkReveal(this.viewer);
     this.frames = Promise.resolve();   // the map's pictures, shown one after another
     this.drawn = 0;                    // how far down it's drawn, from 0 to 1
@@ -27,7 +27,7 @@ class RegionMap {
     this.lastPicture = null;           // when the last picture arrived, or the drawing started: what each strip took
 
     this.applyButton.addEventListener("click", () => {
-      this.onApply(...this.selection);
+      this.onApply(this.areas);
       dialog.close();
     });
   }
@@ -38,20 +38,20 @@ class RegionMap {
     $(".progress-chunk", this.progress).style.width = `${percent}%`;
   }
 
-  /** Open on ``bounds`` ({start, end} in blocks); ``onApply(start, end)`` gets the chosen area. */
-  async open(title, bounds, onApply) {
+  /** Open with ``areas`` chosen; ``onApply(areas)`` gets those chosen in the end, which can be none if it's ``optional``. */
+  async open(title, areas, optional, onApply) {
     $("h2", this.dialog).textContent = title;
-    this.bounds = bounds;
+    this.areas = areas;
+    this.canClear = optional && areas.length > 0;   // with none to begin with, there's nothing to apply
     this.onApply = onApply;
     this.meta = null;
-    this.selection = null;
     this.opening += 1;
     this.lastPicture = null;
     this.reveal.finish();
     this.drawn = 0;
     this.applyButton.disabled = true;
     this.viewer.reset();
-    this.viewer.setOverlay(null);
+    this.viewer.setBoxes([]);
     this.status.textContent = TEXT.mapLoading;
     this.runbar.classList.remove("active");
     this.setProgress(0);
@@ -64,7 +64,7 @@ class RegionMap {
   }
 
   /** A ``worldMap`` event: drawing progress, the map so far (``partial``) while it's drawn, then the map; or why
-   *  there isn't one. The area can be chosen from the first picture on: later ones keep the view and the choice. */
+   *  there isn't one. Areas can be chosen from the first picture on: later ones keep the view and the choice. */
   receive(payload) {
     if (!this.dialog.open) return;
     if ("error" in payload || "missing" in payload) {
@@ -82,7 +82,7 @@ class RegionMap {
       }
       if (first && !payload.partial) {   // a cached map: all of it, at once
         this.viewer.load(payload).then((shown) => {
-          if (shown) this.selectWorld(this.bounds.start, this.bounds.end);   // the status reads it
+          if (shown) this.showAreas();
         });
       } else {
         // Fetched now, as it's announced; shown in its turn, after the band before it has popped in.
@@ -107,7 +107,7 @@ class RegionMap {
   }
 
   /** One more picture of the map being drawn: the newly drawn rows' chunks pop in, the next picture waiting until
-   *  they're all in. The view and the selection stay. */
+   *  they're all in. The view and the areas stay. */
   async showFrame(payload, ready, first, opening, drawTime) {
     const next = await ready;
     if (!next || !this.dialog.open || opening !== this.opening) return;
@@ -115,9 +115,9 @@ class RegionMap {
     const tile = Math.max(8, Math.round(CHUNK_SIZE / this.meta.step));
     const height = next.naturalHeight;
     const row = (fraction) => (fraction >= 1 ? height : Math.min(height, Math.round((fraction * height) / tile) * tile));
-    if (first) {   // the map's size, nothing in it yet: fitted, with the area's box on it, before the first chunks pop in
+    if (first) {   // the map's size, nothing in it yet: fitted, with the areas' boxes on it, before the first chunks pop in
       await this.viewer.load({ src: make("canvas", { width: next.naturalWidth, height }).toDataURL() });
-      if (!this.selection) this.selectWorld(this.bounds.start, this.bounds.end);
+      this.showAreas();
     }
     // As long as the strip took to draw; faster by as many pictures as are waiting, so it never falls behind.
     const duration = Math.min(Math.max(drawTime, STRIP_MIN_MS), STRIP_MAX_MS) / (1 + this.waiting);
@@ -137,37 +137,52 @@ class RegionMap {
     return [Math.floor(worldX / CHUNK_SIZE), Math.floor(worldZ / CHUNK_SIZE)];
   }
 
-  /** Shift+drag selects; a plain drag is left to the viewer, to pan. */
+  /** Shift+drag adds an area; a plain drag is left to the viewer, to pan. */
   onPointerDown(event) {
     if (!event.shiftKey || !this.meta) return false;
     const first = this.chunkAt(event);
-    const select = (at) => this.selectChunks(first, this.chunkAt(at));
-    select(event);
-    drag(this.viewer.root, event, select, select);
+    let area;
+    const draw = (at) => {
+      area = this.areaBetween(first, this.chunkAt(at));
+      this.showAreas(area);
+    };
+    draw(event);
+    drag(this.viewer.root, event, draw, (at) => {
+      draw(at);
+      const inside = (other) => [0, 2].every((axis) => other.start[axis] >= area.start[axis] && other.end[axis] <= area.end[axis]);
+      this.areas = [...this.areas.filter((other) => !inside(other)), area];   // it takes the place of those it covers
+      this.showAreas();
+    });
     return true;
   }
 
-  /** Select whole chunks from ``first`` to ``second`` (corners, either order), clipped to the map. */
-  selectChunks(first, second) {
-    const { step, ...map } = this.meta;
-    const span = (a, b, start, end) => (
-      [Math.max(start, Math.min(a, b) * CHUNK_SIZE), Math.min(end, (Math.max(a, b) + 1) * CHUNK_SIZE - 1)]
-    );
-    const [x0, x1] = span(first[0], second[0], map.x0, map.x1);
-    const [z0, z1] = span(first[1], second[1], map.z0, map.z1);
-    // The height range isn't chosen on the map: it stays the area's own.
-    this.selection = [[x0, this.bounds.start[1], z0], [x1, this.bounds.end[1], z1]];
-    this.viewer.setOverlay({
-      x: (x0 - map.x0) / step, y: (z0 - map.z0) / step, width: (x1 + 1 - x0) / step, height: (z1 + 1 - z0) / step,
-    });
-    this.applyButton.disabled = false;
-    this.status.textContent = fill(TEXT.selection, {
-      x0, x1, z0, z1, chunksX: Math.abs(first[0] - second[0]) + 1, chunksZ: Math.abs(first[1] - second[1]) + 1,
-    });
+  /** The whole chunks from ``first`` to ``second`` (corners, either order), clipped to the map. */
+  areaBetween(first, second) {
+    const { meta } = this;
+    const from = (axis, edge) => Math.max(edge, Math.min(first[axis], second[axis]) * CHUNK_SIZE);
+    const to = (axis, edge) => Math.min(edge, (Math.max(first[axis], second[axis]) + 1) * CHUNK_SIZE - 1);
+    return { start: [from(0, meta.x0), 0, from(1, meta.z0)], end: [to(0, meta.x1), 0, to(1, meta.z1)] };   // any height
   }
 
-  /** Select the chunks a block area covers. */
-  selectWorld(start, end) {
-    this.selectChunks(...[start, end].map(([x, , z]) => [Math.floor(x / CHUNK_SIZE), Math.floor(z / CHUNK_SIZE)]));
+  /** Draw the areas, and the one being dragged, if there is one; the status says which, or how many. */
+  showAreas(dragged) {
+    const { x0: left, z0: top, step } = this.meta;
+    const box = ({ start, end }) => {
+      const [x0, x1] = [start[0], end[0]].sort((a, b) => a - b);
+      const [z0, z1] = [start[2], end[2]].sort((a, b) => a - b);
+      return { x0, x1, z0, z1, x: (x0 - left) / step, y: (z0 - top) / step, width: (x1 + 1 - x0) / step, height: (z1 + 1 - z0) / step };
+    };
+    const remove = (area) => () => {
+      this.areas = this.areas.filter((other) => other !== area);
+      this.showAreas();
+    };
+    this.viewer.setBoxes([...this.areas.map((area) => ({ ...box(area), remove: remove(area) })), ...(dragged ? [box(dragged)] : [])]);
+    this.applyButton.disabled = Boolean(dragged) || !(this.areas.length || this.canClear);
+    const one = dragged ?? (this.areas.length === 1 ? this.areas[0] : null);
+    if (one) {
+      const { x0, x1, z0, z1 } = box(one);
+      const chunks = (a, b) => Math.floor(b / CHUNK_SIZE) - Math.floor(a / CHUNK_SIZE) + 1;
+      this.status.textContent = fill(TEXT.selection, { x0, x1, z0, z1, chunksX: chunks(x0, x1), chunksZ: chunks(z0, z1) });
+    } else this.status.textContent = this.areas.length ? fill(TEXT.selections, { count: this.areas.length }) : TEXT.areaNotSelected;
   }
 }

@@ -79,7 +79,8 @@
       "run": "Build"
     },
     "map": {
-      "select": "drag to select",
+      "select": "drag to add an area",
+      "remove": "Remove area",
       "pan": "drag to pan",
       "zoom": "scroll to zoom",
       "cancel": "Cancel",
@@ -120,6 +121,7 @@
   "mapLoading": "Loading world preview...",
   "mapDrawing": "Drawing your world from above. You can already pan, zoom, and choose your area.",
   "selection": "Selection: x {x0} to {x1}, z {z0} to {z1} ({chunksX} x {chunksZ} chunks)",
+  "selections": "{count} areas selected",
   "autoVersion": "Auto",
   "segments": {
     "extract": {

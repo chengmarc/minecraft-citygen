@@ -278,14 +278,14 @@ def test_a_default_city_is_recorded_as_its_seed_alone():
 def test_a_city_records_only_what_differs_from_a_fresh_install():
     config = fresh_config()
     config["algo"]["algo"]["FINE"] = "40"
-    config["extraction"]["house"] = {"start": [1, 64, 2], "end": [3, 65, 4]}
+    config["extraction"]["house"] = [{"start": [1, 64, 2], "end": [3, 65, 4]}]
     config["extraction"]["world_path"] = "C:/mc/medieval"
 
     assert load_recorder().scene_of(config) == {
         "seed": "7",
         "algo": {"FINE": "40"},
         "world": "C:/mc/medieval",
-        "areas": {"house": {"start": [1, 64, 2], "end": [3, 65, 4]}},
+        "areas": {"house": [{"start": [1, 64, 2], "end": [3, 65, 4]}]},
     }
 
 
@@ -293,12 +293,12 @@ def test_a_city_records_its_style_by_name_and_is_replayed_from_its_areas():
     from citygen.settings import Area, SAMPLE_STYLES
 
     config = fresh_config()
-    config["extraction"].update({key: {"start": list(start), "end": list(end)}
-                                 for key, (start, end) in SAMPLE_STYLES["new_city"].items()})
+    config["extraction"].update({key: [{"start": list(start), "end": list(end)} for start, end in corners]
+                                 for key, corners in SAMPLE_STYLES["new_city"].items()})
     scene = load_recorder().scene_of(config)
     assert scene == {"seed": "7", "style": "new_city"}
     assert load_replay().areas(scene) == {
-        "road": "modern", **{key: Area.between(*corners) for key, corners in SAMPLE_STYLES["new_city"].items()},
+        "road": "modern", **{key: [Area.between(*area) for area in corners] for key, corners in SAMPLE_STYLES["new_city"].items()},
     }
 
 
@@ -307,7 +307,7 @@ def test_a_city_records_its_roads():
     config["extraction"]["roads"] = "medieval"
     assert load_recorder().scene_of(config) == {"seed": "7", "roads": "medieval"}
 
-    own = {"start": [1, 64, 2], "end": [3, 65, 4]}
+    own = [{"start": [1, 64, 2], "end": [3, 65, 4]}]
     config["extraction"].update(roads="own", road=own)
     assert load_recorder().scene_of(config) == {"seed": "7", "areas": {"road": own}}
 

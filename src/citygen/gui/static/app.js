@@ -155,11 +155,11 @@ async function start() {
   $("#browse-button").addEventListener("click", () => worldList.find());
 
   async function chooseArea(key) {
-    const bounds = await api.area_bounds(key);
-    const before = chosenRoads;
-    regionMap.open(TEXT.areaTitles[key], bounds, async (start, end) => {
-      showExtraction(await api.set_area(key, start, end));
-      const same = JSON.stringify([start, end]) === JSON.stringify([bounds.start, bounds.end]) && chosenRoads === before;
+    const before = await api.chosen_areas(key);
+    const roadsBefore = chosenRoads;
+    regionMap.open(TEXT.areaTitles[key], before, key !== "road", async (chosen) => {
+      showExtraction(await api.set_areas(key, chosen));
+      const same = JSON.stringify(chosen) === JSON.stringify(before) && chosenRoads === roadsBefore;
       if (!same) runs.extract.bar.reset();   // to extract again
     });
   }

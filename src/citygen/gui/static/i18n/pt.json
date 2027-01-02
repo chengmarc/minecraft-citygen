@@ -79,7 +79,8 @@
       "run": "Construir"
     },
     "map": {
-      "select": "arraste para selecionar",
+      "select": "arraste para adicionar uma área",
+      "remove": "Remover área",
       "pan": "arraste para mover",
       "zoom": "role para aproximar",
       "cancel": "Cancelar",
@@ -120,6 +121,7 @@
   "mapLoading": "Carregando a prévia do mundo...",
   "mapDrawing": "Desenhando o seu mundo visto de cima. Você já pode mover, aproximar e escolher a sua área.",
   "selection": "Seleção: x {x0} a {x1}, z {z0} a {z1} ({chunksX} x {chunksZ} chunks)",
+  "selections": "{count} áreas selecionadas",
   "autoVersion": "Auto",
   "segments": {
     "extract": {

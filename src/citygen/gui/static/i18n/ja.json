@@ -79,7 +79,8 @@
       "run": "建設"
     },
     "map": {
-      "select": "ドラッグで選択",
+      "select": "ドラッグで範囲を追加",
+      "remove": "範囲を削除",
       "pan": "ドラッグで移動",
       "zoom": "ホイールで拡大縮小",
       "cancel": "キャンセル",
@@ -120,6 +121,7 @@
   "mapLoading": "ワールドマップを読み込んでいます...",
   "mapDrawing": "ワールドを上空から描いています。描画中でも移動やズーム、範囲の選択ができます。",
   "selection": "選択中：x {x0}～{x1}、z {z0}～{z1}（{chunksX} × {chunksZ} チャンク）",
+  "selections": "{count} か所の範囲を選択中",
   "autoVersion": "自動",
   "segments": {
     "extract": {

@@ -27,7 +27,8 @@ from citygen.gui.build_tab import BuildTab
 from citygen.settings import ALGO, Area, CHUNK_SIZE, ROAD_SETS
 
 
-NO_AREA = {"start": None, "end": None}
+NO_AREA = {"start": None, "end": None}   # as it was saved before 2.3.0
+OWN_AREA = {"start": [0, 0, 0], "end": [15, 64, 15]}
 
 
 class _ImmediateThread:
@@ -110,7 +111,9 @@ class ExtractTests(_ApiTestCase):
         save, areas = calls[0]
         self.assertEqual(save, extract_module.default_extraction()["world_path"])
         self.assertEqual(areas, {
-            "road": "modern", "house": Area(-272, -17, -448, -177), "landmark": Area(16, 335, -448, -177),
+            "road": "modern",
+            "house": [Area(-208, -17, -448, -321), Area(-272, -17, -304, -177)],
+            "landmark": [Area(16, 335, -448, -321), Area(16, 303, -304, -177), Area(16, 207, 16, 127)],
         })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):
@@ -146,8 +149,8 @@ class ExtractTests(_ApiTestCase):
             api = self.api_with(**{key: NO_AREA})
             self.assertTrue(api.bootstrap()["gates"]["extract"])
             areas = self.extracted_areas(api)
-            self.assertIsNone(areas[key])
-            self.assertIsInstance(areas[other], Area)
+            self.assertEqual(areas[key], [])
+            self.assertTrue(areas[other])
 
         api = self.api_with(house=NO_AREA, landmark=NO_AREA)
         self.assertFalse(api.bootstrap()["gates"]["extract"])
@@ -157,12 +160,12 @@ class ExtractTests(_ApiTestCase):
         self.assertEqual(self.api.set_roads("medieval")["extraction"]["roads"], "medieval")
         self.assertEqual(self.extracted_areas(self.api)["road"], "medieval")
 
-        self.assertEqual(self.api.set_area("road", [0, 0, 0], [15, 64, 15])["extraction"]["roads"], "own")
-        self.assertEqual(self.extracted_areas(self.api)["road"], Area(0, 15, 0, 15))
+        self.assertEqual(self.api.set_areas("road", [OWN_AREA])["extraction"]["roads"], "own")
+        self.assertEqual(self.extracted_areas(self.api)["road"], [Area(0, 15, 0, 15)])
 
         self.assertEqual(self.api.set_roads("modern")["extraction"]["roads"], "modern")
         self.assertEqual(self.extracted_areas(self.api)["road"], "modern")
-        self.assertEqual(self.api.area_bounds("road")["end"], [15, 64, 15])   # kept, to go back to
+        self.assertEqual(self.api.chosen_areas("road"), [OWN_AREA])   # kept, to go back to
 
     def test_roads_saved_before_there_was_a_choice(self):
         """Before 2.3.0 there was only a road area, and the sample world's two sets were areas like any other."""
@@ -183,11 +186,11 @@ class ExtractTests(_ApiTestCase):
         default = extract_module.default_extraction()
 
         def house(**saved):
-            return self.api_with(house=old, **saved).area_bounds("house")
+            return self.api_with(house=old, **saved).chosen_areas("house")
 
         self.assertEqual(house(roads=None, road=NO_AREA), default["house"])
-        self.assertEqual(house(roads=None, road=NO_AREA, world_path="C:/mc/mine"), old)
-        self.assertEqual(house(roads="modern"), old)
+        self.assertEqual(house(roads=None, road=NO_AREA, world_path="C:/mc/mine"), [old])
+        self.assertEqual(house(roads="modern"), [old])
 
     def test_a_new_world_keeps_the_apps_roads_but_not_ones_own(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
@@ -195,10 +198,10 @@ class ExtractTests(_ApiTestCase):
             answer = self.api.choose_world(_make_world(folder, "A"))
             self.assertEqual(answer["extraction"]["roads"], "medieval")
 
-            self.api.set_area("road", [0, 0, 0], [15, 64, 15])
+            self.api.set_areas("road", [OWN_AREA])
             answer = self.api.choose_world(_make_world(folder, "B"))
             self.assertEqual(answer["extraction"]["roads"], "modern")
-            self.assertEqual(self.saved[-1]["extraction"]["road"], NO_AREA)
+            self.assertEqual(self.saved[-1]["extraction"]["road"], [])
 
     def test_picking_a_folder_without_region_files_warns_and_changes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -252,7 +255,7 @@ class ExtractTests(_ApiTestCase):
         self.assertTrue(answer["gates"]["extract"])
 
     def test_choosing_the_sample_world_again_brings_back_the_areas_that_were_moved(self):
-        self.api.set_area("house", [0, 0, 0], [15, 64, 15])
+        self.api.set_areas("house", [OWN_AREA])
         with mock.patch.object(files, "clear_pipeline_artifacts") as clear:
             answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
 
@@ -314,7 +317,23 @@ class ExtractTests(_ApiTestCase):
             api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
         default = extract_module.default_extraction()["landmark"]
-        self.assertEqual(api.area_bounds("landmark"), {"start": default["start"], "end": default["end"]})
+        self.assertEqual(api.chosen_areas("landmark"), default)
+
+    def test_region_map_opens_with_no_area_on_a_world_of_ones_own(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            self.api.choose_world(_make_world(folder, "A"))
+            self.assertEqual(self.api.chosen_areas("landmark"), [])
+
+    def test_each_kind_can_have_several_areas_or_none(self):
+        other = {"start": [64, 0, 64], "end": [79, 0, 79]}
+        self.assertTrue(self.api.set_areas("house", [OWN_AREA, other])["extraction"]["areas"]["house"])
+        self.assertEqual(self.api.chosen_areas("house"), [OWN_AREA, other])
+        self.assertEqual(self.extracted_areas(self.api)["house"], [Area(0, 15, 0, 15), Area(64, 79, 64, 79)])
+
+        answer = self.api.set_areas("house", [])
+        self.assertFalse(answer["extraction"]["areas"]["house"])
+        self.assertTrue(answer["gates"]["extract"])   # there are still the landmarks
+        self.assertFalse(self.api.set_areas("landmark", [])["gates"]["extract"])
 
     def test_the_map_so_far_says_how_far_down_it_is_drawn(self):
         meta = {"x0": 0, "x1": 63, "z0": 0, "z1": 63, "step": 1}

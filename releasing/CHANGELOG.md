@@ -10,6 +10,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 - roads come with the app, modern or medieval, so a city from your own world only takes buildings. Your own roads are an
   option, beside the areas on the Extract tab
+- the region map takes several areas for the roads, the houses or the landmarks: each Shift+drag adds one, and its ×
+  removes it. Houses or landmarks can also be left without any
 - Extract says which road pieces are missing, was a `KeyError` when building, and says when it finds no buildings
 
 ### Changed

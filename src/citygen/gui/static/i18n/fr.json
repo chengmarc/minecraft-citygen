@@ -79,7 +79,8 @@
       "run": "Construire"
     },
     "map": {
-      "select": "glisser pour sélectionner",
+      "select": "glisser pour ajouter une zone",
+      "remove": "Retirer la zone",
       "pan": "glisser pour déplacer",
       "zoom": "molette pour zoomer",
       "cancel": "Annuler",
@@ -120,6 +121,7 @@
   "mapLoading": "Chargement de l'aperçu du monde...",
   "mapDrawing": "Votre monde se dessine vu du dessus. Vous pouvez déjà déplacer, zoomer et choisir votre zone.",
   "selection": "Sélection : x {x0} à {x1}, z {z0} à {z1} ({chunksX} x {chunksZ} chunks)",
+  "selections": "{count} zones choisies",
   "autoVersion": "Auto",
   "segments": {
     "extract": {

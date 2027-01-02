@@ -15,7 +15,7 @@ from citygen.errors import RunFailure
 from citygen.paths import (
     BUILD_CATALOG, BUILDS_RENDERS, BUILDS_SCHEM, CONTACT_SHEETS, DEFAULT_WORLD, ROADS_RENDERS, ROADS_SCHEM,
 )
-from citygen.settings import Area, BUILD_MARKER_Y_RANGE, MODERN_EXTRAS, ROAD_SETS, SAMPLE_STYLES
+from citygen.settings import Area, BUILD_MARKER_Y_RANGE, ROAD_SETS
 from citygen.tools.contact_sheet import render_contact_sheet
 from citygen.tools.render_isometric import PIECE_SCALE, render_cells_visible_iso, render_schem_visible_iso
 from citygen.tools.catalog import assemble, new_entry, piece_path, STACK_PARTS, WHOLE, write_catalog
@@ -28,10 +28,10 @@ _BUILD_TYPES = {"house": 1, "landmark": 2}
 
 def run(save, areas, progress):
     """Extract the road pieces and the buildings in the ``save`` world's ``areas`` (``{"road", "house", "landmark"}``,
-    each a :class:`citygen.settings.Area`), and render each set with its contact sheet.
+    each a list of :class:`citygen.settings.Area`), and render each set with its contact sheet.
 
     ``areas["road"]`` can name one of ``ROAD_SETS`` instead, whose pieces are in the bundled world. The houses or the
-    landmarks can be None, for a city without them. The bundled world's modern landmarks bring ``MODERN_EXTRAS``.
+    landmarks can have no areas, for a city without them.
 
     Every output is stamped with the source world's version (see ``source_data_version``). One kind of piece is done
     after another: ``progress(step, completed, total[, detail])`` reports ``scan_roads``, ``road_pieces``,
@@ -42,7 +42,7 @@ def run(save, areas, progress):
     data_version = source_data_version(save)
     roads = areas["road"]
     if isinstance(roads, str):
-        extract_roads(World(DEFAULT_WORLD), Area.between(*ROAD_SETS[roads]), data_version, progress)
+        extract_roads(World(DEFAULT_WORLD), [Area.between(*ROAD_SETS[roads])], data_version, progress)
     else:
         extract_roads(World(save), roads, data_version, progress)
     render_contact_sheet(
@@ -54,7 +54,7 @@ def run(save, areas, progress):
     world, catalog = World(save), {}
     for kind in _BUILD_TYPES:
         render_contact_sheet(
-            extract_builds(world, _parts(save, areas[kind]), kind, catalog, data_version, progress),
+            extract_builds(world, areas[kind], kind, catalog, data_version, progress),
             lambda key: (key, render_cells_visible_iso(assemble(BUILDS_SCHEM, key, 1, catalog).cells, PIECE_SCALE)),
             BUILDS_RENDERS, CONTACT_SHEETS[f"{kind}s"], partial(progress, f"{kind}_sheet"),
         )
@@ -77,32 +77,35 @@ def clear_schems(directory):
         path.unlink()
 
 
-def _parts(save, area):
-    """The areas of the ``save`` world that the chosen ``area``, or None, stands for."""
-    if area is None:
-        return []
-    modern = area == Area.between(*SAMPLE_STYLES["modern"]["landmark"]) and Path(save).resolve() == Path(DEFAULT_WORLD).resolve()
-    return [area, Area.between(*MODERN_EXTRAS)] if modern else [area]
+def _joined(areas):
+    """The ``areas`` in groups that touch: a building can go from one to the next. Those apart are searched apart, so a
+    building that's only half in one is never paired with half of another far away."""
+    groups = []
+    for area in areas:
+        near = [group for group in groups if any(area.touches(other) for other in group)]
+        groups = [group for group in groups if group not in near] + [[*(other for group in near for other in group), area]]
+    return groups
 
 
 def _find_assets(world, areas, kind, progress):
-    """The marked assets in each of the ``areas``, reported as the step ``scan_<kind>s``."""
-    chunks = [len(area.chunks()) for area in areas]
+    """The marked assets in the ``areas``, reported as the step ``scan_<kind>s``."""
+    groups = _joined(areas)
+    totals = [len({chunk for area in group for chunk in area.chunks()}) for group in groups]
     assets = []
-    for index, area in enumerate(areas):
-        def report(done, _total, before=sum(chunks[:index])):
-            progress(f"scan_{kind}s", before + done, sum(chunks))
+    for index, group in enumerate(groups):
+        def report(done, _total, before=sum(totals[:index])):
+            progress(f"scan_{kind}s", before + done, sum(totals))
 
         report(0, None)
-        assets += detect_marker_assets(world, area, BUILD_MARKER_Y_RANGE, report)
+        assets += detect_marker_assets(world, group, BUILD_MARKER_Y_RANGE, report)
     return assets
 
 
-def extract_roads(world, area, data_version, progress):
+def extract_roads(world, areas, data_version, progress):
     """Each marked road piece and fill prop, as ``<the name on its sign>.schem``; raises if a piece that every city needs
     isn't there."""
     clear_schems(ROADS_SCHEM)
-    assets = _find_assets(world, [area], "road", progress)
+    assets = _find_assets(world, areas, "road", progress)
     extracted = []
     for index, asset in enumerate(assets):
         progress("road_pieces", index, len(assets))   # before its (slow) extraction

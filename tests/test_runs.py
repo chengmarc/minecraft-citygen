@@ -9,11 +9,10 @@ import pytest
 from PIL import Image
 
 from citygen import step1_extract, step2_build
-from citygen.core.markers import detect_marker_assets
 from citygen.core.road_pieces import load_road_pieces
 from citygen.errors import RunFailure
 from citygen.paths import DEFAULT_WORLD
-from citygen.settings import ALGO, Area, BUILD_MARKER_Y_RANGE, MODERN_EXTRAS, ROAD_SETS, SAMPLE_STYLES
+from citygen.settings import ALGO, Area, ROAD_SETS, SAMPLE_STYLES
 from citygen.tools import contact_sheet
 from citygen.tools.world_reader import World
 
@@ -40,7 +39,7 @@ def test_road_pieces_are_named_by_their_sign_and_seated_by_their_ground_offset(t
             mock.patch.object(step1_extract, "sign_text_above", side_effect=signs), \
             mock.patch.object(step1_extract, "extract_cuboid", return_value=([[["minecraft:stone"]]], [])), \
             mock.patch.object(step1_extract, "write_schem_cells") as write_schem:
-        step1_extract.extract_roads(object(), AREA, 4790, lambda *report: None)
+        step1_extract.extract_roads(object(), [AREA], 4790, lambda *report: None)
 
     first = write_schem.call_args_list[0]
     assert first.args[1] == str(tmp_path / "02_big_2x2_I.schem")
@@ -56,14 +55,14 @@ def test_road_extraction_names_the_pieces_that_are_missing(tmp_path):
             mock.patch.object(step1_extract, "extract_cuboid", return_value=([[["minecraft:stone"]]], [])), \
             mock.patch.object(step1_extract, "write_schem_cells"):
         with pytest.raises(RunFailure) as failure:
-            step1_extract.extract_roads(object(), AREA, 4790, lambda *report: None)
+            step1_extract.extract_roads(object(), [AREA], 4790, lambda *report: None)
     assert (failure.value.code, failure.value.detail) == ("missing_road_pieces", "03, 18")
 
 
 @pytest.mark.parametrize("name", ROAD_SETS)
 def test_each_road_set_that_comes_with_the_app_is_whole(name, tmp_path):
     with mock.patch.object(step1_extract, "ROADS_SCHEM", str(tmp_path)):
-        step1_extract.extract_roads(World(DEFAULT_WORLD), Area.between(*ROAD_SETS[name]), 4786, lambda *report: None)
+        step1_extract.extract_roads(World(DEFAULT_WORLD), [Area.between(*ROAD_SETS[name])], 4786, lambda *report: None)
     pieces = load_road_pieces(str(tmp_path))
     assert len({tile.ground_offset for tile in pieces.tiles.values()}) == 1
     assert pieces.fill_props
@@ -75,7 +74,7 @@ def test_road_extraction_clears_the_last_runs_pieces_even_when_it_finds_none(tmp
     with mock.patch.object(step1_extract, "ROADS_SCHEM", str(tmp_path)), \
             mock.patch.object(step1_extract, "detect_marker_assets", return_value=[]):
         with pytest.raises(RuntimeError, match="found no assets"):
-            step1_extract.extract_roads(object(), AREA, 4790, lambda *report: None)
+            step1_extract.extract_roads(object(), [AREA], 4790, lambda *report: None)
     assert not stale.exists()
 
 
@@ -100,9 +99,9 @@ def test_the_apps_roads_come_from_its_own_world_and_finding_no_buildings_fails(m
     monkeypatch.setattr(step1_extract, "render_contact_sheet", lambda _items, _render, _out, sheet, _progress: Path(sheet).write_bytes(b"new"))
 
     with pytest.raises(RunFailure) as failure:
-        step1_extract.run("mine", {"road": "medieval", "house": AREA, "landmark": None}, lambda *_report: None)
+        step1_extract.run("mine", {"road": "medieval", "house": [AREA], "landmark": []}, lambda *_report: None)
 
-    assert used == [(DEFAULT_WORLD, Area.between(*ROAD_SETS["medieval"]), 4786)]
+    assert used == [(DEFAULT_WORLD, [Area.between(*ROAD_SETS["medieval"])], 4786)]
     assert failure.value.code == "no_buildings"
     assert not list(tmp_path.glob("*.png"))   # so there's nothing to build from
 
@@ -130,7 +129,7 @@ def test_extraction_reports_its_steps_in_order(monkeypatch, tmp_path):
     monkeypatch.setattr(step1_extract, "render_contact_sheet", fake_sheet)
     steps = []
 
-    areas = {"road": AREA, "house": AREA, "landmark": AREA}
+    areas = {"road": [AREA], "house": [AREA], "landmark": [AREA]}
     step1_extract.run(str(tmp_path), areas, lambda step, *_rest: steps.append(step))
 
     assert steps == [
@@ -159,29 +158,38 @@ def test_contact_sheet_saves_each_piece_then_the_sheet_and_names_each_once_its_p
 def test_each_style_of_the_sample_world_has_its_own_buildings():
     world = World(DEFAULT_WORLD)
     found = {
-        name: tuple(len(detect_marker_assets(world, Area.between(*areas[kind]), BUILD_MARKER_Y_RANGE, lambda *_: None))
+        name: tuple(len(step1_extract._find_assets(world, [Area.between(*area) for area in areas[kind]], kind, lambda *_: None))
                     for kind in ("house", "landmark"))
         for name, areas in SAMPLE_STYLES.items()
     }
     assert found == {
         "thatched_village": (9, 3), "red_roof_town": (6, 1), "brick_old_town": (11, 10), "new_city": (10, 11),
-        "medieval": (15, 4), "modern": (21, 21),
+        "medieval": (15, 4), "modern": (21, 21 + 3),   # with the stadium and the cranes
     }
 
 
-def test_the_stadium_and_the_cranes_come_with_the_sample_worlds_modern_landmarks():
-    extras = Area.between(*MODERN_EXTRAS)
-    modern, brick = (Area.between(*SAMPLE_STYLES[name]["landmark"]) for name in ("modern", "brick_old_town"))
-    assert step1_extract._parts(DEFAULT_WORLD, modern) == [modern, extras]
-    assert step1_extract._parts(DEFAULT_WORLD, brick) == [brick]
-    assert step1_extract._parts("mine", modern) == [modern]
-    assert step1_extract._parts(DEFAULT_WORLD, None) == []
-
+def test_a_building_can_go_from_one_area_to_the_next_and_is_found_once():
+    world = World(DEFAULT_WORLD)
+    village = Area.between(*SAMPLE_STYLES["thatched_village"]["house"][0])
+    cut = [Area(village.x0, -60, village.z0, village.z1), Area(-59, village.x1, village.z0, village.z1)]   # through a house
     steps = []
-    found = step1_extract._find_assets(World(DEFAULT_WORLD), [modern, extras], "landmark", lambda *step: steps.append(step))
-    total = len(modern.chunks()) + len(extras.chunks())
-    assert len(found) == 21 + 3
-    assert steps[-1] == ("scan_landmarks", total, total) and steps == sorted(steps)
+
+    def find(areas):
+        return step1_extract._find_assets(world, areas, "house", lambda *step: steps.append(step))
+
+    whole = find([village])
+    assert find(cut) == find([village, *cut]) == whole
+    assert len(find(cut[:1]) + find(cut[1:])) < len(whole)
+    steps.clear()
+    find([village, Area(-208, -17, -448, -321)])
+    assert steps == sorted(steps) and steps[-1][1] == steps[-1][2]
+
+
+def test_areas_that_are_apart_are_searched_apart():
+    first, beside, apart = Area(0, 15, 0, 15), Area(16, 31, 0, 15), Area(48, 63, 0, 15)
+    assert step1_extract._joined([first, apart, beside]) == [[apart], [first, beside]]
+    assert step1_extract._joined([first, apart, Area(16, 47, 0, 15)]) == [[first, apart, Area(16, 47, 0, 15)]]
+    assert step1_extract._joined([]) == []
 
 
 def test_a_contact_sheet_leaves_as_few_gaps_as_it_can():

@@ -1,5 +1,5 @@
-// The image viewer: wheel to zoom about the cursor, drag to pan, double-click to fit. The image and an optional
-// overlay share one transformed layer, so the overlay is placed in image pixels and follows every zoom and pan.
+// The image viewer: wheel to zoom about the cursor, drag to pan, double-click to fit. The image and the boxes over it
+// share one transformed layer, so a box is placed in image pixels and follows every zoom and pan.
 
 "use strict";
 
@@ -15,12 +15,12 @@ class ImageViewer {
   constructor(root) {
     this.root = root;
     root.innerHTML = `
-      <div class="viewer-canvas"><div class="viewer-layer" hidden><img alt="" draggable="false"><div class="viewer-overlay" hidden></div></div></div>
+      <div class="viewer-canvas"><div class="viewer-layer" hidden><img alt="" draggable="false"><div class="viewer-boxes"></div></div></div>
       <div class="viewer-placeholder"><i class="icon icon-${root.dataset.icon}"></i><p></p></div>
       <div class="viewer-tools"><button type="button" data-zoom="-1" data-text-title="zoomOut">\u2212</button><output></output><button type="button" data-zoom="1" data-text-title="zoomIn">+</button></div>`;
     this.layer = $(".viewer-layer", root);
     this.img = $("img", root);
-    this.overlay = $(".viewer-overlay", root);
+    this.boxes = $(".viewer-boxes", root);
     this.placeholder = $(".viewer-placeholder", root);
     this.zoomReadout = $("output", root);
     for (const button of $$("button", root)) {
@@ -243,7 +243,8 @@ class ImageViewer {
   apply() {
     if (this.hasImage()) this.constrain();
     this.layer.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.scale})`;
-    this.overlay.style.borderWidth = `${2 / this.scale}px`;   // a 2px outline at any zoom
+    this.boxes.style.setProperty("--pixel", `${1 / this.scale}px`);   // their outlines and buttons are as big at any zoom
+    this.boxes.style.setProperty("--unzoom", 1 / this.scale);
     this.zoomReadout.value = `${Math.round(this.scale * 100)}%`;
   }
 
@@ -257,11 +258,19 @@ class ImageViewer {
     };
   }
 
-  /** Draw ``{x, y, width, height}`` (image pixels) over the image, or nothing for null. */
-  setOverlay(rect) {
-    this.overlay.hidden = !rect;
-    const { x: left, y: top, width, height } = rect ?? {};
-    for (const [side, pixels] of Object.entries({ left, top, width, height })) this.overlay.style[side] = `${pixels}px`;
+  /** Draw boxes over the image, each ``{x, y, width, height}`` in its pixels, and a button on it if it has ``remove()``. */
+  setBoxes(boxes) {
+    this.boxes.replaceChildren(...boxes.map(({ x: left, y: top, width, height, remove }) => {
+      const box = make("div", { className: "viewer-box" });
+      for (const [side, pixels] of Object.entries({ left, top, width, height })) box.style[side] = `${pixels}px`;
+      if (remove) {
+        const button = make("button", { type: "button", textContent: "\u00d7", title: TEXT.page.map.remove, ariaLabel: TEXT.page.map.remove });
+        for (const press of ["pointerdown", "dblclick"]) button.addEventListener(press, (event) => event.stopPropagation());   // not a pan
+        button.addEventListener("click", remove);
+        box.append(button);
+      }
+      return box;
+    }));
   }
 
   // A notch of the wheel at a time, about the cursor.
