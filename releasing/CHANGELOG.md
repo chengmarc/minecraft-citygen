@@ -6,6 +6,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ## [Unreleased]
 
+## [2.3.0] - 2027-01-02
+
 ### Added
 
 - roads come with the app, modern or medieval, so a city from your own world only takes buildings. Your own roads are an

@@ -86,17 +86,29 @@ In this order.
 1. **Links.** [pages.md](promo/social/pages.md) has our pages and the posts, with what's next for each. Posts are
    only in English, Chinese and French, which the user can review; other languages are left for later. Left:
    - MineBBS, 苦力怕论坛 and Minecraft.fr: in review on 2027-01-02. They're in the website's footer already, by the user's
-     decision. Once public, add each to `sameAs`;
-   - the Store listing's website is still GitHub: make it citygen.chengmarc.com with the next submission.
+     decision. Once public, add each to `sameAs`, and try Minecraft.fr's signature again.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
-3. **2.3.0, in progress: roads that come with the app.** The app, the website, the pictures and the texts are done, on `release-2.3.0`.
-   The sample world isn't offered as a download, by the user's decision. Left:
-   - build and try the packages, release and submit ([how](releasing/README.md#cut-a-release)), with the date in the
-     changelog and the release notes;
-   - once public: merge the branch, upload `promo/out/social-preview.png` to GitHub, and update the posts, with the new virus
-     scan's link in the French and Chinese ones.
+3. **2.3.0: release it.** Everything is ready on `release-2.3.0`, and the user has tested the installer in `dist/`, built from
+   a7db191. Don't rebuild it unless what ships changes. The sample world isn't offered as a download, by the user's
+   decision. Take out each step once it's done.
+
+   The agent, once the user says to publish:
+   - date the changelog and the release notes, tag `v2.3.0`, and publish the GitHub release with the tested installer;
+   - then merge into main without waiting for the Store: the download button gives 2.3.0 from then on, and the old tutorial
+     asks for road pieces. Update the table above.
+
+   The user, after that:
+   - Store, in Partner Center: `dist/MC CityGen.msix`, the website (citygen.chengmarc.com), each language's text
+     (`promo/listing/localization/`) and images (`promo/out/store/`), and the notes for certification (`promo/listing/microsoft.md`);
+   - VirusTotal: scan the installer. Its link is already in the 苦力怕论坛, MineBBS and Minecraft.fr texts, and works once it's scanned;
+   - GitHub: `promo/out/social-preview.png`, in Settings, Social preview;
+   - the posts, once the website is live, from `promo/social/posts/`: Minecraft Forum (edit both, and add the reply in Tools),
+     and, after the scan, MineBBS (its version number too), 苦力怕论坛 (its title too) and Minecraft.fr. One that
+     can't be edited in review waits until it's public.
+
+   Later, when the user says so: the Store's approval goes in the table, and "App version" in `pages.md` as each post is edited.
 
 Maps and videos (`promo/social/content.md`) are paused by the user.
 

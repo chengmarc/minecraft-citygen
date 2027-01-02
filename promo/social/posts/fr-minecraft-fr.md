@@ -79,7 +79,7 @@ Si vous faites une ville avec vos propres bâtiments, postez une capture d’éc
 
 [HEADING=2]Informations[/HEADING]
 
-[B]Analyse antivirus :[/B] [URL=https://www.virustotal.com/gui/file/c66e8f90dc9065057de393f128dee2db1b72b5e52b709db6e56b8fc0f61d135c]VirusTotal[/URL]
+[B]Analyse antivirus :[/B] [URL=https://www.virustotal.com/gui/file/f680aa2f590bacab479e64f03043b28e23b0442a5f30c71b8543c255d9344b3f]VirusTotal[/URL]
 
 [HEADING=2]Historique des versions[/HEADING]
 
