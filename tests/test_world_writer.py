@@ -1,4 +1,4 @@
-"""World export: the schem -> standalone copied-world writer.
+"""World export: the city -> standalone copied-world writer.
 
 The writer is the inverse of the Anvil reader, so the strongest check is a
 round trip: write a grid out as a world, read it back with ``World``, and assert
@@ -13,9 +13,10 @@ import nbtlib
 from nbtlib import Byte, Compound, String
 from PIL import Image
 
+from citygen.core.assemble import City
 from citygen.paths import DEFAULT_WORLD, WORLD_ICON
 from citygen.tools.blocks import AIR_BLOCKS, parse_state
-from citygen.tools.schem import BlockEntity, write_schem_grid
+from citygen.tools.schem import BlockEntity
 from citygen.tools.world_reader import HARD_FLOOR_DATA_VERSION, resolve_region_dir, World
 from citygen.tools import world_writer
 
@@ -87,35 +88,27 @@ class WorldWriterRoundTripTests(unittest.TestCase):
             self.assertEqual(int(entries[0]["is_waxed"]), 0)
 
 
-class SchemToWorldTests(unittest.TestCase):
-    def _write_schem(self, path):
-        # offset y = -(city_ground_y + 1); city_ground_y = 0 -> ground seats at y=64.
-        grid, inv, block_entities = _sample_grid()
-        palette = {state: idx for idx, state in inv.items()}
-        write_schem_grid(
-            grid, palette, path, DATA_VERSION,
-            offset=(0, -1, 0), block_entities=block_entities,
-        )
-
+class WriteWorldTests(unittest.TestCase):
     def _export(self, tmp, **kwargs):
-        """Write the sample schem and export it, from the bundled world by default; return the output world dir."""
+        """Export the sample city, from the bundled world by default; return the output world dir."""
         out = os.path.join(tmp, "world")
-        schem = os.path.join(tmp, "city.schem")
-        self._write_schem(schem)
-        self._convert(schem, out, **kwargs)
+        self._convert(out, **kwargs)
         return out
 
-    def _convert(self, schem, out, *, source_world=DEFAULT_WORLD, world_name=WORLD_NAME, progress=lambda *_report: None):
-        world_writer.schem_to_world(
-            schem, out, source_world=source_world, world_name=world_name, icon_path=WORLD_ICON, progress=progress,
+    def _convert(self, out, *, city=None, source_world=DEFAULT_WORLD, world_name=WORLD_NAME, progress=lambda *_report: None):
+        if city is None:
+            grid, inv, block_entities = _sample_grid()
+            city = City(grid, {state: idx for idx, state in inv.items()}, 0, block_entities)   # its ground seats at y=64
+        world_writer.write_world(
+            city, out, source_world=source_world, world_name=world_name, icon_path=WORLD_ICON, progress=progress,
         )
 
-    def test_exported_world_is_stamped_with_the_schematic_data_version(self):
+    def test_exported_world_is_stamped_with_the_source_worlds_data_version(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = self._export(tmp, world_name="MC CityGen World 5")
             data = nbtlib.load(os.path.join(out, "level.dat"))["Data"]
 
-        # World version matches the schematic's own stamp, not the ambient env.
+        # The bundled world's own version.
         self.assertEqual(int(data["DataVersion"]), DATA_VERSION)
 
     def test_exported_world_spawns_player_on_solid_ground(self):
@@ -226,11 +219,8 @@ class SchemToWorldTests(unittest.TestCase):
     def test_source_without_player_still_gets_centered_spawn(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = self._fake_source_world(tmp, 4790, include_player=False)
-            schem = os.path.join(tmp, "city.schem")
             out = os.path.join(tmp, "world")
-            self._write_schem(schem)
-
-            self._convert(schem, out, source_world=source, world_name="MC CityGen World 9")  # must not raise
+            self._convert(out, source_world=source, world_name="MC CityGen World 9")  # must not raise
 
             data = nbtlib.load(os.path.join(out, "level.dat"))["Data"]
             self.assertEqual(str(data["LevelName"]), "MC CityGen World 9")
@@ -240,11 +230,8 @@ class SchemToWorldTests(unittest.TestCase):
     def test_export_uses_source_overworld_layout_and_purges_only_region_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = self._fake_source_world(tmp, 4790, nested_overworld=True)
-            schem = os.path.join(tmp, "city.schem")
             out = os.path.join(tmp, "world")
-            self._write_schem(schem)
-
-            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(out, source_world=source, world_name=WORLD_NAME)
 
             region_dir = resolve_region_dir(out)
             self.assertEqual(region_dir, os.path.join(out, "dimensions", "minecraft", "overworld", "region"))
@@ -256,45 +243,33 @@ class SchemToWorldTests(unittest.TestCase):
     def test_stale_output_dir_is_replaced_before_copying_source_world(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = self._fake_source_world(tmp, 4790)
-            schem = os.path.join(tmp, "city.schem")
             out = os.path.join(tmp, "world")
-            self._write_schem(schem)
-
             os.makedirs(out)
             with open(os.path.join(out, "stale.txt"), "w", encoding="utf-8") as fh:
                 fh.write("junk")
 
-            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(out, source_world=source, world_name=WORLD_NAME)
             self.assertFalse(os.path.exists(os.path.join(out, "stale.txt")))
             self.assertTrue(os.path.exists(os.path.join(out, "data", "marker.txt")))
 
     def test_invalid_explicit_source_world_is_not_silently_replaced(self):
         with tempfile.TemporaryDirectory() as tmp:
-            schem = os.path.join(tmp, "city.schem")
             out = os.path.join(tmp, "world")
-            self._write_schem(schem)
-
             missing = os.path.join(tmp, "missing")
             with self.assertRaisesRegex(FileNotFoundError, "Source world not found"):
-                self._convert(schem, out, source_world=missing, world_name=WORLD_NAME)
+                self._convert(out, source_world=missing, world_name=WORLD_NAME)
 
     def test_source_data_version_is_clamped_to_sponge_v3_floor(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = self._fake_source_world(tmp, 3105)
-            schem = os.path.join(tmp, "city.schem")
             out = os.path.join(tmp, "world")
-            self._write_schem(schem)
-
-            self._convert(schem, out, source_world=source, world_name=WORLD_NAME)
+            self._convert(out, source_world=source, world_name=WORLD_NAME)
 
             data = nbtlib.load(os.path.join(out, "level.dat"))["Data"]
             self.assertEqual(int(data["DataVersion"]), HARD_FLOOR_DATA_VERSION)
 
     def test_export_rejects_source_and_output_paths_that_overlap(self):
         with tempfile.TemporaryDirectory() as tmp:
-            schem = os.path.join(tmp, "city.schem")
-            self._write_schem(schem)
-
             source = self._fake_source_world(tmp, 4790)
             output_parent = os.path.join(tmp, "output")
             os.makedirs(output_parent)
@@ -308,18 +283,16 @@ class SchemToWorldTests(unittest.TestCase):
             for source_world, out, message in cases:
                 with self.subTest(source_world=source_world, out=out):
                     with self.assertRaisesRegex(ValueError, message):
-                        self._convert(schem, out, source_world=source_world, world_name=WORLD_NAME)
+                        self._convert(out, source_world=source_world, world_name=WORLD_NAME)
 
     def test_an_export_reports_its_share_of_the_way_as_it_goes(self):
         reports = []
         with tempfile.TemporaryDirectory() as tmp:
-            schem = os.path.join(tmp, "city.schem")
             grid = np.ones((2, 80, 80), dtype=np.int16)   # five chunks a side
-            write_schem_grid(grid, {"minecraft:air": 0, STONE: 1}, schem, DATA_VERSION, offset=(0, -1, 0))
-            self._convert(schem, os.path.join(tmp, "world"),
+            self._convert(os.path.join(tmp, "world"), city=City(grid, {"minecraft:air": 0, STONE: 1}, 0, []),
                           progress=lambda completed, total: reports.append(completed / total))
 
         self.assertEqual(reports, sorted(reports))
         self.assertEqual((reports[0], reports[-1]), (0, 1))
-        composing = [report for report in reports if 0.23 <= report <= 0.91]
+        composing = [report for report in reports if 0.02 <= report <= 0.69]
         self.assertLess(max(after - before for before, after in zip(composing, composing[1:])), 0.1)

@@ -88,8 +88,8 @@ def replay(name, scene):
 
     files.clear_pipeline_artifacts()
     step1_extract.run(save, areas(scene), quiet)
-    step2_build.construct(seed, algo, source_data_version(save), quiet)
-    step2_build.render(seed)
+    city = step2_build.construct(seed, algo, source_data_version(save), quiet)
+    step2_build.render(seed, city)
 
     folder = PICTURES / name
     folder.mkdir(parents=True, exist_ok=True)

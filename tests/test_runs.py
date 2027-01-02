@@ -5,10 +5,12 @@ import types
 from pathlib import Path
 from unittest import mock
 
+import numpy as np
 import pytest
 from PIL import Image
 
 from citygen import step1_extract, step2_build
+from citygen.core.assemble import City
 from citygen.core.road_pieces import load_road_pieces
 from citygen.errors import RunFailure
 from citygen.paths import DEFAULT_WORLD
@@ -201,21 +203,23 @@ def test_a_contact_sheet_leaves_as_few_gaps_as_it_can():
 
 def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(monkeypatch, tmp_path):
     calls = []
+    city = City(np.ones((1, 1, 1), np.int16), {"minecraft:air": 0, "minecraft:stone": 1}, 0, [])
 
     def fake_construct(seed, algo, data_version, step, planned, known):
         calls.append(("construct", seed, data_version))
         step(0)
         step(step2_build.CONSTRUCT_STEPS)
+        return city
 
-    def fake_schem_to_world(schem, out, **kwargs):
+    def fake_write_world(built, out, **kwargs):
+        assert built is city
         calls.append(("world", Path(out).name, kwargs["world_name"], kwargs["source_world"]))
         kwargs["progress"](1, 1)
 
     monkeypatch.setattr(step2_build, "construct", fake_construct)
     monkeypatch.setattr(step2_build, "source_data_version", lambda save: 4903)
-    monkeypatch.setattr(step2_build, "render_schem_visible_iso", lambda path: Image.new("RGBA", (4, 4), (1, 2, 3, 255)))
     monkeypatch.setattr(step2_build, "city_render_path", lambda seed: str(tmp_path / f"seed_{seed}.png"))
-    monkeypatch.setattr(step2_build, "schem_to_world", fake_schem_to_world)
+    monkeypatch.setattr(step2_build, "write_world", fake_write_world)
     steps = []
 
     step2_build.run(12, ALGO, "source", lambda step, completed, total: steps.append((step, completed)))

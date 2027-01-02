@@ -46,6 +46,22 @@ def build_road_grid(net, tiles):
     return RoadGrid(net, grid, palette, ground_offsets.pop(), block_entities)
 
 
+# --- The city
+
+
+class City(NamedTuple):
+    """A whole city, as :func:`assemble_city` leaves it."""
+    grid: np.ndarray           # palette indexes, [y][z][x]
+    palette: dict[str, int]
+    ground: int                # the height in the grid of the layer on top of the ground plane
+    block_entities: list
+
+    @property
+    def states(self):
+        """The palette, by index."""
+        return {index: state for state, index in self.palette.items()}
+
+
 # --- Seating the buildings, and filling the lots
 # Everything is positioned against one ground plane (``ground_y``): an asset's
 # bottom row sits at ``ground_y - ground_offset``, where ``ground_offset`` is the
@@ -62,8 +78,7 @@ def assemble_city(seed, roads, placements, catalog, road_pieces, builds_dir, sta
     seated on one ground plane.
 
     ``stage(n)`` as each of its three stages starts: the buildings (a fraction more after each one, as they take the
-    longest), the grid, the lot fill. Returns ``(grid, palette, ground, block_entities)``, ``ground`` being the height
-    in the grid of the layer on top of the ground plane.
+    longest), the grid, the lot fill.
     """
     # High enough to seat the building that reaches deepest below ground.
     ground_y = max([1, *(catalog[placement.building.num]["ground_offset"] for placement in placements)])
@@ -92,7 +107,7 @@ def assemble_city(seed, roads, placements, catalog, road_pieces, builds_dir, sta
 
     ground = ground_y + 1
     grid[:ground + 1, 0, 0] = intern_state(palette, _CITY_ANCHOR_BLOCK)   # so pastes line up
-    return grid, palette, ground, _finalize_block_entities(block_entities, grid.shape)
+    return City(grid, palette, ground, _finalize_block_entities(block_entities, grid.shape))
 
 
 def _assemble_instances(seed, placements, catalog, ground_y, builds_dir, stage):
