@@ -3,8 +3,7 @@
 Default output:
 - dist/MC CityGen-setup.exe
 
-Optional outputs:
-- dist/MC CityGen.exe
+Optional output:
 - dist/MC CityGen.msix (Microsoft Store upload; not a release artifact)
 
 dist/ holds only these, and dist/site/, the landing page (packaging/build_site.py); everything on the way
@@ -27,9 +26,7 @@ SRC_ROOT = ROOT / "src"
 BUILD_ROOT = ROOT / "build" / "packaging"
 DIST_ROOT = ROOT / "dist"
 PORTABLE_BUILD = BUILD_ROOT / "portable"  # the app folder the installer and the MSIX are made from
-ONEFILE_BUILD = BUILD_ROOT / "onefile"
 APP_NAME = "MC CityGen"
-ONEFILE_EXE = DIST_ROOT / f"{APP_NAME}.exe"
 INSTALLER_EXE = DIST_ROOT / f"{APP_NAME}-setup.exe"
 MSIX_PATH = DIST_ROOT / f"{APP_NAME}.msix"
 MSIX_LAYOUT = BUILD_ROOT / "msix"
@@ -140,8 +137,8 @@ def data_arg(source: Path, target: str) -> str:
     return f"{source}{WINDOWS_DATA_SEP}{target}"
 
 
-def pyinstaller_command(*, onefile: bool) -> list[str]:
-    command = [
+def pyinstaller_command() -> list[str]:
+    return [
         sys.executable,
         "-m",
         "PyInstaller",
@@ -151,9 +148,9 @@ def pyinstaller_command(*, onefile: bool) -> list[str]:
         "--name",
         APP_NAME,
         "--distpath",
-        str(ONEFILE_BUILD if onefile else PORTABLE_BUILD),
+        str(PORTABLE_BUILD),
         "--workpath",
-        str(BUILD_ROOT / "work" / ("onefile" if onefile else "portable")),
+        str(BUILD_ROOT / "work"),
         "--specpath",
         str(BUILD_ROOT / "spec"),
         "--paths",
@@ -168,28 +165,17 @@ def pyinstaller_command(*, onefile: bool) -> list[str]:
         data_arg(DATA_DIR, "citygen/data"),
         "--icon",
         str(ICON_ICO),
+        str(SRC_ROOT / "citygen" / "application.pyw"),
     ]
-    if onefile:
-        command.append("--onefile")
-    command.append(str(SRC_ROOT / "citygen" / "application.pyw"))
-    return command
 
 
 def build_portable() -> Path:
     shutil.rmtree(PORTABLE_BUILD, ignore_errors=True)
-    run(pyinstaller_command(onefile=False))
+    run(pyinstaller_command())
     app_dir = PORTABLE_BUILD / APP_NAME
     shutil.copy2(ROOT / "README.md", app_dir)
     shutil.copy2(ICON_ICO, app_dir)
     return app_dir
-
-
-def build_onefile() -> Path:
-    shutil.rmtree(ONEFILE_BUILD, ignore_errors=True)
-    DIST_ROOT.mkdir(parents=True, exist_ok=True)
-    run(pyinstaller_command(onefile=True))
-    shutil.copy2(ONEFILE_BUILD / ONEFILE_EXE.name, ONEFILE_EXE)
-    return ONEFILE_EXE
 
 
 def find_iscc() -> str | None:
@@ -298,11 +284,6 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser()
     parser.add_argument("--clean", action="store_true", help="remove prior build outputs before building")
     parser.add_argument(
-        "--include-standalone",
-        action="store_true",
-        help="also publish the standalone MC CityGen.exe to dist/",
-    )
-    parser.add_argument(
         "--msix",
         action="store_true",
         help="also build the Microsoft Store package to dist/",
@@ -333,16 +314,11 @@ def main() -> int:
     build_icon()
     app_dir = build_portable()
     installer_path = build_installer(version, app_dir)
-    exe_path = build_onefile() if args.include_standalone else None
     msix_path = build_msix(version, app_dir) if args.msix else None
-    if not args.include_standalone:  # a standalone .exe left by an earlier build isn't part of this release
-        ONEFILE_EXE.unlink(missing_ok=True)
 
     print()
     print("Built artifacts:")
     print(f"- {installer_path}")
-    if exe_path is not None:
-        print(f"- {exe_path}")
     if msix_path is not None:
         print(f"- {msix_path} (Microsoft Store upload)")
     return 0

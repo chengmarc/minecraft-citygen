@@ -24,7 +24,7 @@ def load_build_script():
 def test_pyinstaller_command_bundles_the_page_and_the_data():
     build = load_build_script()
 
-    command = build.pyinstaller_command(onefile=False)
+    command = build.pyinstaller_command()
 
     data = {value for flag, value in zip(command, command[1:]) if flag == "--add-data"}
     assert build.data_arg(build.SRC_ROOT / "citygen" / "gui" / "static", "citygen/gui/static") in data
