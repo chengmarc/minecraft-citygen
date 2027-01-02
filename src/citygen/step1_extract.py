@@ -38,7 +38,6 @@ def run(save, areas, progress):
     ``road_sheet``, then the same for the houses (``scan_houses``, ``house_pieces``, ``house_sheet``) and the landmarks,
     and a sheet step names each piece once its PNG is saved.
     """
-    clear_sheets()
     data_version = source_data_version(save)
     roads = areas["road"]
     if isinstance(roads, str):
@@ -59,15 +58,8 @@ def run(save, areas, progress):
             BUILDS_RENDERS, CONTACT_SHEETS[f"{kind}s"], partial(progress, f"{kind}_sheet"),
         )
     if not catalog:
-        clear_sheets()
         raise RunFailure("no_buildings", "Extraction found no marked buildings in the chosen areas.")
     write_catalog(catalog, BUILD_CATALOG)
-
-
-def clear_sheets():
-    """Delete the contact sheets. A build waits for them, so what a failed run leaves can't be built from."""
-    for sheet in CONTACT_SHEETS.values():
-        Path(sheet).unlink(missing_ok=True)
 
 
 def clear_schems(directory):

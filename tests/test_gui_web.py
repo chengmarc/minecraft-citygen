@@ -380,7 +380,7 @@ class KeptExtractionTests(unittest.TestCase):
         self.saved = {**extract_module.default_extraction(), "world_path": str(self.root / "world")}
         for patch in (
             mock.patch.object(extract_module, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
-            mock.patch.object(files, "extracted_assets_ready", return_value=True),
+            mock.patch.object(files, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
             mock.patch.object(files, "load_settings", side_effect=lambda: {"extraction": self.saved}),
             mock.patch.object(files, "save_settings"),
         ):
@@ -414,8 +414,10 @@ class KeptExtractionTests(unittest.TestCase):
 
     def test_an_extraction_that_failed_doesnt(self):
         self.extract()
+        self.assertTrue(files.extracted_assets_ready())
         self.extract(side_effect=RuntimeError("disk full"))
         self.assertFalse(extract_module.extraction_is_current())
+        self.assertFalse(files.extracted_assets_ready())   # what it left can't be built from
 
 
 class ShowCityTests(_ApiTestCase):
@@ -520,7 +522,7 @@ class BuildSceneTests(_ApiTestCase):
             tempfile.TemporaryDirectory() as folder,
             mock.patch.object(step2_build, "run", side_effect=fake_build),
             mock.patch.multiple(
-                build_tab_module, CITY_SCENE=folder, BUILD_CATALOG=__file__,
+                build_tab_module, CITY_SCENE=folder, EXTRACTION_STAMP=__file__,
                 city_scene_path=lambda seed: os.path.join(folder, f"seed_{seed}.json"),
                 file_url=lambda path: f"/files/{os.path.basename(path)}",
                 piece_pictures=mock.Mock(), pack=mock.Mock(return_value=(mock.Mock(), {})),

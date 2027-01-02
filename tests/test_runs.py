@@ -105,7 +105,6 @@ def test_the_apps_roads_come_from_its_own_world_and_finding_no_buildings_fails(m
 
     assert used == [(DEFAULT_WORLD, [Area.between(*ROAD_SETS["medieval"])], 4786)]
     assert failure.value.code == "no_buildings"
-    assert not list(tmp_path.glob("*.png"))   # so there's nothing to build from
 
 
 def test_extraction_reports_its_steps_in_order(monkeypatch, tmp_path):

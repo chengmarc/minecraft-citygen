@@ -39,14 +39,3 @@ class ClearPipelineArtifactsTests(unittest.TestCase):
 
     def test_can_keep_the_extracted_pieces(self):
         self.assertEqual(self.clear(keep_extraction=True), ["05_world", "citygen.json", "extract", "worlds"])
-
-
-class ExtractedAssetsReadyTests(unittest.TestCase):
-    def test_every_contact_sheet_has_to_be_there(self):
-        with tempfile.TemporaryDirectory() as root:
-            sheets = {name: os.path.join(root, f"{name}.png") for name in ("roads", "houses", "landmarks")}
-            with mock.patch.object(files, "CONTACT_SHEETS", sheets):
-                for sheet in sheets.values():
-                    self.assertFalse(files.extracted_assets_ready())
-                    open(sheet, "wb").close()
-                self.assertTrue(files.extracted_assets_ready())

@@ -16,7 +16,7 @@ from citygen.gui import files
 from citygen.gui.form import build_algo, default_state, form_values
 from citygen.gui.server import file_url, image
 from citygen.paths import (
-    BUILD_CATALOG, BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path,
+    BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path, EXTRACTION_STAMP,
 )
 
 _SEED_MAX = 2_147_483_647
@@ -30,8 +30,8 @@ def _new_seed(current_seed):
 
 
 def _extraction():
-    """Which extraction the pieces are from: when it wrote the catalog, the last thing each one does."""
-    return os.stat(BUILD_CATALOG).st_mtime_ns
+    """Which extraction the pieces are from: when it wrote its stamp, the last thing each one does."""
+    return os.stat(EXTRACTION_STAMP).st_mtime_ns
 
 
 class BuildTab:

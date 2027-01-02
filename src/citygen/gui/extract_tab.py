@@ -115,7 +115,7 @@ def extraction_is_current():
     saved = files.load_settings().get("extraction") or default_extraction()
     try:
         with open(EXTRACTION_STAMP, encoding="utf-8") as fh:
-            return files.extracted_assets_ready() and json.load(fh) == _extraction_stamp(saved)
+            return json.load(fh) == _extraction_stamp(saved)
     except (OSError, ValueError):
         return False
 
@@ -340,7 +340,7 @@ class ExtractTab:
                 coalesced(step, completed, total)
 
             stamp = _extraction_stamp(saved)
-            Path(EXTRACTION_STAMP).unlink(missing_ok=True)
+            Path(EXTRACTION_STAMP).unlink(missing_ok=True)   # until it's done, there's nothing to build from
             step1_extract.run(save, areas, on_progress)
             os.makedirs(os.path.dirname(EXTRACTION_STAMP), exist_ok=True)
             with open(EXTRACTION_STAMP, "w", encoding="utf-8") as fh:
