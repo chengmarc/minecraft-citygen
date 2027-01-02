@@ -85,8 +85,8 @@ In this order.
 
 1. **Links.** [pages.md](promo/social/pages.md) has our pages and the posts, with what's next for each. Posts are
    only in English, Chinese and French, which the user can review; other languages are left for later. Left:
-   - MineBBS, 苦力怕论坛 and Minecraft.fr: in review on 2027-01-02. Once public, add each to the website's footer
-     and `sameAs`;
+   - MineBBS, 苦力怕论坛 and Minecraft.fr: in review on 2027-01-02. They're in the website's footer already, by the user's
+     decision. Once public, add each to `sameAs`;
    - the Store listing's website is still GitHub: make it citygen.chengmarc.com with the next submission.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's

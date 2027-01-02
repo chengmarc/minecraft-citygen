@@ -15,7 +15,6 @@
 .tutorial h3 { font: 700 22px/1.3 var(--voice); }
 .tutorial main a { color: inherit; text-underline-offset: .2em; }
 code { padding: 1px 6px; border-radius: 2px; background: #fff; font: 600 .92em var(--voice); overflow-wrap: anywhere; }
-.lede + p { margin-top: 16px; max-width: 38em; }
 .part { margin-top: clamp(80px, 12svh, 128px); }
 
 /* Marking a building: the picture, from the window's edge, and what to do beside it. */
@@ -55,4 +54,3 @@ code { padding: 1px 6px; border-radius: 2px; background: #fff; font: 600 .92em v
   .names th, .names td { padding-right: 10px; }
   .names td:last-child { white-space: normal; }
 }
-.names + .after { margin-top: 20px; }

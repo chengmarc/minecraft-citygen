@@ -85,11 +85,10 @@ def app_words(lang: str) -> dict:
     page = text['page']
     return {
         'extract': page['world']['run'], 'browse': page['world']['browse'], 'preview': page['build']['preview'],
-        'build': page['build']['run'], 'buildTab': page['steps']['build']['name'], 'city': page['build']['city'],
+        'build': page['build']['run'], 'buildTab': page['steps']['build']['name'],
         'open': page['build']['open'], 'choose': page['areas']['choose'],
         **{area: page['areas'][area]['name'] for area in ('house', 'landmark')},
-        **{roads: page['roads'][roads] for roads in ('modern', 'medieval', 'own')},
-        'error': re.split(r'[.。]', text['failures']['no_road_pieces'])[0],
+        'own': page['roads']['own'],
     }
 
 
