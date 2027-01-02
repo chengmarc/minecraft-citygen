@@ -31,8 +31,6 @@ In this order.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
-3. **2.3.0: the Store's approval.** When the user says it's approved, update the table and take this step out. Until then,
-   don't rebuild the Store package in `dist/` unless what ships changes: it's from the same build as the public installer.
 
 Paused by the user: maps and videos (`promo/social/content.md`). Decided by the user: the sample world isn't offered as a
 download.

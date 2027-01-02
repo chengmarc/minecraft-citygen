@@ -8,7 +8,7 @@ The first column opens the live page. The second is our copy.
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | [Website](https://citygen.chengmarc.com)                          | [src/site/](../../src/site/)                                                                            |                                             |
 | [GitHub](https://github.com/chengmarc/minecraft-citygen)          | [README.md](../../README.md) and the repository's settings                                              |                                             |
-| [Microsoft Store](https://apps.microsoft.com/detail/9NPSMX3TB1T7) | [microsoft.md](../listing/microsoft.md), then [Partner Center](https://partner.microsoft.com/dashboard) | Change its website to citygen.chengmarc.com |
+| [Microsoft Store](https://apps.microsoft.com/detail/9NPSMX3TB1T7) | [microsoft.md](../listing/microsoft.md), then [Partner Center](https://partner.microsoft.com/dashboard) |                                             |
 
 ## Posts
 

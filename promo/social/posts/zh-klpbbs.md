@@ -3,8 +3,7 @@
 Discuz BBCode: it has no headings, so use `[size=5][b]`.
 
 - **Username:** `mc-citygen`
-- **Set:** 代表作, as MC CityGen
-- **To do:** 个人签名, as a text link: the one with the picture didn't work (2027-01-02)
+- **Set:** 代表作, as MC CityGen, and 个人签名, as a text link: the one with the picture didn't work
 - **Waiting for:** 团队认证. Keep its code, `KLP-4D10FB5B`, in the GitHub repository's description until it's through
 - **New version:** change the version in the title and the table, and the [virus scan](../posting.md#on-a-new-version) link
 
