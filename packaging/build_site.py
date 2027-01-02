@@ -30,7 +30,6 @@ Run from anywhere:  python packaging/build_site.py
 import json
 import re
 import shutil
-from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -166,10 +165,11 @@ def page(html: str, table: dict, lang: str, at: str) -> str:
 
 
 def sitemap() -> str:
-    today, urls = date.today().isoformat(), ''
+    """Without dates: a page's last change isn't known here, and Google ignores <lastmod> where it's wrong."""
+    urls = ''
     for at in PAGES:
         links = alternates(at, '\n\t\t<xhtml:link rel="alternate" hreflang="{code}" href="{url}"/>')
-        urls += ''.join(f'\n\t<url>\n\t\t<loc>{url(code, at)}</loc>\n\t\t<lastmod>{today}</lastmod>{links}\n\t</url>' for code in LANGS)
+        urls += ''.join(f'\n\t<url>\n\t\t<loc>{url(code, at)}</loc>{links}\n\t</url>' for code in LANGS)
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
             f'{urls}\n</urlset>\n')

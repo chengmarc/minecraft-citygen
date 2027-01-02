@@ -19,7 +19,8 @@ Never turn a text in one voice into the other: a reworded Store listing is still
 | Chinese     | Minecraft 城市生成器                                 | 模块化城市搭建工具                                                  |
 
 - **The name** is always MC CityGen; the last three rows are what follows it.
-- **"Generator"** is for searching: titles, descriptions, search terms. In a sentence, say what the app does. If someone asks whether
+- **"Generator"** is for searching: titles, descriptions, search terms, and the landing page's headline and the
+  heading over its numbers. In a sentence, say what the app does. If someone asks whether
   it's a generator, say yes: the street layout is generated from a seed, and the buildings are the ones you made.
 - **The Store** can't use the game's name: there it's "Modular City Generator" ([why](../listing/microsoft.md)).
 
@@ -29,7 +30,7 @@ The README and the tutorial are neither: plain instructions.
 
 | Product | Maker |
 |---|---|
-| A whole Minecraft city from the buildings you make. | It reads the buildings you've marked in a world and sets copies of them along a street network. |
+| You build one house. It builds the city. | It reads the buildings you've marked in a world and sets copies of them along a street network. |
 | Towers as tall as you like. | A tower can be marked in three parts. The middle one repeats, so one tower appears at several heights. |
 | Your buildings must face south. | Buildings have to face south, or they end up with their back to the street. |
 

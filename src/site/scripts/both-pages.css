@@ -86,8 +86,10 @@ h1 { font-size: clamp(50px, min(7.4vw, 14svh), 124px); line-height: .88; }
 .home::after { --from: linear-gradient(90deg, transparent 30%, #000 55%); content: ""; position: absolute; z-index: -1; inset: 0; -webkit-backdrop-filter: blur(clamp(4px, .42vw, 10px)); backdrop-filter: blur(clamp(4px, .42vw, 10px)); -webkit-mask-image: var(--from); mask-image: var(--from); }
 .home { overflow: hidden; }
 .home .words { position: relative; z-index: 2; width: min(820px, 48vw); padding: 40px 0 0 var(--edge); }
-.home h1 { font-size: var(--headline); line-height: .92; }
-:lang(zh) .home h1, :lang(zh) .pitch h2 { word-break: keep-all; overflow-wrap: anywhere; }   /* lines end at the punctuation, not inside a word */
+.home h1 { font-size: calc(var(--headline) * 1.35); line-height: .88; }   /* what people search for, as big as it gets */
+:lang(zh) .home h1, :lang(zh) .pitch h2, :lang(zh) .big h2 { word-break: keep-all; overflow-wrap: anywhere; }   /* lines end at the punctuation, not inside a word */
+.home .tagline { max-width: 22em; margin-top: 14px; font-size: clamp(22px, 2.1vw, 34px); font-weight: 700; line-height: 1.2; text-wrap: balance; }
+.home .tagline + p { margin-top: 12px; }
 .home .words p { max-width: 25em; }
 .dock { position: relative; z-index: 2; width: min(600px, 41vw); margin: clamp(24px, 5svh, 52px) 0 auto; padding-left: var(--edge); }
 .dock p { max-width: 34vw; font-weight: 600; line-height: 1.4; }
@@ -127,6 +129,17 @@ select { width: 100%; height: 44px; padding: 0 8px; border: 0; border-radius: va
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: clamp(28px, 5svh, 56px); }
 .pair img { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
 
+/* ---------- The numbers, like a billboard ---------- */
+.big { padding: clamp(40px, 7svh, 88px) var(--edge); background: var(--ink); color: #fff; }
+.big h2 { max-width: 12em; }
+.big ul { display: grid; gap: clamp(24px, 4svh, 40px) 48px; margin-top: clamp(20px, 3.5svh, 36px); list-style: none; }
+.big b { display: block; color: #8fe36b; font: 800 clamp(44px, 4vw, 72px)/1 var(--sign); white-space: nowrap; }
+.big li:first-child { grid-column: 1 / -1; }   /* the city's size, over the rest */
+.big li:first-child span { max-width: none; margin-top: 14px; }
+.big li:first-child b { font-size: clamp(56px, 8.5vw, 150px); line-height: .95; }
+@media (min-width: 900px) { .big ul { grid-template-columns: 1.3fr 1.15fr .8fr; } }
+.big span { display: block; max-width: 19em; margin-top: 8px; font-size: 18px; font-weight: 600; line-height: 1.35; }
+
 /* ---------- Night ---------- */
 .night { justify-content: flex-end; min-height: min(92svh, 56vw); padding: 160px var(--edge) 36px; background: #171c2c; }
 .night .back { object-position: 50% 30%; filter: brightness(1.7); }
@@ -149,7 +162,8 @@ footer .legal { flex-basis: 100%; color: #c9cddb; font-size: 14px; line-height: 
   .home .words { padding-top: 12px; }
   :root { --headline: clamp(38px, min(4.5vw, 8.2svh), 66px); }
   :root:lang(ru) { --headline: clamp(30px, min(3.1vw, 6svh), 46px); }
-  .home .words p { margin-top: 12px; font-size: 17px; line-height: 1.45; }
+  .home .words p { margin-top: 10px; font-size: 17px; line-height: 1.45; }
+  .home .words .tagline { margin-top: 16px; font-size: 23px; line-height: 1.2; }
   .home .badges { gap: 8px; margin-top: 16px; }
   .home .badges img { height: 44px; }
   .dock { margin-top: 18px; font-size: 16px; }
