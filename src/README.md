@@ -6,7 +6,7 @@ exported as a schematic and as a playable world. Everything is in one package, `
 ## Set up
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[test]"
 python -m pytest -q
 pythonw src/citygen/application.pyw    # the app; add --debug for the page's developer tools (F12)
 ```

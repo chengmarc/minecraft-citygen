@@ -132,8 +132,8 @@ def warm_up():
     render_cells_visible_iso([[["minecraft:stone"]]])
 
 
-def trim_to_content(image, margin=ISO_MARGIN):
-    """``image`` cut to what's drawn on it, with ``margin`` transparent pixels all round.
+def trim_to_content(image):
+    """``image`` cut to what's drawn on it, with ``ISO_MARGIN`` transparent pixels all round.
 
     The canvas is sized for the schematic's full height, so a city that doesn't
     reach the top of it leaves empty rows above.
@@ -143,6 +143,6 @@ def trim_to_content(image, margin=ISO_MARGIN):
         return image
     left, top, right, bottom = box
     return image.crop((
-        max(0, left - margin), max(0, top - margin),
-        min(image.width, right + margin), min(image.height, bottom + margin),
+        max(0, left - ISO_MARGIN), max(0, top - ISO_MARGIN),
+        min(image.width, right + ISO_MARGIN), min(image.height, bottom + ISO_MARGIN),
     ))

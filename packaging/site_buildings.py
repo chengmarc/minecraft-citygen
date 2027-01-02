@@ -41,10 +41,6 @@ BLOCKS = ROOT / "src" / "site" / "assets" / "blocks"
 SETS = {"modern": "promo", "medieval": "town"}   # each building set: the scene in scenes.json that uses it
 
 
-def save_webp(image, name, folder=PLANNER, **options):
-    image.save(folder / name, "WEBP", method=6, **options)
-
-
 # --- The building sets
 
 
@@ -61,7 +57,7 @@ def make_set(name):
     """The set just extracted into appdata/, as the page's planner and drawing need it."""
     roads, catalog = load_road_pieces(paths.ROADS_SCHEM), read_catalog(paths.BUILD_CATALOG)
     sheet, places = pack(piece_pictures(roads, catalog, paths.BUILDS_SCHEM))
-    save_webp(sheet, f"sprites-{name}.webp", lossless=True, quality=100)
+    sheet.save(PLANNER / f"sprites-{name}.webp", "WEBP", method=6, lossless=True, quality=100)
     data = {
         "road_off": next(iter(roads.tiles.values())).ground_offset,
         "fill_off": [prop.ground_offset for prop in roads.fill_props],
@@ -74,9 +70,6 @@ def make_set(name):
     }
     (PLANNER / f"city-{name}.json").write_text(json.dumps(data, separators=(",", ":")) + "\n", encoding="utf-8",
                                                 newline="\n")
-
-
-# --- The pictures
 
 
 # --- The blocks the page teaches with, 16 pixels wide

@@ -116,15 +116,15 @@ def test_contact_sheet_is_transparent_between_thumbnails(tmp_path):
 def test_city_render_is_trimmed_to_what_is_drawn_with_its_margin():
     from PIL import Image
 
-    from citygen.tools.render_isometric import trim_to_content
+    from citygen.tools.render_isometric import ISO_MARGIN, trim_to_content
 
     image = Image.new("RGBA", (200, 300), (0, 0, 0, 0))
     image.paste((90, 120, 60, 255), (40, 150, 160, 280))   # the city, low on a tall canvas
 
-    trimmed = trim_to_content(image, margin=10)
+    trimmed = trim_to_content(image)
 
-    assert trimmed.size == (140, 150)
-    assert trimmed.getchannel("A").getbbox() == (10, 10, 130, 140)
+    assert trimmed.size == (120 + 2 * ISO_MARGIN, 130 + 2 * ISO_MARGIN)
+    assert trimmed.getchannel("A").getbbox() == (ISO_MARGIN, ISO_MARGIN, ISO_MARGIN + 120, ISO_MARGIN + 130)
 
 
 def test_a_render_with_nothing_drawn_is_left_as_it_was():
@@ -132,4 +132,4 @@ def test_a_render_with_nothing_drawn_is_left_as_it_was():
 
     from citygen.tools.render_isometric import trim_to_content
 
-    assert trim_to_content(Image.new("RGBA", (5, 5)), margin=10).size == (5, 5)
+    assert trim_to_content(Image.new("RGBA", (5, 5))).size == (5, 5)

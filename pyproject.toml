@@ -21,6 +21,7 @@ build = [
     "mc-city-generator",
     "pyinstaller>=6.10,<8",
 ]
+test = ["pytest"]
 
 [project.gui-scripts]
 citygen = "citygen.gui.app:main"

@@ -187,7 +187,7 @@ def _items(seed, network, placements, catalog, roads):
     return items
 
 
-def _back_to_front(items, fine):
+def _back_to_front(items):
     """The order to draw them in: each after everything on the cells behind it."""
     owner = {}
     for item in items:
@@ -230,7 +230,7 @@ def plan_scene(seed, network, placements, catalog, roads, places):
     of ``picture, x, y``.
     """
     fine = network.fine
-    items = _back_to_front(_items(seed, network, placements, catalog, roads), fine)
+    items = _back_to_front(_items(seed, network, placements, catalog, roads))
     index_of, pictures, placed = {}, [], []
 
     def put(parts):
