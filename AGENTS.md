@@ -6,11 +6,10 @@ A version moves from left to right. Checked on 2027-01-02; update the table at e
 
 | Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
 |---|---|---|---|
-| GitHub release | 2.3.0, unreleased | 2.2.0 | 2.2.0 |
-| Microsoft Store | 2.3.0, unreleased | 2.2.0 | 2.2.0 |
+| GitHub release | 2.3.0 | 2.3.0 | 2.3.0 |
+| Microsoft Store | 2.3.0, not submitted | 2.2.0 | 2.2.0 |
 
-- 2.3.0 is on the branch `release-2.3.0`, with the website, the pictures and every text for it. Merge it to main only once
-  2.3.0 is public: a push to main updates the website and the pictures in live posts at once.
+- 2.3.0 is public on GitHub and on the website since 2027-01-02. The Store and the posts are left: see "To do".
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 
@@ -90,21 +89,16 @@ In this order.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
-3. **2.3.0: release it.** Everything is ready on `release-2.3.0`, and the user has tested the installer in `dist/`, built from
-   a7db191. Don't rebuild it unless what ships changes. The sample world isn't offered as a download, by the user's
-   decision. Take out each step once it's done.
+3. **2.3.0: the Store and the posts.** It's public on GitHub, with the installer the user tested. The Store package in `dist/`
+   is from the same build: don't rebuild it unless what ships changes. The sample world isn't offered as a download, by the
+   user's decision. Take out each step once it's done.
 
-   The agent, once the user says to publish:
-   - date the changelog and the release notes, tag `v2.3.0`, and publish the GitHub release with the tested installer;
-   - then merge into main without waiting for the Store: the download button gives 2.3.0 from then on, and the old tutorial
-     asks for road pieces. Update the table above.
-
-   The user, after that:
+   The user:
    - Store, in Partner Center: `dist/MC CityGen.msix`, the website (citygen.chengmarc.com), each language's text
      (`promo/listing/localization/`) and images (`promo/out/store/`), and the notes for certification (`promo/listing/microsoft.md`);
    - VirusTotal: scan the installer. Its link is already in the 苦力怕论坛, MineBBS and Minecraft.fr texts, and works once it's scanned;
    - GitHub: `promo/out/social-preview.png`, in Settings, Social preview;
-   - the posts, once the website is live, from `promo/social/posts/`: Minecraft Forum (edit both, and add the reply in Tools),
+   - the posts, from `promo/social/posts/`: Minecraft Forum (edit both, and add the reply in Tools),
      and, after the scan, MineBBS (its version number too), 苦力怕论坛 (its title too) and Minecraft.fr. One that
      can't be edited in review waits until it's public.
 
