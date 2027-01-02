@@ -290,7 +290,7 @@ async function start() {
       const { bar, running } = runs[tab];
       const failure = describeFailure(tab, payload);
       if (tab === "build") {
-        viewers.city.scene?.stop();   // it stays as far as it got
+        viewers.city.scene?.stop?.();   // it stays as far as it got
         busy = false;
         draw();
       }

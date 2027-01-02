@@ -94,7 +94,7 @@ class ImageViewer {
       return false;
     }
     const size = { width: next.naturalWidth, height: next.naturalHeight };
-    await this.scene?.finish();   // a city going up is let land first; its render then takes its place
+    await this.scene?.finish?.();   // a city going up is let land first; its render then takes its place
     const keepView = this.hasImage() && size.width === this.size.width && size.height === this.size.height;
     this.gallery?.remove();
     if (!keepView) this.layer.classList.add("loading");
@@ -113,18 +113,11 @@ class ImageViewer {
    *  it's being built. If it can't, what's on show stays. */
   async startScene({ plan, sheet }, progress) {
     const asked = this.asked = {};
-    let scene;
-    if (progress) {
-      const [answer, pictures] = await Promise.all([fetch(plan), loadSheet(sheet)]);
-      if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
-      scene = new CityScene(await answer.json(), pictures, progress);
-    } else {
-      scene = await CityPlan.load(plan, sheet, this.root.classList.contains("show-streets") ? "streets" : "city");
-    }
-    if (asked !== this.asked) {   // another was asked for since
-      scene.dispose();
-      return;
-    }
+    const [answer, pictures] = await Promise.all([fetch(plan), progress ? loadSheet(sheet) : printedSheet(sheet)]);
+    if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
+    const city = await answer.json();
+    if (asked !== this.asked) return;   // another was asked for since
+    const scene = progress ? new CityScene(city, pictures, progress) : cityPlan(city, pictures);
     // A city as big as the one on show keeps the zoom and the pan, over the same part of its land.
     const before = this.hasImage() && !this.fitted && this.size.land;
     const [landX, landY, landWidth] = scene.land;
@@ -149,7 +142,8 @@ class ImageViewer {
   }
 
   clearScene() {
-    this.scene?.dispose();
+    this.scene?.stop?.();   // a plan has nothing under way
+    if (this.scene) discard(this.scene.element);
     this.scene = null;
     this.root.classList.remove("planned");
     this.img.hidden = false;
