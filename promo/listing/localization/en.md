@@ -13,6 +13,7 @@ Make your first city right away
 
 Bring your own buildings
 • Mark a building with a gold block and a diamond block at opposite corners, and an emerald block at ground level.
+• Just buildings: the roads come with the app, modern or medieval. You can use your own too.
 • Stack three marked pieces, and your tower grows taller or shorter to fit the city.
 • Modern towers, medieval walls: the city takes the look of whatever you build.
 
@@ -32,7 +33,7 @@ Nothing to sign up for
 
 Requirements and limits
 • Windows 10 or 11, 64-bit.
-• MC: Java Edition 26.1.2 or later, to play the cities it makes. You don't need it to run the app.
+• MC: Java Edition 26.1 or later, to play the cities it makes. You don't need it to run the app.
 • Your buildings must face south.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -41,14 +42,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## What's new in this version
 
 ```text
-Two steps instead of three: Extract, then Build.
-• Browse lists the MC worlds on this PC, so there's no folder to hunt for.
-• The map of your world draws far faster, for worlds from every version since MC 1.2.
-• The Build tab shows the plan of a city at once, its streets or the whole of it. Press Preview for another.
-• Watch the city go up, piece by piece, while it's built.
-• When it's done, Open world takes you to its folder.
-• Extracted pieces are kept, so the app opens straight on your city next time.
-• The newest MC versions are supported, with colors for their new blocks.
+Roads come with the app, so a city of your own only takes buildings.
+• Choose modern or medieval roads, or use your own from your world.
+• Houses or landmarks are enough: you no longer need both.
+• Choose several areas on the map: each drag adds one.
+• The sample world is tidied up, with its buildings grouped by style.
+• Extract says which road pieces are missing, and when it finds no buildings.
+• Building a city is faster.
+• Cities open in MC 26.1 and later.
 ```
 
 ## Product features
@@ -72,7 +73,7 @@ Read and change the code: open source under Apache 2.0
 ## Short description
 
 ```text
-Turn a handful of buildings from your MC world into a whole city: streets, houses and landmarks in your style, or start with the built-in modern and medieval sets. Play it as a world or export a .schem. For Java Edition 26.1.2+. Works offline.
+Turn a handful of buildings from your MC world into a whole city: streets, houses and landmarks in your style, or start with the built-in modern and medieval sets. Play it as a world or export a .schem. For Java Edition 26.1+. Works offline.
 ```
 
 ## Keywords
@@ -84,5 +85,5 @@ city generator · procedural city · city builder · schematic generator · worl
 ## Additional system requirements
 
 ```text
-MC: Java Edition 26.1.2 or later, to open the worlds it makes. Not needed to run the app.
+MC: Java Edition 26.1 or later, to open the worlds it makes. Not needed to run the app.
 ```

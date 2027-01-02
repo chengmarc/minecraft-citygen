@@ -141,5 +141,5 @@ MC CityGen is a desktop app built with Python and a WebView2 window (PyInstaller
 ### Notes for certification
 
 ```text
-No account, sign-in, internet connection or MC install is needed. The app opens with a sample world already selected, with its road, house and landmark areas chosen. On the Extract tab, click Extract and wait for it to finish. Then open the Build tab: it shows the plan of a city, and Preview shows another. Click Build: the city goes up as it is built, and ends as a rendered picture of the finished city. The same button, now Open world, opens the folder with the exported world.
+No account, sign-in, internet connection or MC install is needed. The app opens with a sample world already selected, with its roads, and its house and landmark areas, chosen. On the Extract tab, click Extract and wait for it to finish. Then open the Build tab: it shows the plan of a city, and Preview shows another. Click Build: the city goes up as it is built, and ends as a rendered picture of the finished city. The same button, now Open world, opens the folder with the exported world.
 ```

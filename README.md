@@ -29,19 +29,19 @@
 
 For a building that varies in height, stack three marked pieces: bottom, middle and top. A sign above the emerald, such
 as `stack: 3-7`, sets how many times the middle repeats. The [tutorial](https://citygen.chengmarc.com/tutorial/)
-has pictures, and covers roads too.
+has pictures.
 
 ## Description
 
 Mark a few buildings in your Minecraft world and get back a whole city made of them.
 
 - **Start right away.** Modern and medieval building sets are included.
-- **Use your own buildings.** Mark each one with three blocks.
+- **Use your own buildings.** Mark each one with three blocks. The roads are included, or use your own.
 - **See it first.** A plan of the streets and the whole city, before you build.
 - **Make it yours.** Five city sizes, road density and building mix.
 - **Play it.** Get a ready-to-play world, or a `.schem` for your own.
 - **Private.** Works offline. No account, no ads, no tracking.
-- **In eight languages:** English, 简体中文, Español, 日本語, Deutsch, Français, Português, Русский.
+- **In eight languages:** English, Español, Français, Português, Deutsch, Русский, 简体中文, 日本語.
 
 ## License
 

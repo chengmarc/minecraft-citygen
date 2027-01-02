@@ -13,6 +13,7 @@ Créez votre première ville tout de suite
 
 Apportez vos propres bâtiments
 • Marquez un bâtiment avec un bloc d'or et un bloc de diamant aux coins opposés, et un bloc d'émeraude au niveau du sol.
+• Des bâtiments suffisent : les routes sont fournies, modernes ou médiévales. Vous pouvez aussi utiliser les vôtres.
 • Empilez trois pièces marquées, et votre tour grandit ou rapetisse pour s'adapter à la ville.
 • Tours modernes, remparts médiévaux : la ville prend l'allure de ce que vous construisez.
 
@@ -32,7 +33,7 @@ Aucune inscription
 
 Configuration et limites
 • Windows 10 ou 11, 64 bits.
-• MC : Java Edition 26.1.2 ou version ultérieure, pour jouer aux villes créées. Inutile pour lancer l'application.
+• MC : Java Edition 26.1 ou version ultérieure, pour jouer aux villes créées. Inutile pour lancer l'application.
 • Vos bâtiments doivent être orientés vers le sud.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -41,14 +42,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## What's new in this version
 
 ```text
-Deux étapes au lieu de trois : Extraire, puis Construire.
-• Parcourir affiche les mondes MC de ce PC : plus besoin de chercher leur dossier.
-• La carte de votre monde s'affiche bien plus vite, pour les mondes de toutes les versions depuis MC 1.2.
-• L'onglet Construire montre aussitôt le plan d'une ville, ses rues ou l'ensemble. Cliquez sur Aperçu pour en voir une autre.
-• Regardez la ville s'élever, pièce par pièce, pendant sa construction.
-• Une fois terminée, Ouvrir vous mène à son dossier.
-• Les pièces extraites sont conservées : la prochaine fois, l'application s'ouvre directement sur votre ville.
-• Les dernières versions de MC sont prises en charge, avec des couleurs pour leurs nouveaux blocs.
+Les routes sont fournies : pour une ville à vous, il ne faut plus que des bâtiments.
+• Choisissez des routes modernes ou médiévales, ou celles de votre monde.
+• Des maisons ou des monuments suffisent : plus besoin des deux.
+• Choisissez plusieurs zones sur la carte : chaque tracé en ajoute une.
+• Le monde d'exemple est mieux rangé, avec ses bâtiments regroupés par style.
+• Extraire indique les pièces de routes manquantes, et prévient si aucun bâtiment n'est trouvé.
+• La construction d'une ville est plus rapide.
+• Les villes s'ouvrent dans MC 26.1 et les versions suivantes.
 ```
 
 ## Product features
@@ -72,7 +73,7 @@ Lire et modifier le code : open source sous Apache 2.0
 ## Short description
 
 ```text
-Transformez quelques bâtiments de votre monde MC en toute une ville : rues, maisons et monuments à votre style, ou commencez avec les sets moderne et médiéval fournis. Jouez-y comme un monde ou exportez un .schem. Pour Java Edition 26.1.2+. Fonctionne hors ligne.
+Transformez quelques bâtiments de votre monde MC en toute une ville : rues, maisons et monuments à votre style, ou commencez avec les sets moderne et médiéval fournis. Jouez-y comme un monde ou exportez un .schem. Pour Java Edition 26.1+. Fonctionne hors ligne.
 ```
 
 ## Keywords
@@ -84,5 +85,5 @@ générateur de ville · ville procédurale · constructeur de ville · généra
 ## Additional system requirements
 
 ```text
-MC : Java Edition 26.1.2 ou version ultérieure, pour ouvrir les mondes créés. Inutile pour lancer l'application.
+MC : Java Edition 26.1 ou version ultérieure, pour ouvrir les mondes créés. Inutile pour lancer l'application.
 ```

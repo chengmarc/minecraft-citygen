@@ -55,3 +55,4 @@ code { padding: 1px 6px; border-radius: 2px; background: #fff; font: 600 .92em v
   .names th, .names td { padding-right: 10px; }
   .names td:last-child { white-space: normal; }
 }
+.names + .after { margin-top: 20px; }

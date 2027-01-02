@@ -19,7 +19,7 @@ from citygen.tools.catalog import middle_count, STACK_PARTS, WHOLE
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "src" / "site"
 PLANNER = SITE / "assets" / "city-planner"
-SEEDS = (0, 5, 7, 2758, 123456789, 1068557444, 2147483647)
+SEEDS = (0, 5, 7, 2758, 7001, 123456789, 1068557444, 2147483647)
 CITIES = [(seed, fine, gap) for seed in SEEDS for fine in (40, 60, 80) for gap in (3, 5, 7)]
 
 PLAN = """

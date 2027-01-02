@@ -13,6 +13,7 @@ Erstelle sofort deine erste Stadt
 
 Bring deine eigenen Gebäude mit
 • Markiere ein Gebäude mit einem Goldblock und einem Diamantblock an gegenüberliegenden Ecken und einem Smaragdblock auf Bodenhöhe.
+• Gebäude genügen: Die Straßen sind dabei, modern oder mittelalterlich. Eigene gehen auch.
 • Staple drei markierte Teile, und dein Turm wird passend zur Stadt höher oder niedriger.
 • Moderne Türme, mittelalterliche Mauern: Die Stadt übernimmt den Look von allem, was du baust.
 
@@ -32,7 +33,7 @@ Keine Anmeldung nötig
 
 Voraussetzungen und Grenzen
 • Windows 10 oder 11, 64-Bit.
-• MC: Java Edition 26.1.2 oder neuer, um die erstellten Städte zu spielen. Für die App selbst brauchst du es nicht.
+• MC: Java Edition 26.1 oder neuer, um die erstellten Städte zu spielen. Für die App selbst brauchst du es nicht.
 • Deine Gebäude müssen nach Süden zeigen.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -41,14 +42,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## What's new in this version
 
 ```text
-Zwei Schritte statt drei: Extrahieren, dann Bauen.
-• „Durchsuchen“ listet die MC-Welten auf diesem PC auf, ganz ohne Ordnersuche.
-• Die Karte deiner Welt erscheint viel schneller, für Welten aus jeder Version seit MC 1.2.
-• Der Tab „Bauen“ zeigt sofort den Plan einer Stadt, nur die Straßen oder alles. „Vorschau“ zeigt eine andere.
-• Sieh beim Bauen zu, wie die Stadt Stück für Stück entsteht.
-• Danach führt dich „Welt öffnen“ zu ihrem Ordner.
-• Extrahierte Teile bleiben erhalten, sodass die App beim nächsten Mal direkt deine Stadt zeigt.
-• Die neuesten MC-Versionen werden unterstützt, mit Farben für ihre neuen Blöcke.
+Die Straßen sind jetzt dabei: Für deine eigene Stadt brauchst du nur noch Gebäude.
+• Wähle moderne oder mittelalterliche Straßen oder nimm die aus deiner Welt.
+• Häuser oder Wahrzeichen genügen, du brauchst nicht mehr beides.
+• Wähle mehrere Bereiche auf der Karte: Jedes Ziehen fügt einen hinzu.
+• Die Beispielwelt ist aufgeräumt, mit Gebäuden nach Stil gruppiert.
+• Beim Extrahieren siehst du, welche Straßenteile fehlen und ob keine Gebäude gefunden wurden.
+• Städte werden schneller gebaut.
+• Die Städte öffnen sich in MC 26.1 und neuer.
 ```
 
 ## Product features
@@ -72,7 +73,7 @@ Den Code lesen und ändern: Open Source unter Apache 2.0
 ## Short description
 
 ```text
-Mach aus ein paar Gebäuden deiner MC-Welt eine ganze Stadt: Straßen, Häuser und Wahrzeichen in deinem Stil, oder starte mit den modernen und mittelalterlichen Sets. Als Welt spielen oder als .schem exportieren. Für Java Edition 26.1.2+. Funktioniert offline.
+Mach aus ein paar Gebäuden deiner MC-Welt eine ganze Stadt: Straßen, Häuser und Wahrzeichen in deinem Stil, oder starte mit den modernen und mittelalterlichen Sets. Als Welt spielen oder als .schem exportieren. Für Java Edition 26.1+. Funktioniert offline.
 ```
 
 ## Keywords
@@ -84,5 +85,5 @@ Stadtgenerator · prozedurale Stadt · Städtebau · Schematic Generator · Welt
 ## Additional system requirements
 
 ```text
-MC: Java Edition 26.1.2 oder neuer, um die erstellten Welten zu öffnen. Für die App nicht nötig.
+MC: Java Edition 26.1 oder neuer, um die erstellten Welten zu öffnen. Für die App nicht nötig.
 ```

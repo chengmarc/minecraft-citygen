@@ -29,7 +29,7 @@ Cities go in [JE地图](https://klpbbs.com/forum-139-1.html). Its rules need sig
 In 软件资源, as 辅助软件.
 
 ```text
-[Java 26.1.2+] MC CityGen (2.2.0) —— 模块化城市搭建工具
+[Java 26.1+] MC CityGen (2.3.0) —— 模块化城市搭建工具
 ```
 
 ```text
@@ -55,26 +55,26 @@ In 软件资源, as 辅助软件.
 
 [size=5][b]生成城市[/b][/size]
 
-标记完在软件里打开存档，在地图上框选道路、房屋和地标的区域，点“提取”，就能看到城市的平面图。点“预览”会换一张。城市大小从 360 × 360 到 1080 × 1080 格，路网密度、街道间距、弯道、丁字路口、地标间距和房屋种类也都能调。
+标记完在软件里打开存档，在地图上框选房屋和地标的区域，道路用自带的现代或中世纪款就行，点“提取”，就能看到城市的平面图。点“预览”会换一张。城市大小从 360 × 360 到 1080 × 1080 格，路网密度、街道间距、弯道、丁字路口、地标间距和房屋种类也都能调。
 
 [align=center][img]https://citygen.chengmarc.com/embedded/posts/app-zh.jpg[/img][/align]
 
-选好以后点“建造”，会得到一个存档、一个 .schem 文件和一张全城的图。存档复制到 saves 文件夹里就能打开，需要 Java 版 26.1.2 以上。想放进别的存档，可以用 WorldEdit 粘贴 .schem。
+选好以后点“建造”，会得到一个存档、一个 .schem 文件和一张全城的图。存档复制到 saves 文件夹里就能打开，需要 Java 版 26.1 以上。想放进别的存档，可以用 WorldEdit 粘贴 .schem。
 
 [size=5][b]使用要求[/b][/size]
 
 想用自己的建筑，动手标记之前先看这几点：
 [list]
 [*]建筑要正面朝南，不然会背对街道
-[*]除了建筑，还要标记 15 种道路模块。示例存档里有全套，[url=https://citygen.chengmarc.com/zh-CN/tutorial/]教程[/url]里也有清单
 [*]存档要用 1.18 以上的版本保存过
+[*]道路不用自己做。想用自己的也可以，要标记 15 种道路模块，[url=https://citygen.chengmarc.com/zh-CN/tutorial/]教程[/url]里有清单
 [/list]
 
 [table]
 [tr][td][b]类型[/b][/td][td]原创，免费，开源（Apache 2.0）[/td][/tr]
-[tr][td][b]当前版本[/b][/td][td]2.2.0[/td][/tr]
+[tr][td][b]当前版本[/b][/td][td]2.3.0[/td][/tr]
 [tr][td][b]运行环境[/b][/td][td]Windows 10 / 11，64 位[/td][/tr]
-[tr][td][b]游戏版本[/b][/td][td]打开城市存档需要 Java 版 26.1.2 以上[/td][/tr]
+[tr][td][b]游戏版本[/b][/td][td]打开城市存档需要 Java 版 26.1 以上[/td][/tr]
 [tr][td][b]界面语言[/b][/td][td]简体中文等 8 种[/td][/tr]
 [/table]
 

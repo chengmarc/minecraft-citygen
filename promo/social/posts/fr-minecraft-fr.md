@@ -53,21 +53,21 @@ Une tour peut être marquée en trois parties. Celle du milieu se répète, et l
 
 [HEADING=2]Faire une ville[/HEADING]
 
-Ensuite, vous ouvrez le monde dans le logiciel et vous délimitez sur la carte les zones des routes, des maisons et des monuments. « Extraire » relève les bâtiments, puis le plan d’une ville s’affiche. « Aperçu » en dessine un autre. Vous pouvez régler la taille, de 360 × 360 à 1080 × 1080 blocs, la densité des rues, l’espacement des avenues, des rues et des monuments, les virages, les carrefours en T et la variété des maisons.
+Ensuite, vous ouvrez le monde dans le logiciel et vous délimitez sur la carte les zones des maisons et des monuments. Les routes sont fournies, modernes ou médiévales. « Extraire » relève les bâtiments, puis le plan d’une ville s’affiche. « Aperçu » en dessine un autre. Vous pouvez régler la taille, de 360 × 360 à 1080 × 1080 blocs, la densité des rues, l’espacement des avenues, des rues et des monuments, les virages, les carrefours en T et la variété des maisons.
 
 [CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/app-fr.jpg[/IMG][/CENTER]
 
-« Construire » donne un monde à copier dans vos sauvegardes, un fichier .schem à coller avec WorldEdit et une image de la ville. Les villes s’ouvrent dans Java Edition 26.1.2 ou plus récent.
+« Construire » donne un monde à copier dans vos sauvegardes, un fichier .schem à coller avec WorldEdit et une image de la ville. Les villes s’ouvrent dans Java Edition 26.1 ou plus récent.
 
 [HEADING=2]Configuration et limites[/HEADING]
 
-Pour utiliser vos propres bâtiments, il y a trois choses à savoir avant de commencer. La façade doit être orientée au sud, sinon le bâtiment tourne le dos à la rue. Il faut aussi 15 morceaux de route marqués : le monde d’exemple les contient tous, et le [URL=https://citygen.chengmarc.com/fr/tutorial/]tutoriel[/URL] en donne la liste. Enfin, le monde doit avoir été enregistré en 1.18 ou plus récent.
+Pour utiliser vos propres bâtiments, il y a deux choses à savoir avant de commencer. La façade doit être orientée au sud, sinon le bâtiment tourne le dos à la rue. Et le monde doit avoir été enregistré en 1.18 ou plus récent. Vous pouvez aussi utiliser vos propres routes, mais il en faut 15 morceaux marqués : le [URL=https://citygen.chengmarc.com/fr/tutorial/]tutoriel[/URL] en donne la liste.
 
 [TABLE]
 [TR][TD][B]Type[/B][/TD][TD]Logiciel gratuit, open source (Apache 2.0)[/TD][/TR]
-[TR][TD][B]Version[/B][/TD][TD]2.2.0[/TD][/TR]
+[TR][TD][B]Version[/B][/TD][TD]2.3.0[/TD][/TR]
 [TR][TD][B]Système[/B][/TD][TD]Windows 10 ou 11, 64 bits[/TD][/TR]
-[TR][TD][B]Minecraft[/B][/TD][TD]Java Edition 26.1.2 ou plus récent pour ouvrir les villes[/TD][/TR]
+[TR][TD][B]Minecraft[/B][/TD][TD]Java Edition 26.1 ou plus récent pour ouvrir les villes[/TD][/TR]
 [TR][TD][B]Langues[/B][/TD][TD]Français et sept autres[/TD][/TR]
 [/TABLE]
 
@@ -83,6 +83,13 @@ Si vous faites une ville avec vos propres bâtiments, postez une capture d’éc
 
 [HEADING=2]Historique des versions[/HEADING]
 
+[B]2.3.0[/B] (janvier 2027)
+[LIST]
+[*]Routes fournies, modernes ou médiévales : il ne reste que les bâtiments à marquer
+[*]Plusieurs zones possibles sur la carte, et des maisons ou des monuments suffisent
+[*]Monde d’exemple réorganisé par style
+[*]Les villes s’ouvrent à partir de Minecraft 26.1
+[/LIST]
 [B]2.2.0[/B] (27 décembre 2026)
 [LIST]
 [*]Deux étapes au lieu de trois : Extraire, puis Construire

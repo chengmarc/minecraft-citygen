@@ -339,3 +339,20 @@ def test_packaging_mirrors_the_app_name_from_config():
     assert (build.APP_NAME, build.MSIX_DISPLAY_NAME) == (APP_NAME, APP_NAME)
     assert f'#define AppName "{APP_NAME}"' in iss
     assert f'Filename: "{{app}}\\{APP_NAME}.exe"' in iss
+
+
+def test_what_names_the_sample_worlds_buildings_by_number_finds_them():
+    # The numbers and the sprites' places change with the sample world, when packaging/site_buildings.py runs again.
+    root = Path(__file__).resolve().parents[1]
+    modern = json.loads((root / "src/site/assets/city-planner/city-modern.json").read_text(encoding="utf-8"))
+
+    picks = re.findall(r'data-id="(\d+)"', (root / "src/site/index.html").read_text(encoding="utf-8"))
+    assert picks and set(picks) <= set(modern["cat"])
+
+    post = (root / "promo/generator/forums/post.html").read_text(encoding="utf-8")
+    sprites = json.loads(re.search(r"const SPRITES = (\{.*?\});", post)[1])
+    assert sprites == {name: modern["spr"][name][:4] for name in sprites}
+
+    scenes = json.loads((root / "promo/generator/shared/scenes.json").read_text(encoding="utf-8"))
+    opening = re.search(r"^let seed = (\d+);", (root / "src/site/scripts/home-page.js").read_text(encoding="utf-8"), re.M)[1]
+    assert opening == scenes["promo"]["seed"]

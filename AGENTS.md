@@ -9,8 +9,8 @@ A version moves from left to right. Checked on 2027-01-02; update the table at e
 | GitHub release | 2.3.0, unreleased | 2.2.0 | 2.2.0 |
 | Microsoft Store | 2.3.0, unreleased | 2.2.0 | 2.2.0 |
 
-- 2.3.0 is in progress: see "To do". Its cities open in MC 26.1 and later. Our texts still say 26.1.2,
-  which is true of 2.2.0: change the Store listing and its images with the submission, and the website, badge and posts once it's public.
+- 2.3.0 is on the branch `release-2.3.0`, with the website, the pictures and every text for it. Merge it to main only once
+  2.3.0 is public: a push to main updates the website and the pictures in live posts at once.
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 
@@ -91,13 +91,12 @@ In this order.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
-3. **2.3.0, in progress: roads that come with the app.** The app's part is done: Extract uses the sample world's modern or
-   medieval roads, or one's own. The sample world is laid out by style, in four. Left:
-   - the sample world's buildings changed, so the same seed makes another city: once it's final, redo the recorded
-     cities, the website's buildings (`packaging/site_buildings.py`) and the pictures made from them;
-   - the tutorial: only buildings, with roads last, as an advanced step. Every push to main updates the website, so it
-     waits for 2.3.0 to be public. The sample world isn't offered as a download there, by the user's decision;
-   - the Store's screenshots and the listing's text show the three areas and 26.1.2: redo them with the submission.
+3. **2.3.0, in progress: roads that come with the app.** The app, the website, the pictures and the texts are done, on `release-2.3.0`.
+   The sample world isn't offered as a download, by the user's decision. Left:
+   - build and try the packages, release and submit ([how](releasing/README.md#cut-a-release)), with the date in the
+     changelog and the release notes;
+   - once public: merge the branch, upload `promo/out/social-preview.png` to GitHub, and update the posts, with the new virus
+     scan's link in the French and Chinese ones.
 
 Maps and videos (`promo/social/content.md`) are paused by the user.
 

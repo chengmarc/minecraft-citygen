@@ -13,6 +13,7 @@ Crie sua primeira cidade agora mesmo
 
 Traga suas próprias construções
 • Marque uma construção com um bloco de ouro e um de diamante em cantos opostos, e um de esmeralda no nível do chão.
+• Só construções: as ruas vêm com o app, modernas ou medievais. Você também pode usar as suas.
 • Empilhe três peças marcadas, e sua torre fica mais alta ou mais baixa para caber na cidade.
 • Torres modernas, muralhas medievais: a cidade ganha a aparência do que você construir.
 
@@ -32,7 +33,7 @@ Sem cadastro
 
 Requisitos e limites
 • Windows 10 ou 11, 64 bits.
-• MC: Java Edition 26.1.2 ou mais recente, para jogar as cidades criadas. Não é necessário para usar o app.
+• MC: Java Edition 26.1 ou mais recente, para jogar as cidades criadas. Não é necessário para usar o app.
 • Suas construções devem estar viradas para o sul.
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -41,14 +42,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## What's new in this version
 
 ```text
-Duas etapas em vez de três: Extrair e Construir.
-• Procurar lista os mundos de MC deste PC, sem precisar caçar pastas.
-• O mapa do seu mundo aparece muito mais rápido, para mundos de qualquer versão desde o MC 1.2.
-• A aba Construir mostra na hora a planta de uma cidade, só as ruas ou inteira. Clique em Prévia para ver outra.
-• Veja a cidade subir, peça por peça, enquanto é construída.
-• No fim, Abrir mundo leva você à pasta dela.
-• As peças extraídas ficam guardadas: da próxima vez, o app já abre na sua cidade.
-• Compatível com as versões mais recentes do MC, com cores para os blocos novos.
+As ruas vêm com o app: para uma cidade sua, bastam as construções.
+• Escolha ruas modernas ou medievais, ou use as do seu mundo.
+• Bastam casas ou marcos: não é mais preciso ter os dois.
+• Escolha várias áreas no mapa: cada vez que você arrasta, uma é adicionada.
+• O mundo de exemplo está mais organizado, com as construções agrupadas por estilo.
+• Extrair avisa quais peças de rua faltam e quando não encontra construções.
+• Construir uma cidade ficou mais rápido.
+• As cidades abrem no MC 26.1 e em versões mais recentes.
 ```
 
 ## Product features
@@ -72,7 +73,7 @@ Ler e alterar o código: código aberto sob Apache 2.0
 ## Short description
 
 ```text
-Transforme algumas construções do seu mundo de MC em uma cidade inteira: ruas, casas e marcos no seu estilo, ou comece com os sets moderno e medieval incluídos. Jogue como um mundo ou exporte um .schem. Para Java Edition 26.1.2+. Funciona offline.
+Transforme algumas construções do seu mundo de MC em uma cidade inteira: ruas, casas e marcos no seu estilo, ou comece com os sets moderno e medieval incluídos. Jogue como um mundo ou exporte um .schem. Para Java Edition 26.1+. Funciona offline.
 ```
 
 ## Keywords
@@ -84,5 +85,5 @@ gerador de cidades · cidade procedural · construtor de cidades · gerador de s
 ## Additional system requirements
 
 ```text
-MC: Java Edition 26.1.2 ou mais recente, para abrir os mundos criados. Não é necessário para usar o app.
+MC: Java Edition 26.1 ou mais recente, para abrir os mundos criados. Não é necessário para usar o app.
 ```

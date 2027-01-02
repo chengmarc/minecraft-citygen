@@ -44,8 +44,10 @@
   const words = WORDS[language];
   document.documentElement.lang = language;
   document.body.className = name;
-  // A building's sprite, by its place on the sheet (assets/city-planner/city-modern.json).
-  const piece = ([x, y, w, h], left, top) => `<div class="piece" style="left: ${left}px; top: ${top}px; width: ${w}px; height: ${h}px; background-position: -${x}px -${y}px; zoom: 0.7"></div>`;
+  // Each building's sprite on the sheet: its first four numbers in assets/city-planner/city-modern.json. They move when
+  // packaging/site_buildings.py makes the sheet again, and a test says so.
+  const SPRITES = { "b003w/0": [1440, 1225, 130, 153], "b011w/0": [1163, 680, 182, 185], "b012w/3": [721, 877, 180, 169], "b015w/0": [693, 1684, 104, 137] };
+  const piece = (name, left, top, [x, y, w, h] = SPRITES[name]) => `<div class="piece" style="left: ${left}px; top: ${top}px; width: ${w}px; height: ${h}px; background-position: -${x}px -${y}px; zoom: 0.7"></div>`;
   const step = (n, left) => `<div class="step" style="left: ${left}px"><i>${n}</i>${words.steps[n - 1]}</div>`;
   document.body.innerHTML = name === "top"
     ? `<div class="photo"></div><div class="shade"></div>
@@ -53,8 +55,8 @@
     : name === "download"
     ? `<div class="button"><svg viewBox="0 0 24 24"><path d="M1 1h10.4v10.4H1zM12.6 1H23v10.4H12.6zM1 12.6h10.4V23H1zM12.6 12.6H23V23H12.6z"/></svg>${words.download}</div>`
     : `<div class="shade how">${step(1, 34)}${step(2, 430)}
-       ${piece([1329, 1225, 130, 153], 66, 122)}${piece([1163, 680, 182, 185], 232, 100)}
-       ${piece([934, 877, 180, 169], 46, 300)}${piece([1546, 1685, 104, 137], 272, 318)}
+       ${piece("b003w/0", 66, 122)}${piece("b011w/0", 232, 100)}
+       ${piece("b012w/3", 46, 300)}${piece("b015w/0", 272, 318)}
        <div class="blocks">${["gold", "diamond", "emerald"].map((b, i) => `<span><img src="../../../src/site/assets/blocks/marker-${b}.png" alt="">${words.blocks[i]}</span>`).join("")}</div>
        <svg class="arrow" viewBox="0 0 84 64"><path d="M0 20h44V0l40 32-40 32V44H0z"/></svg>
        <img class="city" src="../shared/modern-city.png" alt=""></div>`;

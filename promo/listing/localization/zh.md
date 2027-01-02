@@ -13,6 +13,7 @@
 
 用自己的建筑
 • 在建筑的对角放上金块和钻石块，在地面高度放上绿宝石块，就完成了标记。
+• 只需要建筑：道路应用自带，有现代和中世纪两种，也可以用自己的。
 • 叠放三个标记好的模块，楼高会随城市需要自动调整。
 • 现代高楼也好，中世纪城墙也好，你建什么风格，城市就是什么风格。
 
@@ -32,7 +33,7 @@
 
 系统要求与限制
 • Windows 10 或 11（64 位）。
-• 游玩生成的城市需要 MC Java 版 26.1.2 或更高版本；运行本应用不需要安装 MC。
+• 游玩生成的城市需要 MC Java 版 26.1 或更高版本；运行本应用不需要安装 MC。
 • 建筑必须朝南。
 
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
@@ -41,14 +42,14 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## What's new in this version
 
 ```text
-三步变两步：先提取，再建造。
-• “浏览”会列出这台电脑上的 MC 存档，不用再到处找文件夹。
-• 世界地图的绘制速度大幅提升，MC 1.2 以来各版本的存档都能显示。
-• 打开“建造”页就能看到城市的黑白预览，可以只看路网，也可以看整座城市。点击“预览”换一座。
-• 建造时，可以看着城市一块一块建起来。
-• 建好后，点击“打开存档”就能找到它的文件夹。
-• 提取好的模块会保留，下次打开应用直接就能看到城市。
-• 支持最新的 MC 版本，并为新方块补上了颜色。
+道路现在由应用自带，用自己的建筑生成城市，只需要标记建筑。
+• 可选现代或中世纪道路，也可以用自己存档里的。
+• 房屋和地标有一种就够，不必两种都有。
+• 地图上可以选多个区域，每拖一次就多一个。
+• 示例存档重新整理过，建筑按风格分区摆放。
+• 提取时会提示缺少哪些道路模块，没找到建筑也会说明。
+• 建造城市的速度更快。
+• 生成的城市可在 MC 26.1 及更高版本中打开。
 ```
 
 ## Product features
@@ -72,7 +73,7 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## Short description
 
 ```text
-用几栋自己的建筑生成一整座 MC 城市：街道、房屋、地标都是你的风格，也可以直接用自带的现代和中世纪素材包。可作为存档游玩，也可导出 .schem 文件。适用于 Java 版 26.1.2+，可离线使用。
+用几栋自己的建筑生成一整座 MC 城市：街道、房屋、地标都是你的风格，也可以直接用自带的现代和中世纪素材包。可作为存档游玩，也可导出 .schem 文件。适用于 Java 版 26.1+，可离线使用。
 ```
 
 ## Keywords
@@ -84,5 +85,5 @@ NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR 
 ## Additional system requirements
 
 ```text
-MC：打开生成的存档需要 Java 版 26.1.2 或更高版本。运行本应用不需要安装 MC。
+MC：打开生成的存档需要 Java 版 26.1 或更高版本。运行本应用不需要安装 MC。
 ```

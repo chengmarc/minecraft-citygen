@@ -34,7 +34,7 @@
       <li><a href="#first-city" data-i18n="t.s1">Make your first city</a></li>
       <li><a href="#mark" data-i18n="t.s2">Mark your own building</a></li>
       <li><a href="#taller" data-i18n="t.s3">Make towers of different heights</a></li>
-      <li><a href="#roads" data-i18n="t.s4">Build the roads</a></li>
+      <li><a href="#roads" data-i18n="t.s4">Use your own roads (advanced)</a></li>
       <li><a href="#help" data-i18n="t.s5">If something is missing</a></li>
     </ol>
   </div>
@@ -45,7 +45,7 @@
     <h2>1. <span data-i18n="t.s1">Make your first city</span></h2>
     <p class="lede" data-i18n="t.s1.lede">You don’t need to build anything yet. The app opens with a sample world already chosen.</p>
     <ol class="plain">
-      <li data-i18n="t.s1.1">Press <b>Extract</b>. The app collects every marked road and building from the sample world.</li>
+      <li data-i18n="t.s1.1">Press <b>Extract</b>. The app collects the modern buildings and roads from the sample world.</li>
       <li data-i18n="t.s1.2">Open the <b>Build</b> tab. It shows the plan of a city: its streets, or everything if you press <b>City</b>. Press <b>Preview</b> for another one, until you see one you like. You can change the city size and road density too.</li>
       <li data-i18n="t.s1.3">Press <b>Build</b> and watch the city go up. You get a world you can play, a picture of the city, and a <code>.schem</code> file to paste into another world.</li>
       <li data-i18n="t.s1.4">To play it, press <b>Open world</b> and copy the folder it shows you into your Minecraft saves, <code>%APPDATA%\.minecraft\saves</code>.</li>
@@ -55,7 +55,7 @@
   <section>
     <div id="mark">
       <h2>2. <span data-i18n="t.s2">Mark your own building</span></h2>
-      <p class="lede" data-i18n="t.s2.lede">Build in any of your own worlds. It needs road pieces too: see <a href="#roads">step 4</a>.</p>
+      <p class="lede" data-i18n="t.s2.lede">Build in any of your own worlds. You only need buildings: the roads come with the app.</p>
       <div class="mark">
         <figure class="photo"><img loading="lazy" src="assets/tutorial/mark-one.webp" width="1400" height="788" data-i18n-alt="t.alt1" alt="A small modern house with a gold block at its bottom front right corner, an emerald block beside the gold, and a diamond block at the top back left corner"></figure>
         <dl class="ores">
@@ -70,13 +70,13 @@
       <ol class="plain">
         <li data-i18n="t.tell.1">Save and close the world in Minecraft.</li>
         <li data-i18n="t.tell.2">On the <b>Extract</b> tab, press <b>Browse</b> and pick the world from the list.</li>
-        <li><span data-i18n="t.tell.3">Under each of the three areas, press <b>Choose on map</b> and drag over it:</span>
+        <li><span data-i18n="t.tell.3">Under <b>House area</b>, <b>Landmark area</b> or both, press <b>Choose on map</b> and drag over your buildings. Each drag adds an area:</span>
           <ul>
-            <li data-i18n="t.road"><b>Road area:</b> the road pieces.</li>
             <li data-i18n="t.house"><b>House area:</b> ordinary buildings. The city repeats these.</li>
             <li data-i18n="t.landmark"><b>Landmark area:</b> special buildings. Each appears at most once in a city.</li>
           </ul>
         </li>
+        <li data-i18n="t.tell.roads">Pick the roads: <b>Modern</b> or <b>Medieval</b>.</li>
         <li data-i18n="t.tell.4">Press <b>Extract</b> and look for your building among the pieces.</li>
       </ol>
     </div>
@@ -96,8 +96,8 @@
     </div>
 
     <div id="roads" class="part">
-      <h2>4. <span data-i18n="t.s4">Build the roads</span></h2>
-      <p class="lede" data-i18n="t.s4.lede">Your world needs every piece from <code>01</code> to <code>14</code>, and the ground, <code>18</code>.</p>
+      <h2>4. <span data-i18n="t.s4">Use your own roads (advanced)</span></h2>
+      <p class="lede" data-i18n="t.s4.lede">The roads that come with the app are enough, so you can skip this step. To use your own, your world needs every piece from <code>01</code> to <code>14</code>, and the ground, <code>18</code>.</p>
       <p data-i18n="t.s4.p">Each piece is marked like a building, with a sign on the emerald that names it. The app reads the first two digits of the name:</p>
       <table class="names">
         <thead><tr><th scope="col" data-i18n="t.th1">Sign starts with</th><th scope="col" data-i18n="t.th2">Piece</th><th scope="col" data-i18n="t.th3">Size in blocks</th></tr></thead>
@@ -109,6 +109,7 @@
           <tr><td data-i18n="t.r5n">Any other number, with <code>fill</code> in the name</td><td data-i18n="t.r5">Trees and other things for empty lots</td><td>9 × 9</td></tr>
         </tbody>
       </table>
+      <p class="after" data-i18n="t.s4.own">Then, on the <b>Extract</b> tab, choose <b>My own…</b> for the roads, and drag over your pieces on the map.</p>
     </div>
   </section>
 

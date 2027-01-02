@@ -24,7 +24,7 @@ In [软件资源 / 实用软件](https://www.minebbs.com/resources/categories/14
 | Tag line                   | 读取存档里标记好的建筑，沿街道排成一座城市                                                                 |
 | 积分出售资源, 启用售出副本份数           | Off: it's free                                                                        |
 | Type                       | External download URL: https://github.com/chengmarc/minecraft-citygen/releases/latest |
-| Version number             | 2.2.0                                                                                 |
+| Version number             | 2.3.0                                                                                 |
 | 版权类型                       | 原创                                                                                    |
 | 版权链接                       | https://github.com/chengmarc/minecraft-citygen                                        |
 | 语言支持                       | 简体中文、English、Español、日本語、Deutsch、Français、Português、Русский                           |
@@ -63,26 +63,26 @@ The same words as [苦力怕论坛's post](zh-klpbbs.md#post), in XenForo's BBCo
 
 [HEADING=2]生成城市[/HEADING]
 
-标记完在软件里打开存档，在地图上框选道路、房屋和地标的区域，点“提取”，就能看到城市的平面图。点“预览”会换一张。城市大小从 360 × 360 到 1080 × 1080 格，路网密度、街道间距、弯道、丁字路口、地标间距和房屋种类也都能调。
+标记完在软件里打开存档，在地图上框选房屋和地标的区域，道路用自带的现代或中世纪款就行，点“提取”，就能看到城市的平面图。点“预览”会换一张。城市大小从 360 × 360 到 1080 × 1080 格，路网密度、街道间距、弯道、丁字路口、地标间距和房屋种类也都能调。
 
 [CENTER][IMG]https://citygen.chengmarc.com/embedded/posts/app-zh.jpg[/IMG][/CENTER]
 
-选好以后点“建造”，会得到一个存档、一个 .schem 文件和一张全城的图。存档复制到 saves 文件夹里就能打开，需要 Java 版 26.1.2 以上。想放进别的存档，可以用 WorldEdit 粘贴 .schem。
+选好以后点“建造”，会得到一个存档、一个 .schem 文件和一张全城的图。存档复制到 saves 文件夹里就能打开，需要 Java 版 26.1 以上。想放进别的存档，可以用 WorldEdit 粘贴 .schem。
 
 [HEADING=2]使用要求[/HEADING]
 
 想用自己的建筑，动手标记之前先看这几点：
 [LIST]
 [*]建筑要正面朝南，不然会背对街道
-[*]除了建筑，还要标记 15 种道路模块。示例存档里有全套，[URL=https://citygen.chengmarc.com/zh-CN/tutorial/]教程[/URL]里也有清单
 [*]存档要用 1.18 以上的版本保存过
+[*]道路不用自己做。想用自己的也可以，要标记 15 种道路模块，[URL=https://citygen.chengmarc.com/zh-CN/tutorial/]教程[/URL]里有清单
 [/LIST]
 
 [TABLE]
 [TR][TD][B]类型[/B][/TD][TD]原创，免费，开源（Apache 2.0）[/TD][/TR]
-[TR][TD][B]当前版本[/B][/TD][TD]2.2.0[/TD][/TR]
+[TR][TD][B]当前版本[/B][/TD][TD]2.3.0[/TD][/TR]
 [TR][TD][B]运行环境[/B][/TD][TD]Windows 10 / 11，64 位[/TD][/TR]
-[TR][TD][B]游戏版本[/B][/TD][TD]打开城市存档需要 Java 版 26.1.2 以上[/TD][/TR]
+[TR][TD][B]游戏版本[/B][/TD][TD]打开城市存档需要 Java 版 26.1 以上[/TD][/TR]
 [TR][TD][B]界面语言[/B][/TD][TD]简体中文等 8 种[/TD][/TR]
 [/TABLE]
 

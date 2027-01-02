@@ -75,7 +75,7 @@ async function build(seed) {
 }
 
 const newSeed = () => Math.floor(Math.random() * 2147483648);
-let seed = 1068557444;
+let seed = 7001;   // the recorded modern city (promo/generator/shared/scenes.json)
 $("dock").addEventListener("submit", e => { e.preventDefault(); build(seed = newSeed()); });
 for (const id of ["set", "size", "density"]) $(id).addEventListener("change", () => build(seed));
 if (matchMedia("(max-width: 1000px)").matches) $("size").value = 60;   // bigger buildings on a small screen

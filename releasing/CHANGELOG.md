@@ -48,6 +48,9 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the tutorial doesn't offer the sample world as a download: it says to build in a world of your own, and which road pieces
   it needs
 - the website's city planner doesn't show its seed
+- the tutorial only asks for buildings, with your own roads as a last, advanced step
+- the website's buildings, the recorded modern city and every picture made from them are from the new sample world.
+  `modern-city.png` is the recorded city's render, was another one
 
 ### Removed
 

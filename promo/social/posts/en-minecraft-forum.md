@@ -14,6 +14,14 @@ Blocks automated reading: ask the user what a page says.
 [url=https://citygen.chengmarc.com/][img]https://citygen.chengmarc.com/embedded/signatures/signature-en.png[/img][/url]
 ```
 
+## Reply in Tools for 2.3.0
+
+```text
+2.3.0 is out. The roads come with it now, modern or medieval, so you only have to mark your buildings. Before, you needed 15 road pieces in your world before you could use even one build of your own. You can still use your own roads if you have them.
+
+You can also pick several areas on the map, and houses or landmarks alone are enough. I tidied up the sample world too, so the same seed gives a different city than before. Cities open in Java 26.1 or newer.
+```
+
 ## Post in Tools
 
 ```text
@@ -35,7 +43,7 @@ It comes with a modern set and a medieval set, both built by me, so you can make
 
 [size=20px][b]Marking your own builds[/b][/size]
 
-For your own builds, you put a gold block and a diamond block on opposite corners, and an emerald block at street level. Then you open the world in the program and drag over where your roads, houses and landmarks are.
+For your own builds, you put a gold block and a diamond block on opposite corners, and an emerald block at street level. Then you open the world in the program and drag over where your houses and landmarks are. The roads come with it, modern or medieval.
 
 [img]https://citygen.chengmarc.com/embedded/posts/how-en.jpg[/img]
 
@@ -47,9 +55,9 @@ It shows the plan first, and you can press Preview for another until there's one
 
 [size=20px][b]Requirements[/b][/size]
 
-Two things to know before you mark everything: builds have to face south, and you need road pieces too, 15 of them. The sample world has a full set, and the [url=https://citygen.chengmarc.com/tutorial/]tutorial[/url] lists them all.
+One thing to know before you mark everything: builds have to face south. You can use your own roads too, but that takes 15 pieces. The [url=https://citygen.chengmarc.com/tutorial/]tutorial[/url] lists them all.
 
-It's free and runs on Windows 10 and 11. The cities open in Java 26.1.2 or newer.
+It's free and runs on Windows 10 and 11. The cities open in Java 26.1 or newer.
 
 [size=20px][b]Download[/b][/size]
 
@@ -71,7 +79,7 @@ I had a lot of builds scattered around a superflat world and wanted to organize 
 
 [img]https://citygen.chengmarc.com/embedded/posts/street.jpg[/img]
 
-The city comes out as a normal Java world, for 26.1.2 or newer, and as a .schem you can paste with WorldEdit.
+The city comes out as a normal Java world, for 26.1 or newer, and as a .schem you can paste with WorldEdit.
 
 [size=20px][b]Screenshots, download and questions[/b][/size]
 

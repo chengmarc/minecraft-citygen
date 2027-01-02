@@ -4,14 +4,14 @@ const CAPTIONS = {
   "en": {
     "tagline": "Modular City Generator",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Works offline",
       "Modern & medieval sets"
     ],
     "shots": {
       "promo": {
         "title": "A whole city from <span class=\"brand\">the buildings you make.</span>",
-        "text": "Mark up a few roads and buildings in your MC world, and get back streets, houses and landmarks, ready to play."
+        "text": "Mark up a few buildings in your MC world, and get back streets, houses and landmarks, ready to play."
       },
       "styles": {
         "title": "Any style<br><span class=\"brand\">you build.</span>",
@@ -30,14 +30,14 @@ const CAPTIONS = {
   "es": {
     "tagline": "Generador modular de ciudades",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Funciona sin conexión",
       "Sets modernos y medievales"
     ],
     "shots": {
       "promo": {
         "title": "Una ciudad entera con <span class=\"brand\">tus edificios.</span>",
-        "text": "Marca unas pocas vías y edificios en tu mundo de MC y recibe calles, casas y monumentos, listos para jugar."
+        "text": "Marca unos pocos edificios en tu mundo de MC y recibe calles, casas y monumentos, listos para jugar."
       },
       "styles": {
         "title": "Cualquier estilo<br><span class=\"brand\">que construyas.</span>",
@@ -56,14 +56,14 @@ const CAPTIONS = {
   "fr": {
     "tagline": "Générateur modulaire de villes",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Fonctionne hors ligne",
       "Sets modernes et médiévaux"
     ],
     "shots": {
       "promo": {
         "title": "Toute une ville à partir de <span class=\"brand\">vos bâtiments.</span>",
-        "text": "Marquez quelques routes et bâtiments dans votre monde MC, et obtenez des rues, des maisons et des monuments, prêts à jouer."
+        "text": "Marquez quelques bâtiments dans votre monde MC, et obtenez des rues, des maisons et des monuments, prêts à jouer."
       },
       "styles": {
         "title": "Le style<br><span class=\"brand\">que vous bâtissez.</span>",
@@ -82,14 +82,14 @@ const CAPTIONS = {
   "pt": {
     "tagline": "Gerador modular de cidades",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Funciona offline",
       "Sets modernos e medievais"
     ],
     "shots": {
       "promo": {
         "title": "Uma cidade inteira com <span class=\"brand\">suas construções.</span>",
-        "text": "Marque algumas ruas e construções no seu mundo de MC e receba ruas, casas e marcos, prontos para jogar."
+        "text": "Marque algumas construções no seu mundo de MC e receba ruas, casas e marcos, prontos para jogar."
       },
       "styles": {
         "title": "Qualquer estilo<br><span class=\"brand\">que você construir.</span>",
@@ -108,14 +108,14 @@ const CAPTIONS = {
   "de": {
     "tagline": "Modularer Stadtgenerator",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Funktioniert offline",
       "Moderne & mittelalterliche Sets"
     ],
     "shots": {
       "promo": {
         "title": "Eine ganze Stadt aus <span class=\"brand\">deinen Gebäuden.</span>",
-        "text": "Markiere ein paar Straßen und Gebäude in deiner MC-Welt und erhalte Straßen, Häuser und Wahrzeichen, fertig zum Spielen."
+        "text": "Markiere ein paar Gebäude in deiner MC-Welt und erhalte Straßen, Häuser und Wahrzeichen, fertig zum Spielen."
       },
       "styles": {
         "title": "Jeder Stil,<br><span class=\"brand\">den du baust.</span>",
@@ -134,14 +134,14 @@ const CAPTIONS = {
   "ru": {
     "tagline": "Генератор городов из ваших построек",
     "facts": [
-      "Java Edition 26.1.2+",
+      "Java Edition 26.1+",
       "Работает без интернета",
       "Современный и средневековый наборы"
     ],
     "shots": {
       "promo": {
         "title": "Несколько зданий,<br><span class=\"brand\">целый город.</span>",
-        "text": "Отметьте в своём мире дороги и постройки, а улицы, дома и знаковые здания программа расставит сама."
+        "text": "Отметьте в своём мире несколько построек, а улицы, дома и знаковые здания программа расставит сама."
       },
       "styles": {
         "title": "Город в стиле<br><span class=\"brand\">ваших построек.</span>",
@@ -160,14 +160,14 @@ const CAPTIONS = {
   "zh": {
     "tagline": "模块化城市生成器",
     "facts": [
-      "Java 版 26.1.2+",
+      "Java 版 26.1+",
       "支持离线使用",
       "内置现代与中世纪素材包"
     ],
     "shots": {
       "promo": {
         "title": "几栋自建建筑，<br><span class=\"brand\">生成一整座城市。</span>",
-        "text": "在存档里标记好道路和建筑，街道、房屋、地标一次生成，建好就能玩。"
+        "text": "在存档里标记好几栋建筑，街道、房屋、地标一次生成，建好就能玩。"
       },
       "styles": {
         "title": "城市风格，<br><span class=\"brand\">由你的建筑决定。</span>",
@@ -186,14 +186,14 @@ const CAPTIONS = {
   "ja": {
     "tagline": "街を自動で作るアプリ",
     "facts": [
-      "Java版 26.1.2+",
+      "Java版 26.1+",
       "オフライン対応",
       "現代・中世セット付き"
     ],
     "shots": {
       "promo": {
         "title": "数軒の建物から、<br><span class=\"brand\">街がまるごと。</span>",
-        "text": "道路と建物に印を付けるだけ。通りも住宅もランドマークも、アプリが並べてくれます。"
+        "text": "建物に印を付けるだけ。通りも住宅もランドマークも、アプリが並べてくれます。"
       },
       "styles": {
         "title": "建てたものが、<br><span class=\"brand\">街の個性に。</span>",
