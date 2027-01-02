@@ -43,7 +43,7 @@ Everything that presents the app outside it:
 - **`social/`:** our pages and posts, how to write and post them, and in `posts/`, each site's account and text.
   `content.md` has our maps and videos, which people enjoy without the app: they aren't adverts, so don't write them as such.
 - **`listing/`:** the Store listing.
-- **`generator/`:** draws the images, with a folder for each place that has more than one. `shared/cities/` has the recorded cities,
+- **`generator/`:** draws the images, with a folder for each place that has more than one. `shared/` has the recorded cities,
   which the adverts and the website's buildings are made from.
 
 `promo/listing/PRIVACY.md` stays where it is, as the Store listing links to it.

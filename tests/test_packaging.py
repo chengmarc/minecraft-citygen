@@ -73,7 +73,7 @@ def test_msix_manifest_renders_to_valid_xml_with_the_store_identity(monkeypatch)
 PROMO = Path(__file__).resolve().parents[1] / "promo"
 GENERATOR = PROMO / "generator"
 LISTING = PROMO / "listing"
-CITIES = PROMO / "generator" / "shared" / "cities"
+SHARED = PROMO / "generator" / "shared"
 
 
 def load_render_script():
@@ -200,7 +200,7 @@ def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
         from site_buildings import SETS
     finally:
         sys.path[:] = before
-    recorded = json.loads((CITIES / "scenes.json").read_text(encoding="utf-8"))
+    recorded = json.loads((SHARED / "scenes.json").read_text(encoding="utf-8"))
 
     assert tuple(SHOTS) == load_render_script().SHOTS
     assert {name for name, *_rest in SHOTS.values()} | set(SETS.values()) == set(recorded)
@@ -209,7 +209,7 @@ def test_every_recorded_scene_is_in_a_screenshot_or_on_the_landing_page():
 def load_replay():
     import sys
 
-    sys.path.insert(0, str(CITIES))
+    sys.path.insert(0, str(SHARED))
     try:
         import replay_scenes
     finally:
@@ -272,7 +272,7 @@ def test_the_site_has_every_english_screenshot_and_the_first_is_the_readmes_and_
 
 
 def load_recorder():
-    spec = importlib.util.spec_from_file_location("record_scene", CITIES / "record_scene.py")
+    spec = importlib.util.spec_from_file_location("record_scene", SHARED / "record_scene.py")
     module = importlib.util.module_from_spec(spec)
     assert spec.loader is not None
     spec.loader.exec_module(module)

@@ -34,7 +34,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 - cities open in MC 26.1 and later, was 26.1.2: the sample world is a 26.1 world, and 26.1 is the oldest version an
   output is stamped with. 26.1 and 26.1.1 are among the versions
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
-- `promo/generator/` has a folder for each place the images go, and `shared/cities/`, the recorded cities. Our maps and videos are
+- `promo/generator/` has a folder for each place the images go, and `shared/` has the recorded cities too. Our maps and videos are
   listed in `promo/social/content.md`
 - `promo/out/` has `store/`, with the social preview and the portfolio tile beside it. The posts' pictures and the signatures are
   drawn straight into `src/site/embedded/`

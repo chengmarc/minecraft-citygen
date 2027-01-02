@@ -5,7 +5,7 @@ the screenshots only need the pictures. Like the app's launch, this clears appda
 saved settings, so it refuses to run with the app open.
 
 promo/generator/render.py runs this for any city whose pictures are missing. Run it yourself after changing the pipeline or a city:
-python promo/generator/shared/cities/replay_scenes.py [name ...]
+python promo/generator/shared/replay_scenes.py [name ...]
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import time
 from ctypes import wintypes
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "src"))
 
 from citygen import step1_extract, step2_build   # noqa: E402
 from citygen.core.city_scene import pack, piece_pictures, plan_scene   # noqa: E402
@@ -31,9 +31,9 @@ from citygen.sample_world import DEFAULT_ROADS, DEFAULT_STYLE, SAMPLE_STYLES   #
 from citygen.settings import Area   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
 
-CITIES = Path(__file__).resolve().parent
-SCENES = CITIES / "scenes.json"
-PICTURES = CITIES.parents[3] / "build" / "scenes"
+SHARED = Path(__file__).resolve().parent
+SCENES = SHARED / "scenes.json"
+PICTURES = SHARED.parents[2] / "build" / "scenes"
 
 
 def _window_program(hwnd):
