@@ -83,8 +83,6 @@ In this order.
    approval.
 3. **2.3.0, in progress: roads that come with the app.** The app's part is done: Extract uses the sample world's modern or
    medieval roads, or one's own. The sample world is laid out by style, in four. Left:
-   - a choice of the four styles in the app, which the user wants. Until then a fresh install extracts the two modern
-     ones, without the stadium and the cranes, as they stand apart;
    - the sample world's buildings changed, so the same seed makes another city: once it's final, redo the recorded
      cities, the website's buildings (`packaging/site_buildings.py`) and the pictures made from them;
    - the tutorial: only buildings, with roads last, as an advanced step. Every push to main updates the website, so it

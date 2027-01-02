@@ -9,10 +9,11 @@ import pytest
 from PIL import Image
 
 from citygen import step1_extract, step2_build
+from citygen.core.markers import detect_marker_assets
 from citygen.core.road_pieces import load_road_pieces
 from citygen.errors import RunFailure
 from citygen.paths import DEFAULT_WORLD
-from citygen.settings import ALGO, Area, ROAD_SETS
+from citygen.settings import ALGO, Area, BUILD_MARKER_Y_RANGE, MODERN_EXTRAS, ROAD_SETS, SAMPLE_STYLES
 from citygen.tools import contact_sheet
 from citygen.tools.world_reader import World
 
@@ -153,6 +154,34 @@ def test_contact_sheet_saves_each_piece_then_the_sheet_and_names_each_once_its_p
 
     assert named == ["a", "b"]
     assert (tmp_path / "_contact_sheet.png").exists()
+
+
+def test_each_style_of_the_sample_world_has_its_own_buildings():
+    world = World(DEFAULT_WORLD)
+    found = {
+        name: tuple(len(detect_marker_assets(world, Area.between(*areas[kind]), BUILD_MARKER_Y_RANGE, lambda *_: None))
+                    for kind in ("house", "landmark"))
+        for name, areas in SAMPLE_STYLES.items()
+    }
+    assert found == {
+        "thatched_village": (9, 3), "red_roof_town": (6, 1), "brick_old_town": (11, 10), "new_city": (10, 11),
+        "medieval": (15, 4), "modern": (21, 21),
+    }
+
+
+def test_the_stadium_and_the_cranes_come_with_the_sample_worlds_modern_landmarks():
+    extras = Area.between(*MODERN_EXTRAS)
+    modern, brick = (Area.between(*SAMPLE_STYLES[name]["landmark"]) for name in ("modern", "brick_old_town"))
+    assert step1_extract._parts(DEFAULT_WORLD, modern) == [modern, extras]
+    assert step1_extract._parts(DEFAULT_WORLD, brick) == [brick]
+    assert step1_extract._parts("mine", modern) == [modern]
+    assert step1_extract._parts(DEFAULT_WORLD, None) == []
+
+    steps = []
+    found = step1_extract._find_assets(World(DEFAULT_WORLD), [modern, extras], "landmark", lambda *step: steps.append(step))
+    total = len(modern.chunks()) + len(extras.chunks())
+    assert len(found) == 21 + 3
+    assert steps[-1] == ("scan_landmarks", total, total) and steps == sorted(steps)
 
 
 def test_a_contact_sheet_leaves_as_few_gaps_as_it_can():

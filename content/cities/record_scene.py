@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from citygen.gui.form import form_values   # noqa: E402
 from citygen.paths import DEFAULT_WORLD, SETTINGS   # noqa: E402
-from citygen.settings import ROAD_SETS, SAMPLE_AREAS   # noqa: E402
+from citygen.settings import ROAD_SETS, SAMPLE_AREAS, SAMPLE_STYLES   # noqa: E402
 
 SCENES = Path(__file__).with_name("scenes.json")
 
@@ -52,10 +52,14 @@ def scene_of(config):
     elif roads != next(iter(ROAD_SETS)):
         scene["roads"] = roads
 
-    for key, (start, end) in SAMPLE_AREAS.items():
-        area = extraction.get(key, {"start": list(start), "end": list(end)})
-        if (area["start"], area["end"]) != (list(start), list(end)):
-            areas[key] = area
+    chosen = {key: extraction.get(key, {"start": list(start), "end": list(end)}) for key, (start, end) in SAMPLE_AREAS.items()}
+    style = next((name for name, sample in SAMPLE_STYLES.items()
+                  if all(chosen[key] == {"start": list(start), "end": list(end)} for key, (start, end) in sample.items())), None)
+    if style is None:
+        areas.update({key: area for key, area in chosen.items()
+                      if (area["start"], area["end"]) != tuple(map(list, SAMPLE_AREAS[key]))})
+    elif style != "modern":   # a fresh install's
+        scene["style"] = style
     if areas:
         scene["areas"] = areas
     return scene

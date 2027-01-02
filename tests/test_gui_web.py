@@ -110,7 +110,7 @@ class ExtractTests(_ApiTestCase):
         save, areas = calls[0]
         self.assertEqual(save, extract_module.default_extraction()["world_path"])
         self.assertEqual(areas, {
-            "road": "modern", "house": Area(-272, -17, -448, -177), "landmark": Area(16, 351, -448, -177),
+            "road": "modern", "house": Area(-272, -17, -448, -177), "landmark": Area(16, 335, -448, -177),
         })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):

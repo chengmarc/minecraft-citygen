@@ -8,32 +8,7 @@
       "FINE": "40"
     },
     "roads": "medieval",
-    "areas": {
-      "house": {
-        "start": [
-          -128,
-          64,
-          -160
-        ],
-        "end": [
-          -17,
-          65,
-          -17
-        ]
-      },
-      "landmark": {
-        "start": [
-          16,
-          64,
-          -160
-        ],
-        "end": [
-          207,
-          65,
-          -17
-        ]
-      }
-    }
+    "style": "medieval"
   },
   "town": {
     "seed": "2758",
@@ -41,31 +16,6 @@
       "FINE": "60"
     },
     "roads": "medieval",
-    "areas": {
-      "house": {
-        "start": [
-          -128,
-          64,
-          -160
-        ],
-        "end": [
-          -17,
-          65,
-          -17
-        ]
-      },
-      "landmark": {
-        "start": [
-          16,
-          64,
-          -160
-        ],
-        "end": [
-          207,
-          65,
-          -17
-        ]
-      }
-    }
+    "style": "medieval"
   }
 }

@@ -289,6 +289,19 @@ def test_a_city_records_only_what_differs_from_a_fresh_install():
     }
 
 
+def test_a_city_records_its_style_by_name_and_is_replayed_from_its_areas():
+    from citygen.settings import Area, SAMPLE_STYLES
+
+    config = fresh_config()
+    config["extraction"].update({key: {"start": list(start), "end": list(end)}
+                                 for key, (start, end) in SAMPLE_STYLES["new_city"].items()})
+    scene = load_recorder().scene_of(config)
+    assert scene == {"seed": "7", "style": "new_city"}
+    assert load_replay().areas(scene) == {
+        "road": "modern", **{key: Area.between(*corners) for key, corners in SAMPLE_STYLES["new_city"].items()},
+    }
+
+
 def test_a_city_records_its_roads():
     config = fresh_config()
     config["extraction"]["roads"] = "medieval"

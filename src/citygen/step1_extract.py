@@ -15,7 +15,7 @@ from citygen.errors import RunFailure
 from citygen.paths import (
     BUILD_CATALOG, BUILDS_RENDERS, BUILDS_SCHEM, CONTACT_SHEETS, DEFAULT_WORLD, ROADS_RENDERS, ROADS_SCHEM,
 )
-from citygen.settings import Area, BUILD_MARKER_Y_RANGE, ROAD_SETS
+from citygen.settings import Area, BUILD_MARKER_Y_RANGE, MODERN_EXTRAS, ROAD_SETS, SAMPLE_STYLES
 from citygen.tools.contact_sheet import render_contact_sheet
 from citygen.tools.render_isometric import PIECE_SCALE, render_cells_visible_iso, render_schem_visible_iso
 from citygen.tools.catalog import assemble, new_entry, piece_path, STACK_PARTS, WHOLE, write_catalog
@@ -31,7 +31,7 @@ def run(save, areas, progress):
     each a :class:`citygen.settings.Area`), and render each set with its contact sheet.
 
     ``areas["road"]`` can name one of ``ROAD_SETS`` instead, whose pieces are in the bundled world. The houses or the
-    landmarks can be None, for a city without them.
+    landmarks can be None, for a city without them. The bundled world's modern landmarks bring ``MODERN_EXTRAS``.
 
     Every output is stamped with the source world's version (see ``source_data_version``). One kind of piece is done
     after another: ``progress(step, completed, total[, detail])`` reports ``scan_roads``, ``road_pieces``,
@@ -54,7 +54,7 @@ def run(save, areas, progress):
     world, catalog = World(save), {}
     for kind in _BUILD_TYPES:
         render_contact_sheet(
-            extract_builds(world, areas[kind], kind, catalog, data_version, progress),
+            extract_builds(world, _parts(save, areas[kind]), kind, catalog, data_version, progress),
             lambda key: (key, render_cells_visible_iso(assemble(BUILDS_SCHEM, key, 1, catalog).cells, PIECE_SCALE)),
             BUILDS_RENDERS, CONTACT_SHEETS[f"{kind}s"], partial(progress, f"{kind}_sheet"),
         )
@@ -77,18 +77,32 @@ def clear_schems(directory):
         path.unlink()
 
 
-def _find_assets(world, area, kind, progress):
-    """The marked assets in ``area``, reported as the step ``scan_<kind>s``."""
-    report = partial(progress, f"scan_{kind}s")
-    report(0, len(area.chunks()))
-    return detect_marker_assets(world, area, BUILD_MARKER_Y_RANGE, report)
+def _parts(save, area):
+    """The areas of the ``save`` world that the chosen ``area``, or None, stands for."""
+    if area is None:
+        return []
+    modern = area == Area.between(*SAMPLE_STYLES["modern"]["landmark"]) and Path(save).resolve() == Path(DEFAULT_WORLD).resolve()
+    return [area, Area.between(*MODERN_EXTRAS)] if modern else [area]
+
+
+def _find_assets(world, areas, kind, progress):
+    """The marked assets in each of the ``areas``, reported as the step ``scan_<kind>s``."""
+    chunks = [len(area.chunks()) for area in areas]
+    assets = []
+    for index, area in enumerate(areas):
+        def report(done, _total, before=sum(chunks[:index])):
+            progress(f"scan_{kind}s", before + done, sum(chunks))
+
+        report(0, None)
+        assets += detect_marker_assets(world, area, BUILD_MARKER_Y_RANGE, report)
+    return assets
 
 
 def extract_roads(world, area, data_version, progress):
     """Each marked road piece and fill prop, as ``<the name on its sign>.schem``; raises if a piece that every city needs
     isn't there."""
     clear_schems(ROADS_SCHEM)
-    assets = _find_assets(world, area, "road", progress)
+    assets = _find_assets(world, [area], "road", progress)
     extracted = []
     for index, asset in enumerate(assets):
         progress("road_pieces", index, len(assets))   # before its (slow) extraction
@@ -112,10 +126,10 @@ def extract_roads(world, area, data_version, progress):
         raise RunFailure("missing_road_pieces", f"The road area is missing these road pieces: {missing}.", missing)
 
 
-def extract_builds(world, area, kind, catalog, data_version, progress):
-    """Each marked building in ``area``, if there's one, as its pieces' ``.schem`` files, added to ``catalog``
+def extract_builds(world, areas, kind, catalog, data_version, progress):
+    """Each marked building in the ``areas`` as its pieces' ``.schem`` files, added to ``catalog``
     under the next numbers, which it returns. ``kind`` is one of ``_BUILD_TYPES``."""
-    assets = _find_assets(world, area, kind, progress) if area else []
+    assets = _find_assets(world, areas, kind, progress)
     keys = [f"{len(catalog) + number:03d}" for number in range(1, len(assets) + 1)]
     for index, (key, asset) in enumerate(zip(keys, assets)):
         progress(f"{kind}_pieces", index, len(assets))   # before its (slow) extraction

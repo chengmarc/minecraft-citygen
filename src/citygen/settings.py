@@ -72,12 +72,24 @@ ROAD_SETS = {
     "medieval": ((-144, 65, 16), (-81, 75, 127)),
 }
 
-# The bundled world's own areas: what a fresh install extracts, its two modern styles. North to south, the styles are at
-# z -446 to -327 (new city), -301 to -180 (brick old town), -154 to -97 (red-roof town) and -71 to -17 (thatched village),
-# the houses west of x 0 and the landmarks east. The stadium and the cranes are south of them, beside the roads.
-SAMPLE_AREAS = {
-    "house": ((-272, 64, -448), (-17, 65, -177)),
-    "landmark": ((16, 64, -448), (351, 65, -177)),
+# The bundled world's buildings are in four styles, each a band of it, the houses west of x 0 and the landmarks east. The
+# app doesn't offer them: the recorded cities (content/cities/scenes.json) name them.
+SAMPLE_STYLES = {
+    "thatched_village": {"house": ((-128, 64, -80), (-17, 65, -17)), "landmark": ((16, 64, -80), (207, 65, -17))},
+    "red_roof_town": {"house": ((-96, 64, -160), (-17, 65, -97)), "landmark": ((16, 64, -160), (127, 65, -97))},
+    "brick_old_town": {"house": ((-272, 64, -304), (-17, 65, -177)), "landmark": ((16, 64, -304), (303, 65, -177))},
+    "new_city": {"house": ((-208, 64, -448), (-17, 65, -321)), "landmark": ((16, 64, -448), (335, 65, -321))},
 }
+# The two looks a city has, as its roads do: each is two of the styles, side by side.
+SAMPLE_STYLES |= {
+    "medieval": {"house": ((-128, 64, -160), (-17, 65, -17)), "landmark": ((16, 64, -160), (207, 65, -17))},
+    "modern": {"house": ((-272, 64, -448), (-17, 65, -177)), "landmark": ((16, 64, -448), (335, 65, -177))},
+}
+
+# What a fresh install extracts.
+SAMPLE_AREAS = SAMPLE_STYLES["modern"]
+
+# The stadium and the two cranes, beside the roads and away from every style: they come with the modern landmarks.
+MODERN_EXTRAS = ((16, 64, 16), (207, 65, 127))
 
 BUILD_MARKER_Y_RANGE = (60, 230)
