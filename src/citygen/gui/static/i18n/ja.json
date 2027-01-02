@@ -43,8 +43,8 @@
       "browse": "参照",
       "source": "ワールドのバージョン",
       "sourceTip": "選択中のワールドの MC バージョンです。",
-      "target": "貼り付け先",
-      "targetTip": "貼り付ける予定の MC バージョンの確認用です。出力ファイルには元のワールドのバージョンが記録されます。",
+      "opensIn": "対応バージョン",
+      "opensInTip": "街のワールドと schem ファイルを開ける MC バージョンです。",
       "run": "取り込み"
     },
     "areas": {
@@ -128,7 +128,7 @@
   "mapDrawing": "ワールドを上空から描いています。描画中でも移動やズーム、範囲の選択ができます。",
   "selection": "選択中：x {x0}～{x1}、z {z0}～{z1}（{chunksX} × {chunksZ} チャンク）",
   "selections": "{count} か所の範囲を選択中",
-  "autoVersion": "自動",
+  "andLater": "{version} 以降",
   "segments": {
     "extract": {
       "roads": "道路",

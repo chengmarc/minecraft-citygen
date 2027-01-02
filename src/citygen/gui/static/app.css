@@ -247,7 +247,9 @@ input[readonly] { background: var(--surface-panel); border-color: var(--border);
 input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-shadow: none; }
 .world-field { flex: 0 1 200px; }
 .world-field input { width: 100%; text-overflow: ellipsis; }
-#source-version, #target-version { width: 120px; font-variant-numeric: tabular-nums; }
+#source-version, #opens-in { font-variant-numeric: tabular-nums; }
+#source-version { width: 120px; }
+#opens-in { width: 150px; }
 
 /* --- Buttons: the big ones all grass, one style; the smaller ones secondary, in the window's own colours. */
 .btn {

@@ -107,7 +107,6 @@ async function start() {
   }
 
   // --- Extract
-  const targetVersion = $("#target-version");
   const regionMap = new RegionMap($("#region-dialog"), api);
   const roads = $("#roads");
   let chosenRoads = null;   // the roads in use, whatever the list shows while the map's open
@@ -118,10 +117,7 @@ async function start() {
     $("#world-name").value = extraction.sampleWorld ? TEXT.page.worlds.sample : extraction.worldName;
     $("#world-name").title = extraction.worldPath;
     $("#source-version").value = extraction.sourceVersion;
-    targetVersion.replaceChildren(
-      ...extraction.versions.map((value) => new Option(value === "auto" ? TEXT.autoVersion : value, value)),
-    );
-    targetVersion.value = extraction.targetVersion;
+    $("#opens-in").value = fill(TEXT.andLater, { version: extraction.opensIn });
     for (const [key, card] of Object.entries(areas)) {
       const selected = extraction.areas[key];
       card.classList.toggle("selected", selected);
@@ -140,7 +136,6 @@ async function start() {
     $("#roads-state").textContent = chosenRoads === "own" ? TEXT.areaSelected : TEXT.page.roads.included;
     setGates(gates);
   }
-  targetVersion.addEventListener("change", async () => showExtraction(await api.set_target_version(targetVersion.value)));
 
   // Browse to a world, or back to the sample one.
   const worldList = new WorldList($("#worlds-dialog"), api, (answer) => {

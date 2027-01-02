@@ -43,8 +43,8 @@
       "browse": "Browse",
       "source": "Source version",
       "sourceTip": "The MC version of the world you selected.",
-      "target": "Target version",
-      "targetTip": "Lets you confirm which MC version you plan to paste into. MC CityGen still stamps the exported files to the source world's version.",
+      "opensIn": "Opens in",
+      "opensInTip": "The MC versions that open the city's world and its .schem file.",
       "run": "Extract"
     },
     "areas": {
@@ -128,7 +128,7 @@
   "mapDrawing": "Drawing your world from above. You can already pan, zoom, and choose your area.",
   "selection": "Selection: x {x0} to {x1}, z {z0} to {z1} ({chunksX} x {chunksZ} chunks)",
   "selections": "{count} areas selected",
-  "autoVersion": "Auto",
+  "andLater": "{version} and later",
   "segments": {
     "extract": {
       "roads": "Roads",

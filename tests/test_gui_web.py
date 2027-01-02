@@ -16,7 +16,7 @@ from unittest import mock
 
 from citygen import step1_extract, step2_build
 from citygen.errors import RunFailure
-from citygen.tools import render_topdown
+from citygen.tools import render_topdown, world_reader
 from citygen.gui import app as app_module
 from citygen.gui import build_tab as build_tab_module
 from citygen.gui import extract_tab as extract_module
@@ -323,6 +323,11 @@ class ExtractTests(_ApiTestCase):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
             self.api.choose_world(_make_world(folder, "A"))
             self.assertEqual(self.api.chosen_areas("landmark"), [])
+
+    def test_what_a_world_makes_opens_in_its_own_version_and_later_from_26_1_on(self):
+        for version, opens_in in ((4790, "26.1.2"), (3955, "26.1"), (None, "26.1")):
+            with self.subTest(version=version), mock.patch.object(world_reader, "detect_world_data_version", return_value=version):
+                self.assertEqual(self.api.bootstrap()["extraction"]["opensIn"], opens_in)
 
     def test_each_kind_can_have_several_areas_or_none(self):
         other = {"start": [64, 0, 64], "end": [79, 0, 79]}
@@ -743,7 +748,7 @@ class LanguageTests(_ApiTestCase):
     def test_the_translations_are_translated(self):
         english = dict(_strings(_language("en")))
         borrowed = {
-            "autoVersion", "form.options.GAP_MIXED.4", "page.ok",
+            "form.options.GAP_MIXED.4", "page.ok",
             "segments.build.schematic", "page.roads.modern",
         }
         for code in set(self.codes()) - {"en"}:

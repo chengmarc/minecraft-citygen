@@ -140,8 +140,8 @@ buildings only, `stack` (`[min, max]`).
 
 **Forward-only.** Block strings are copied straight from the source world, so every output is stamped with the source
 world's own `DataVersion`, clamped up to MC 26.1 (`HARD_FLOOR_DATA_VERSION`): a schematic can be upgraded into a newer
-world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab's target version
-only shows where the output can go; it changes nothing.
+world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab says which
+versions the output opens in.
 
 **Where the data goes.** `appdata/` has a folder for what each step makes, `extract/` and `build/`, and `worlds/`, the
 exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe in

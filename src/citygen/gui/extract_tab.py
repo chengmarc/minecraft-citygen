@@ -20,14 +20,11 @@ from citygen.paths import (
 from citygen.settings import Area, ROAD_SETS, SAMPLE_AREAS
 from citygen.tools.contact_sheet import sheet_grid
 from citygen.tools.world_reader import (
-    detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES, resolve_region_dir,
+    detect_world_data_version, has_region_files, release_name_for, resolve_region_dir, source_data_version,
 )
 
 
-# --- Settings: source world, areas, roads, and the version stamp
-
-# Sentinel meaning "no explicit paste target chosen" in the selector.
-_AUTO_VERSION = "auto"
+# --- Settings: source world, areas and roads
 
 # The roads are one of ROAD_SETS, or the user's own, from the source world's road area.
 _OWN_ROADS = "own"
@@ -44,27 +41,10 @@ def _saved_areas(corners):
 def default_extraction():
     return {
         "world_path": DEFAULT_WORLD,
-        "target_version": _AUTO_VERSION,
         "roads": _DEFAULT_ROADS,
         "road": [],
         **{key: _saved_areas(corners) for key, corners in SAMPLE_AREAS.items()},
     }
-
-
-def _version_selector_items(min_data_version):
-    """The paste-target dropdown's values, newest first after ``_AUTO_VERSION`` (which the page words).
-
-    Indicator only: it lists the MC versions the output can be pasted into
-    -- the source version and newer -- so the user can confirm the target. It
-    does not affect the stamp, which is always the source version (see
-    world_reader.source_data_version). When min_data_version is given, only versions at
-    or above it are listed.
-    """
-    return [_AUTO_VERSION] + [
-        name
-        for dv, name in sorted(RELEASE_NAMES.items(), reverse=True)
-        if min_data_version is None or dv >= min_data_version
-    ]
 
 
 # --- The tab
@@ -181,18 +161,13 @@ class ExtractTab:
         saved = self._saved()
         path = self.world_path()
         version = detect_world_data_version(path) if path else None
-        versions = _version_selector_items(version)
-        target = saved.get("target_version", _AUTO_VERSION)
-        if target not in versions:
-            target = _AUTO_VERSION
         return {
             "worldPath": path,
             "worldName": worlds.world_name(path),
             "sampleWorld": worlds.same_folder(path, DEFAULT_WORLD),   # which the page names
             "worldReady": self.world_ready(),
             "sourceVersion": release_name_for(version) if version is not None else "",
-            "versions": versions,
-            "targetVersion": target,
+            "opensIn": release_name_for(source_data_version(path)),   # the oldest version what's made from it opens in
             "areas": {key: bool(_corners(saved.get(key))) for key in _BUILDING_AREAS},   # whether each has any
             "roads": _roads(saved),
             "roadChoices": [*ROAD_SETS, _OWN_ROADS],
@@ -203,9 +178,6 @@ class ExtractTab:
         if not files.extracted_assets_ready():
             return None
         return {name: image(sheet) for name, sheet in CONTACT_SHEETS.items()}
-
-    def set_target_version(self, value):
-        self._save({**self._saved(), "target_version": value})
 
     def find_worlds(self, search):
         """Look for the user's worlds, answering with ``worlds`` events that name the ``search`` they belong to: some

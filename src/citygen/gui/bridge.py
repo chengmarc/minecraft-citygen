@@ -66,10 +66,6 @@ class Api:
 
     # Extract
 
-    def set_target_version(self, value):
-        self._extract.set_target_version(value)
-        return self._extraction()
-
     def find_worlds(self, search):
         self._extract.find_worlds(search)
 

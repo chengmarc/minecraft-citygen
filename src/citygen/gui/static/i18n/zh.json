@@ -43,8 +43,8 @@
       "browse": "浏览",
       "source": "存档版本",
       "sourceTip": "当前存档的 MC 版本。",
-      "target": "目标版本",
-      "targetTip": "用来确认你要粘贴到哪个 MC 版本。导出文件仍会标记为存档本身的版本。",
+      "opensIn": "可用版本",
+      "opensInTip": "能打开城市存档和 schem 文件的 MC 版本。",
       "run": "提取"
     },
     "areas": {
@@ -128,7 +128,7 @@
   "mapDrawing": "正在绘制俯视地图，现在就可以拖动、缩放和框选区域。",
   "selection": "已选：x {x0} ~ {x1}，z {z0} ~ {z1}（{chunksX} × {chunksZ} 区块）",
   "selections": "已选 {count} 个区域",
-  "autoVersion": "自动",
+  "andLater": "{version} 及以上",
   "segments": {
     "extract": {
       "roads": "道路",
