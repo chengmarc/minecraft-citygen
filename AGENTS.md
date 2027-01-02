@@ -94,10 +94,9 @@ In this order.
    user's decision. Take out each step once it's done.
 
    The user:
-   - VirusTotal: scan the installer. Its link is already in the 苦力怕论坛, MineBBS and Minecraft.fr texts, and works once it's scanned;
    - GitHub: `promo/out/social-preview.png`, in Settings, Social preview;
    - the posts, from `promo/social/posts/`: Minecraft Forum (edit both, and add the reply in Tools),
-     and, after the scan, MineBBS (its version number too), 苦力怕论坛 (its title too) and Minecraft.fr. One that
+     and, with the installer's VirusTotal link (scanned on 2027-01-02), MineBBS (its version number too), 苦力怕论坛 (its title too) and Minecraft.fr. One that
      can't be edited in review waits until it's public.
 
    Later, when the user says so: the Store's approval goes in the table, and "App version" in `pages.md` as each post is edited.
