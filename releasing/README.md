@@ -27,7 +27,7 @@ GitHub Releases and an MSIX for the Microsoft Store. The website is separate: a 
 
 6. Tag the version, and publish `dist/MC CityGen-setup.exe` as the GitHub release.
 7. Upload `dist/MC CityGen.msix` to Partner Center, which signs it, and fill the submission in from
-   [promo/listing/microsoft.md](../promo/listing/microsoft.md).
+   [promo/listing/microsoft.md](../promo/listing/microsoft.md): a script fills in every language's listing at once.
 8. Update the forum posts: [promo/social/posting.md](../promo/social/posting.md#on-a-new-version).
 
 ### What the build needs

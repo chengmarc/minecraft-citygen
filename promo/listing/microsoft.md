@@ -36,7 +36,14 @@ None. "This product has been tested to meet accessibility guidelines" stays unch
 
 ## Store listings
 
-One for each language in the package. Export listing and Import listings take them all at once, as a `.csv` and a folder; its `default` column fills any language left blank, so what's the same in every language is entered once there.
+One for each language in the package. All of them are filled in at once, texts and images:
+
+1. Export listing. An earlier export works too, unless a language was added or something the script doesn't fill in was edited in Partner Center.
+2. `python promo/listing/fill_import.py "<the exported .csv>"`
+3. Import listings: choose the folder `promo/out/store-import/`. If anything in it is wrong, nothing is saved.
+4. Look through each language before submitting. An image that should go, rather than be replaced, is removed there by hand.
+
+The rest of this section is what the script fills in, and where it goes by hand.
 
 Each language has a page with its text, and a folder with its images, in `promo/out/store/`, which `python promo/generator/render.py` makes. Each image's name ends with its language, `<code>` below, such as `screenshot-1-fr.png`:
 

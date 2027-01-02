@@ -95,10 +95,12 @@ def captions():
     return json.loads(text[text.index("{"):text.rindex("}") + 1])
 
 
-def listing_page(code):
-    """The Store listing's text on the page of the language ``code``, by field."""
-    text = (LISTING / "localization" / f"{code}.md").read_text(encoding="utf-8")
-    return dict(re.findall(r"^## ([^\n]+)\n\n```text\n(.*?)\n```", text, re.S | re.M))
+def load_listing_script():
+    spec = importlib.util.spec_from_file_location("fill_import", LISTING / "fill_import.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_every_app_language_has_its_listing_and_screenshots():
@@ -143,27 +145,42 @@ def test_every_language_captions_every_shot():
 
 
 def test_each_listing_keeps_to_partner_centers_limits():
-    english = listing_page("en")
+    listing = load_listing_script()
+    english = listing.read_page(LISTING / "localization" / "en.md")
     disclaimer = english["Description"].splitlines()[-1]
     assert disclaimer.startswith("NOT AN OFFICIAL")
     checklist = (LISTING / "microsoft.md").read_text(encoding="utf-8")
     assert all(f"\n### {field}\n" in checklist for field in english)
 
     for code in app_languages():
-        page = listing_page(code)
-        features = page["Product features"].splitlines()
-        keywords = page["Keywords"].split(" · ")
+        page = listing.read_page(LISTING / "localization" / f"{code}.md")
 
         assert list(page) == list(english), code
         assert f"(localization/{code}.md)" in checklist, code
-        assert len(page["Description"]) <= 10_000, code
         assert page["Description"].endswith(disclaimer), code
-        assert len(page["What's new in this version"]) <= 1500, code
-        assert len(page["Short description"]) <= 270, code
-        assert len(features) <= 20 and all(len(feature) <= 200 for feature in features), code
-        assert len(keywords) <= 7 and all(len(keyword) <= 40 for keyword in keywords), code
-        assert sum(len(keyword.split()) for keyword in keywords) <= 21, code
-        assert len(page["Additional system requirements"]) <= 200, code
+        assert listing.over_limits(page) == [], code
+
+
+def test_the_listing_import_fills_every_language_and_keeps_the_other_fields():
+    listing = load_listing_script()
+    render = load_render_script()
+    columns = ["en-us", "de-de", "es-es", "fr-fr", "ja-jp", "pt-br", "ru-ru", "zh-hans"]   # Partner Center's order
+    names = [*listing.listing_fields("en"), "Title"]
+    rows = [["Field", "ID", "Type (Type)", "default", *columns],
+            *([name, str(number), "Text", "", *["old"] * 8] for number, name in enumerate(names)),
+            [""] * 12]
+
+    listing.fill(rows)
+
+    by_field = {row[0]: row[4:] for row in rows}
+    assert by_field["Title"] == ["old"] * 8
+    assert by_field["Feature20"] == [""] * 8   # an old feature past the last of ours is cleared
+    assert by_field["DesktopScreenshot2"][3] == "store-import/fr/screenshot-2-fr.png"
+    for column, name in enumerate(columns):
+        page = listing.read_page(LISTING / "localization" / f"{name[:2]}.md")
+        assert by_field["Description"][column] == page["Description"], name
+    filled = {path.replace("store-import/", "promo/out/store/") for field in listing.IMAGE_FILES for path in by_field[field]}
+    assert filled == {name for name, *_rest in render.STORE_IMAGES if name.startswith("promo/out/store/")}
 
 
 def test_the_store_listing_names_every_image():
