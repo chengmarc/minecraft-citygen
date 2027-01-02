@@ -17,6 +17,11 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ### Changed
 
+- a build is faster: the finished city goes straight to its picture and its world, was read back from its `.schem` twice
+- the version a city opens in is shown beside the world's, was a list of versions to pick from
+- the region map's chunks pop in once, when the whole map is drawn, was strip by strip as it was drawn. Areas are chosen
+  from then on
+- a build always plans its city itself, was the preview's plan when nothing had changed: the same city either way
 - Extract needs a house area or a landmark area, was both and a road area
 - a failed extraction can't be built from
 - the sheets of extracted pieces have 7 to 12 in a row, whichever leaves the fewest gaps, was always 10,
@@ -30,8 +35,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
 - adverts and content are apart: `promo/` has what advertises the app, its generator with a folder for each place the images
   go, and `content/` has the maps and the recorded cities, which were in `promo/generator/`
-- `promo/out/` has `store/`, `posts/` and `signatures/`, with the social preview and the portfolio tile beside them, as their pages are in
-  `promo/generator/`
+- `promo/out/` has `store/`, with the social preview and the portfolio tile beside it. The posts' pictures and the signatures are
+  drawn straight into `src/site/embedded/`
 - `render.py` takes the places to draw, such as `render.py forums`, was `--no-store`
 - `packaging/site_buildings.py` makes the website's buildings and blocks, was `promo/generator/landing_page.py`
 - the website's pictures are in folders named for where they're seen: `assets/home-page/` and `assets/tutorial/`, were `photos/`, `readme/`,
@@ -41,6 +46,12 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the website's scripts, styles and words are in `scripts/`, apart from its pictures
 - the tutorial doesn't offer the sample world as a download: it says to build in a world of your own, and which road pieces
   it needs
+- the website's city planner doesn't show its seed
+
+### Removed
+
+- `build_windows_release.py --include-standalone`, the one-file exe, which was never released
+- the data folders for macOS and Linux, where the app was never installed
 
 ## [2.2.0] - 2026-12-27
 

@@ -144,8 +144,8 @@ world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-on
 versions the output opens in.
 
 **Where the data goes.** `appdata/` has a folder for what each step makes, `extract/` and `build/`, and `worlds/`, the
-exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe in
-a portable build when that's writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen` on Windows), or the
+exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe
+when that's writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen`), or the
 package's real folder for the Store build. The bundled files are read from `src/` or PyInstaller's unpack folder
 (`paths.RESOURCE_ROOT`).
 
