@@ -47,7 +47,7 @@ address: `embedded/posts/top-en.jpg` is at `https://citygen.chengmarc.com/embedd
 - **`scripts/`:** their scripts, styles and words.
 - **`assets/`:** pictures, fonts and data only the website shows. They can change freely.
 - **`embedded/`:** what other sites show: the posts' pictures, signatures, badges, the README's screenshots and the icon. An
-  edit changes them there too. If one moves, its old address goes in `_redirects`.
+  edit changes them there too. If one moves, its old address goes in `src/site/_redirects`: make the file, there's none now.
 
 Everything in `dist/site/` comes from `src/`, never from `promo/` or `content/`. How to change each part is in
 [releasing/README.md](releasing/README.md#update-the-landing-page).

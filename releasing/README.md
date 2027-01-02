@@ -73,7 +73,7 @@ python -m http.server -d dist/site
 - **Folders:** the pages are at the top, and their scripts, styles and words in `scripts/`. `assets/` has what only
   the website shows, in folders named for where it's seen, and can change freely. `embedded/` has what
   other sites show: an edit changes it there too. Nothing in it is deleted, and if something moves, its old address goes in
-  `_redirects`.
+  `src/site/_redirects`: make the file, there's none now.
 - **Pictures:** `assets/home-page/` and `assets/tutorial/` are put in by hand. Move one that's been public, and its old address goes in `_redirects`.
 
 A file's place in `src/site/` is its address: `src/site/embedded/posts/top-en.jpg` is at
