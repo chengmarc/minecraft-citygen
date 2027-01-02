@@ -2,14 +2,14 @@
 
 ## Release status
 
-A version moves from left to right. Checked on 2026-12-27; update the table at every step.
+A version moves from left to right. Checked on 2027-01-02; update the table at every step.
 
 | Where | 📁 In this folder | 📤 Submitted | 🌍 Public |
 |---|---|---|---|
 | GitHub release | 2.2.0 | 2.2.0 | 2.2.0 |
-| Microsoft Store | 2.2.0 | 2.2.0 | 2.1.0 |
+| Microsoft Store | 2.2.0 | 2.2.0 | 2.2.0 |
 
-- 2.2.0 was submitted to the Store on 2026-12-27 and is in certification.
+- 2.3.0 is planned but postponed: see "To do".
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 
@@ -30,14 +30,32 @@ under the same number.
 
 Kept apart, in two folders:
 
-- **`promo/` is advertising:** anything that gets people to use the app. Our pages and posts, each site's account and text, the
-  Store listing, and `generator/`, which draws the images, with a folder for each place they go.
+- **`promo/` is advertising:** anything that gets people to use the app. `social/` has our pages and posts, how to write and post
+  them, and in `posts/`, each site's account and text. `listing/` is the Store listing. `generator/` draws the images, with a
+  folder for each place that has more than one.
 - **`content/` is what people enjoy as it is**, without the app: maps and videos, and `cities/`, the recorded cities. The
   adverts and the website take their pictures from those.
 
-The posts' pictures, signatures and badges are in `src/site/embedded/`: other sites show them, so an edit changes them there
-too. If one moves, its old address goes in `src/site/_redirects`.
 `promo/listing/PRIVACY.md` stays where it is, as the Store listing links to it.
+
+## The website's folders
+
+The website is `src/site/`, with what it shares with the app in `src/shared/`. A file's place in `src/site/` is its web
+address: `embedded/posts/top-en.jpg` is at `https://citygen.chengmarc.com/embedded/posts/top-en.jpg`.
+
+- **`index.html`, `tutorial.html`:** the two pages, in English. The build writes the other languages.
+- **`scripts/`:** their scripts, styles and words.
+- **`assets/`:** pictures, fonts and data only the website shows. They can change freely.
+- **`embedded/`:** what other sites show: the posts' pictures, signatures, badges, the README's screenshots and the icon. An
+  edit changes them there too. If one moves, its old address goes in `_redirects`.
+
+Everything in `dist/site/` comes from `src/`, never from `promo/` or `content/`. How to change each part is in
+[releasing/README.md](releasing/README.md#update-the-landing-page).
+
+## Order of languages
+
+Wherever they are listed: English, Spanish, French, Portuguese, German, Russian, Chinese, Japanese (the user's order, as
+in Home Page OS and Koi Pond). The website's menu and sitemap follow `LANGS` in `packaging/build_site.py`.
 
 ## The name
 
@@ -45,19 +63,30 @@ The name is "MC CityGen", never "Minecraft CityGen". On the website and GitHub i
 Minecraft City Generator". The app, its Store listing and the Store's images say "MC" only: the Store has turned down
 submissions with the game's name (`promo/listing/microsoft.md`), and a test keeps it out.
 
+What follows the name, and how a text sounds, depends on who reads it: [voices.md](promo/social/voices.md) has the two voices, the
+product's and the maker's. Read it before writing any text or picture that presents the app.
+
 Account usernames are the exception: `minecraft-citygen`, like the repository, or the nearest a site allows. A username is a handle, not the brand.
 
 ## To do
 
 In this order.
 
-1. **Links.** Update the Minecraft Forum and Planet Minecraft pages, with the name above, and make citygen.chengmarc.com
-   the website (home page) on the Microsoft Store listing and everywhere else that links to the app.
-   [pages-and-posts.md](promo/pages-and-posts.md) has our pages and the posts. Posts are only in English, Chinese and
-   French, which the user can review; other languages are left for later.
+1. **Links.** [pages.md](promo/social/pages.md) has our pages and the posts, with what's next for each. Posts are
+   only in English, Chinese and French, which the user can review; other languages are left for later. Left:
+   - the posts are rewritten in the maker's voice, in `promo/social/posts/`. The user is putting them online;
+   - MineBBS, 苦力怕论坛 and Minecraft.fr: in review on 2027-01-02. Once public, put its new text there and add it to the website's footer
+     and `sameAs`;
+   - the Store listing's website is still GitHub: make it citygen.chengmarc.com with the next submission.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
+3. **2.3.0, postponed by the user: roads that come with the app.** Using one building of your own now takes 15 road pieces
+   first, which are hard to build and to understand. The road area would be optional, with the sample world's roads unless
+   the user chooses their own. The tutorial then needs only buildings, with roads last, as an advanced step; it goes live
+   when the version does. The sample world isn't offered as a download on the website, by the user's decision.
+
+Maps and videos (`content/`) are paused by the user.
 
 ## SEO
 
