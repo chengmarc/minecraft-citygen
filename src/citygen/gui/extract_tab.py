@@ -4,24 +4,21 @@
 
 from __future__ import annotations
 
-import json
 import os
-import sys
 from pathlib import Path
 
 from citygen import step1_extract
 from citygen.tools import render_topdown
-from citygen.gui import files, worlds
+from citygen.gui import extraction, files, worlds
 from citygen.gui.server import image
 from citygen.paths import (
-    BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_RENDERS,
-    WORLD_PREVIEW_CACHE,
+    BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, ROADS_RENDERS, WORLD_PREVIEW_CACHE,
 )
 from citygen.sample_world import DEFAULT_ROADS, ROAD_SETS, SAMPLE_AREAS
 from citygen.settings import Area
 from citygen.tools.contact_sheet import sheet_grid
 from citygen.tools.world_reader import (
-    detect_world_data_version, has_region_files, release_name_for, resolve_region_dir, source_data_version,
+    detect_world_data_version, has_region_files, release_name_for, source_data_version,
 )
 
 
@@ -88,36 +85,18 @@ def _roads(saved):
     return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and own) else DEFAULT_ROADS
 
 
-# --- Keeping the pieces between launches
-
-
-def _extraction_stamp(saved):
-    """Everything the extracted pieces depend on: the world and its region files as they are, the areas, the roads, and
-    the app that extracts them (another build of it may do it differently, or come with other roads)."""
-    def as_it_is(path):
-        stat = os.stat(path)
-        return [os.path.basename(path), stat.st_size, stat.st_mtime_ns]
-
-    world = str(saved.get("world_path", ""))
-    regions = sorted(Path(resolve_region_dir(world)).glob("*.mca"))
+def _sources(saved):
+    """What the saved extraction's pieces are made from, as :mod:`citygen.gui.extraction` records it."""
     roads = _roads(saved)
-    return {
-        "app": as_it_is(sys.executable if getattr(sys, "frozen", False) else step1_extract.__file__),
-        "world": world,
-        "regions": [as_it_is(path) for path in regions],
-        "areas": {key: saved.get(key) for key in _BUILDING_AREAS},
-        "roads": saved.get("road") if roads == _OWN_ROADS else roads,
-    }
+    return (
+        str(saved.get("world_path", "")), {key: saved.get(key) for key in _BUILDING_AREAS},
+        saved.get("road") if roads == _OWN_ROADS else roads,
+    )
 
 
 def extraction_is_current():
-    """Whether the pieces in ``appdata/``, from an earlier launch, are what extracting again would make."""
-    saved = files.load_settings().get("extraction") or default_extraction()
-    try:
-        with open(EXTRACTION_STAMP, encoding="utf-8") as fh:
-            return json.load(fh) == _extraction_stamp(saved)
-    except (OSError, ValueError):
-        return False
+    """Whether the pieces from an earlier launch are what extracting again would make."""
+    return extraction.is_current(*_sources(files.load_settings().get("extraction") or default_extraction()))
 
 
 class ExtractTab:
@@ -175,7 +154,7 @@ class ExtractTab:
 
     def sheets(self):
         """The contact sheets of the pieces there are already, kept from the last launch, or None."""
-        if not files.extracted_assets_ready():
+        if not extraction.ready():
             return None
         return {name: image(sheet) for name, sheet in CONTACT_SHEETS.items()}
 
@@ -331,12 +310,8 @@ class ExtractTab:
                         self._emit("piece", {"viewer": viewer, "index": completed, "sheet": sheet, **image(piece)})
                 coalesced(step, completed, total)
 
-            stamp = _extraction_stamp(saved)
-            Path(EXTRACTION_STAMP).unlink(missing_ok=True)   # until it's done, there's nothing to build from
-            step1_extract.run(save, areas, on_progress)
-            os.makedirs(os.path.dirname(EXTRACTION_STAMP), exist_ok=True)
-            with open(EXTRACTION_STAMP, "w", encoding="utf-8") as fh:
-                json.dump(stamp, fh)
+            with extraction.recorded(*_sources(saved)):
+                step1_extract.run(save, areas, on_progress)
 
         self._runner.start("extract", job, on_success=lambda _result: {
             "images": {name: image(sheet) for name, sheet in CONTACT_SHEETS.items()},

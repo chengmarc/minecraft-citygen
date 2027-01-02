@@ -50,7 +50,8 @@ part of the app: `site/`, its two pages and all they use. And what both use: `sh
 `site/scripts/city-planner.js` mirrors `core/` and has to change with it ([how](../releasing/README.md#update-the-landing-page)).
 
 In `gui/`: `app.py` opens the window; `bridge.py` is every call the page makes; `extract_tab.py` and `build_tab.py` are
-the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `form.py` is the algorithm form;
+the tabs, each starting its run on a background thread through `session.py`'s `Runner`; `extraction.py` is the record of the
+extracted pieces, `made_from.json`; `form.py` is the algorithm form;
 `server.py` serves the page and the images; `files.py` is saved settings and cleanup. The page itself: `index.html`,
 `app.js` (the tabs, wired to the bridge: what can be used and what's done is all drawn by its `draw()`), `dom.js`
 (finding and making elements), `i18n/` (every word it shows, one file per language), `text.js` (the languages, and how

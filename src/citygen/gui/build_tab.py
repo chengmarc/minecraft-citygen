@@ -12,11 +12,11 @@ import traceback
 
 from citygen import step2_build
 from citygen.core.city_scene import pack, piece_pictures, plan_scene
-from citygen.gui import files
+from citygen.gui import extraction, files
 from citygen.gui.form import build_algo, default_state, form_values
 from citygen.gui.server import file_url, image
 from citygen.paths import (
-    BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path, EXTRACTION_STAMP,
+    BUILDS_SCHEM, city_render_path, CITY_SCENE, city_scene_path, exported_world_path,
 )
 
 _SEED_MAX = 2_147_483_647
@@ -27,11 +27,6 @@ def _new_seed(current_seed):
     while seed == current_seed:
         seed = str(random.randint(0, _SEED_MAX))
     return seed
-
-
-def _extraction():
-    """Which extraction the pieces are from: when it wrote its stamp, the last thing each one does."""
-    return os.stat(EXTRACTION_STAMP).st_mtime_ns
 
 
 class BuildTab:
@@ -47,7 +42,7 @@ class BuildTab:
         self._world_path = world_path
         self._built = ""   # the folder of the last world built
         self._asked = 0   # how many times a city was asked for, so only the last one is worked out
-        self._pictures = None   # the extracted pieces' pictures: (the extraction they're of, their places on the sheet)
+        self._pictures = None   # the extracted pieces' pictures: (when the pieces were made, their places on the sheet)
 
     def state(self):
         saved = self._settings.get("algo") or default_state()
@@ -101,12 +96,12 @@ class BuildTab:
     def _send_scene(self, seed, plan, *, building):
         network, placements, catalog, road_pieces = plan
         os.makedirs(CITY_SCENE, exist_ok=True)
-        extraction = _extraction()
+        made_at = extraction.made_at()
         sheet = os.path.join(CITY_SCENE, "pieces.png")
-        if self._pictures is None or self._pictures[0] != extraction or not os.path.exists(sheet):
+        if self._pictures is None or self._pictures[0] != made_at or not os.path.exists(sheet):
             picture, places = pack(piece_pictures(road_pieces, catalog, BUILDS_SCHEM))
             picture.save(sheet, compress_level=1)
-            self._pictures = extraction, places
+            self._pictures = made_at, places
         path = city_scene_path(seed)
         with open(path, "w", encoding="utf-8") as fh:
             json.dump(plan_scene(seed, network, placements, catalog, road_pieces, self._pictures[1]), fh,

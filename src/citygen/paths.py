@@ -152,7 +152,7 @@ def _data_dir(*parts: str) -> str:
 #   build/    each city's schematic, render and scene
 #   worlds/   one world per city, which nothing here ever clears
 EXTRACTED = _data_dir("extract")
-EXTRACTION_STAMP = _data_dir("extract", "made_from.json")  # what the pieces were made from (gui/extract_tab.py)
+EXTRACTION_STAMP = _data_dir("extract", "made_from.json")  # what the pieces were made from (gui/extraction.py)
 
 ROADS_SCHEM = _data_dir("extract", "roads", "schem")
 ROADS_RENDERS = _data_dir("extract", "roads", "renders")

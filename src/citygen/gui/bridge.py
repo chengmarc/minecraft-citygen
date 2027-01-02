@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import threading
 
-from citygen.gui import files
+from citygen.gui import extraction
 from citygen.gui.build_tab import BuildTab
 from citygen.gui.extract_tab import ExtractTab
 from citygen.gui.form import form_spec
@@ -30,7 +30,7 @@ class Api:
 
     def _gates(self):
         """Whether each tab's run can start: Extract needs a world and an area of buildings, Build the extracted assets."""
-        return {"extract": self._extract.ready(), "build": files.extracted_assets_ready()}
+        return {"extract": self._extract.ready(), "build": extraction.ready()}
 
     def _extraction(self):
         return {"extraction": self._extract.view(), "gates": self._gates()}

@@ -20,7 +20,7 @@ from citygen.tools import render_topdown, world_reader
 from citygen.gui import app as app_module
 from citygen.gui import build_tab as build_tab_module
 from citygen.gui import extract_tab as extract_module
-from citygen.gui import files, server, worlds
+from citygen.gui import extraction, files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
@@ -62,10 +62,10 @@ class _ApiTestCase(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         patches = [
-            mock.patch.object(extract_module, "EXTRACTION_STAMP", os.path.join(temp.name, "extraction.json")),
+            mock.patch.object(extraction, "EXTRACTION_STAMP", os.path.join(temp.name, "extraction.json")),
             mock.patch.object(files, "load_settings", return_value=dict(self.saved_config)),
             mock.patch.object(files, "save_settings", side_effect=lambda c: self.saved.append(dict(c))),
-            mock.patch.object(files, "extracted_assets_ready", return_value=True),
+            mock.patch.object(extraction, "ready", return_value=True),
         ]
         for patch in patches:
             patch.start()
@@ -85,7 +85,7 @@ class _ApiTestCase(unittest.TestCase):
 
 class LaunchGatingTests(_ApiTestCase):
     def test_first_launch_requires_extracted_assets_before_a_build(self):
-        with mock.patch.object(files, "extracted_assets_ready", return_value=False):
+        with mock.patch.object(extraction, "ready", return_value=False):
             gates = self.api.bootstrap()["gates"]
 
         self.assertEqual(gates, {"extract": True, "build": False})  # the bundled world and areas
@@ -393,8 +393,7 @@ class KeptExtractionTests(unittest.TestCase):
         self.region.write_bytes(b"as extracted")
         self.saved = {**extract_module.default_extraction(), "world_path": str(self.root / "world")}
         for patch in (
-            mock.patch.object(extract_module, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
-            mock.patch.object(files, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
+            mock.patch.object(extraction, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
             mock.patch.object(files, "load_settings", side_effect=lambda: {"extraction": self.saved}),
             mock.patch.object(files, "save_settings"),
         ):
@@ -428,10 +427,10 @@ class KeptExtractionTests(unittest.TestCase):
 
     def test_an_extraction_that_failed_doesnt(self):
         self.extract()
-        self.assertTrue(files.extracted_assets_ready())
+        self.assertTrue(extraction.ready())
         self.extract(side_effect=RuntimeError("disk full"))
         self.assertFalse(extract_module.extraction_is_current())
-        self.assertFalse(files.extracted_assets_ready())   # what it left can't be built from
+        self.assertFalse(extraction.ready())   # what it left can't be built from
 
 
 class ShowCityTests(_ApiTestCase):
@@ -535,8 +534,9 @@ class BuildSceneTests(_ApiTestCase):
         with (
             tempfile.TemporaryDirectory() as folder,
             mock.patch.object(step2_build, "run", side_effect=fake_build),
+            mock.patch.object(extraction, "made_at", return_value=1),
             mock.patch.multiple(
-                build_tab_module, CITY_SCENE=folder, EXTRACTION_STAMP=__file__,
+                build_tab_module, CITY_SCENE=folder,
                 city_scene_path=lambda seed: os.path.join(folder, f"seed_{seed}.json"),
                 file_url=lambda path: f"/files/{os.path.basename(path)}",
                 piece_pictures=mock.Mock(), pack=mock.Mock(return_value=(mock.Mock(), {})),
