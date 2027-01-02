@@ -377,6 +377,21 @@ kbd {
   font: 600 11px var(--font);
 }
 .map-frame { position: relative; flex: 1; min-height: 0; display: flex; margin: 0 20px; }
+.map-hint {
+  position: absolute;
+  bottom: 18px;   /* clear of the map's middle */
+  left: 50%;
+  translate: -50%;
+  max-width: 90%;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 38, 56, 0.82);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
 .foot-info { flex: 1; min-width: 0; }
 .foot-info > .status { color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .foot-info:has(.runbar.active) > .status { display: none; }   /* drawing: the run bar in its place */

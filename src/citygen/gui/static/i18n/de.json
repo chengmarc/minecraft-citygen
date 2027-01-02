@@ -81,6 +81,7 @@
     "map": {
       "select": "ziehen für einen weiteren Bereich",
       "remove": "Bereich entfernen",
+      "middle": "Mittlere Taste",
       "pan": "ziehen zum Verschieben",
       "zoom": "scrollen zum Zoomen",
       "cancel": "Abbrechen",
@@ -109,6 +110,11 @@
     "road": "Straßenbereich wählen",
     "house": "Hausbereich wählen",
     "landmark": "Wahrzeichen-Bereich wählen"
+  },
+  "areaHints": {
+    "road": "Ziehe über deine Straßenteile",
+    "house": "Ziehe über deine Häuser",
+    "landmark": "Ziehe über deine Wahrzeichen"
   },
   "areaSelected": "Gewählt",
   "areaNotSelected": "Nicht gewählt",

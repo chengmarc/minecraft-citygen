@@ -27,7 +27,8 @@ class ImageViewer {
       for (const press of ["pointerdown", "dblclick"]) button.addEventListener(press, (event) => event.stopPropagation());   // not a pan
       button.addEventListener("click", () => this.zoomBy(button.dataset.zoom * 2));
     }
-    this.interceptPointer = () => false;   // (event) => true to take a press away from panning
+    this.onDraw = null;   // (event): a viewer to draw on has the plain drag call this, and pans with the middle button or Shift
+    root.addEventListener("mousedown", (event) => { if (event.button === 1) event.preventDefault(); });   // no autoscroll
     // data-bounded="width" or "height": the picture fills the viewer that way at the least (a contact sheet less, to show
     // whole), and can't be dragged off into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
     this.bounded = root.dataset.bounded;
@@ -295,8 +296,12 @@ class ImageViewer {
   }
 
   onPointerDown(event) {
-    if (this.busy || event.button !== 0 || !this.hasImage()) return;
-    if (this.interceptPointer(event)) return;
+    const middle = this.onDraw && event.button === 1;
+    if (this.busy || (event.button !== 0 && !middle) || !this.hasImage()) return;
+    if (this.onDraw && !middle && !event.shiftKey) {
+      this.onDraw(event);
+      return;
+    }
     const startX = event.clientX - this.x;
     const startY = event.clientY - this.y;
     this.root.classList.add("dragging");

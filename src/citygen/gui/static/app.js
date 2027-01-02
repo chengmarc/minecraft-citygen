@@ -157,7 +157,7 @@ async function start() {
   async function chooseArea(key) {
     const before = await api.chosen_areas(key);
     const roadsBefore = chosenRoads;
-    regionMap.open(TEXT.areaTitles[key], before, key !== "road", async (chosen) => {
+    regionMap.open(key, before, async (chosen) => {
       showExtraction(await api.set_areas(key, chosen));
       const same = JSON.stringify(chosen) === JSON.stringify(before) && chosenRoads === roadsBefore;
       if (!same) runs.extract.bar.reset();   // to extract again

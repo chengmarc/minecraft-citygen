@@ -1,16 +1,19 @@
-// The region map: the world from above, where each Shift+drag adds an area, snapped to whole chunks.
+// The region map: the world from above, where each drag adds an area, snapped to whole chunks.
 // The preview's ``meta`` maps its pixels to blocks: block x0..x1 and z0..z1, ``step`` blocks per pixel.
 
 "use strict";
 
 const CHUNK_SIZE = 16;
+const CLICK_PIXELS = 4;   // a press that moves less is a click, and adds nothing
 
 class RegionMap {
   constructor(dialog, api) {
     this.dialog = dialog;
     this.api = api;
     this.viewer = new ImageViewer($(".viewer", dialog));
-    this.viewer.interceptPointer = (event) => this.onPointerDown(event);
+    this.viewer.onDraw = (event) => this.onDraw(event);
+    this.viewer.root.classList.add("draws");
+    this.hint = $(".map-hint", dialog);   // what to do, over the map while nothing's chosen
     this.status = $(".foot-info > .status", dialog);
     // The same run bar as the tabs', in the footer in the selection's place while the map is being drawn (a cached
     // one opens at once): the footer is the buttons' height either way, so the map never changes size under it.
@@ -38,11 +41,14 @@ class RegionMap {
     $(".progress-chunk", this.progress).style.width = `${percent}%`;
   }
 
-  /** Open with ``areas`` chosen; ``onApply(areas)`` gets those chosen in the end, which can be none if it's ``optional``. */
-  async open(title, areas, optional, onApply) {
-    $("h2", this.dialog).textContent = title;
+  /** Open with ``areas`` of ``kind`` chosen; ``onApply(areas)`` gets those chosen in the end, which can be none if there
+   *  are some to begin with, but for the roads'. */
+  async open(kind, areas, onApply) {
+    $("h2", this.dialog).textContent = TEXT.areaTitles[kind];
+    this.hint.textContent = TEXT.areaHints[kind];
+    this.hint.hidden = true;
     this.areas = areas;
-    this.canClear = optional && areas.length > 0;   // with none to begin with, there's nothing to apply
+    this.canClear = kind !== "road" && areas.length > 0;
     this.onApply = onApply;
     this.meta = null;
     this.opening += 1;
@@ -137,23 +143,23 @@ class RegionMap {
     return [Math.floor(worldX / CHUNK_SIZE), Math.floor(worldZ / CHUNK_SIZE)];
   }
 
-  /** Shift+drag adds an area; a plain drag is left to the viewer, to pan. */
-  onPointerDown(event) {
-    if (!event.shiftKey || !this.meta) return false;
+  /** A drag adds an area. */
+  onDraw(event) {
+    if (!this.meta) return;
     const first = this.chunkAt(event);
-    let area;
+    let area = null;   // until it has moved enough to be a drag
     const draw = (at) => {
+      if (!area && Math.hypot(at.clientX - event.clientX, at.clientY - event.clientY) < CLICK_PIXELS) return;
       area = this.areaBetween(first, this.chunkAt(at));
       this.showAreas(area);
     };
-    draw(event);
     drag(this.viewer.root, event, draw, (at) => {
       draw(at);
+      if (!area) return;
       const inside = (other) => [0, 2].every((axis) => other.start[axis] >= area.start[axis] && other.end[axis] <= area.end[axis]);
       this.areas = [...this.areas.filter((other) => !inside(other)), area];   // it takes the place of those it covers
       this.showAreas();
     });
-    return true;
   }
 
   /** The whole chunks from ``first`` to ``second`` (corners, either order), clipped to the map. */
@@ -177,6 +183,7 @@ class RegionMap {
       this.showAreas();
     };
     this.viewer.setBoxes([...this.areas.map((area) => ({ ...box(area), remove: remove(area) })), ...(dragged ? [box(dragged)] : [])]);
+    this.hint.hidden = Boolean(dragged) || this.areas.length > 0;
     this.applyButton.disabled = Boolean(dragged) || !(this.areas.length || this.canClear);
     const one = dragged ?? (this.areas.length === 1 ? this.areas[0] : null);
     if (one) {

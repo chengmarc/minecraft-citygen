@@ -81,6 +81,7 @@
     "map": {
       "select": "arraste para adicionar uma área",
       "remove": "Remover área",
+      "middle": "Botão do meio",
       "pan": "arraste para mover",
       "zoom": "role para aproximar",
       "cancel": "Cancelar",
@@ -109,6 +110,11 @@
     "road": "Escolha a área de ruas",
     "house": "Escolha a área de casas",
     "landmark": "Escolha a área de marcos"
+  },
+  "areaHints": {
+    "road": "Arraste sobre suas peças de rua",
+    "house": "Arraste sobre suas casas",
+    "landmark": "Arraste sobre seus marcos"
   },
   "areaSelected": "Selecionada",
   "areaNotSelected": "Não selecionada",
