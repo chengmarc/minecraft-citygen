@@ -52,9 +52,9 @@ They go to `promo/out/`, which git doesn't keep, and are uploaded by hand: `stor
 `src/site/embedded/`. The English screenshots also go there, to `readme/`, for the README and the site.
 
 - **Words:** `promo/generator/store/captions.js`. The listing in `promo/listing/localization/` makes the same claims.
-- **Cities:** `content/cities/scenes.json`. To change one, build it in the app, then run
-  `python content/cities/record_scene.py <name>`.
-- **After a change to how cities are made or drawn:** run `python content/cities/replay_scenes.py` first.
+- **Cities:** `promo/generator/cities/scenes.json`. To change one, build it in the app, then run
+  `python promo/generator/cities/record_scene.py <name>`.
+- **After a change to how cities are made or drawn:** run `python promo/generator/cities/replay_scenes.py` first.
 
 ## Update the landing page
 

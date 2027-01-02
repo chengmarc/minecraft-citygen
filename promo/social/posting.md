@@ -31,7 +31,7 @@ footer and `sameAs` in `src/site/index.html`.
 ## A map or video
 
 The city is the subject; MC CityGen is one line at the end, with the website. Each piece gets its own post. We keep only its link, not
-its text: add a row in [maps-and-videos.md](../../content/maps-and-videos.md).
+its text: add a row in [content.md](content.md).
 
 Before sharing a world, remove what holds the player's ID: `players/`, `session.lock`, `level.dat_old`, and `singleplayer_uuid` in
 `level.dat`.

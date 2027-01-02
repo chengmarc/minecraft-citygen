@@ -73,7 +73,7 @@ def test_msix_manifest_renders_to_valid_xml_with_the_store_identity(monkeypatch)
 PROMO = Path(__file__).resolve().parents[1] / "promo"
 GENERATOR = PROMO / "generator"
 LISTING = PROMO / "listing"
-CITIES = PROMO.parent / "content" / "cities"
+CITIES = PROMO / "generator" / "cities"
 
 
 def load_render_script():

@@ -36,15 +36,15 @@ On purpose, so don't move them back:
 - `src/site/embedded/`, not `docs/screenshots/`: the README's pictures, which posts elsewhere show too.
 - `promo/social/`, beside the usual `generator/`, `listing/` and `out/`: our pages and posts.
 
-## Advertising and content
+## The `promo/` folder
 
-Kept apart, in two folders:
+Everything that presents the app outside it:
 
-- **`promo/` is advertising:** anything that gets people to use the app. `social/` has our pages and posts, how to write and post
-  them, and in `posts/`, each site's account and text. `listing/` is the Store listing. `generator/` draws the images, with a
-  folder for each place that has more than one.
-- **`content/` is what people enjoy as it is**, without the app: maps and videos, and `cities/`, the recorded cities. The
-  adverts and the website take their pictures from those.
+- **`social/`:** our pages and posts, how to write and post them, and in `posts/`, each site's account and text.
+  `content.md` has our maps and videos, which people enjoy without the app: they aren't adverts, so don't write them as such.
+- **`listing/`:** the Store listing.
+- **`generator/`:** draws the images, with a folder for each place that has more than one. `cities/` has the recorded cities,
+  which the adverts and the website's buildings are made from.
 
 `promo/listing/PRIVACY.md` stays where it is, as the Store listing links to it.
 
@@ -59,7 +59,7 @@ address: `embedded/posts/top-en.jpg` is at `https://citygen.chengmarc.com/embedd
 - **`embedded/`:** what other sites show: the posts' pictures, signatures, badges, the README's screenshots and the icon. An
   edit changes them there too. If one moves, its old address goes in `src/site/_redirects`: make the file, there's none now.
 
-Everything in `dist/site/` comes from `src/`, never from `promo/` or `content/`. How to change each part is in
+Everything in `dist/site/` comes from `src/`, never from `promo/`. How to change each part is in
 [releasing/README.md](releasing/README.md#update-the-landing-page).
 
 ## Order of languages
@@ -99,7 +99,7 @@ In this order.
      waits for 2.3.0 to be public. The sample world isn't offered as a download there, by the user's decision;
    - the Store's screenshots and the listing's text show the three areas and 26.1.2: redo them with the submission.
 
-Maps and videos (`content/`) are paused by the user.
+Maps and videos (`promo/social/content.md`) are paused by the user.
 
 ## SEO
 

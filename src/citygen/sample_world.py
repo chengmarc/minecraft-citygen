@@ -14,7 +14,7 @@ ROAD_SETS = {
 DEFAULT_ROADS = "modern"
 
 # The bundled world's buildings are in four styles, each a band of it, the houses west of x 0 and the landmarks east, and
-# each kind has a list of areas. The app doesn't offer them: the recorded cities (content/cities/scenes.json) name them.
+# each kind has a list of areas. The app doesn't offer them: the recorded cities (promo/generator/cities/scenes.json) name them.
 SAMPLE_STYLES = {
     "thatched_village": {"house": [((-128, 64, -80), (-17, 65, -17))], "landmark": [((16, 64, -80), (207, 65, -17))]},
     "red_roof_town": {"house": [((-96, 64, -160), (-17, 65, -97))], "landmark": [((16, 64, -160), (127, 65, -97))]},

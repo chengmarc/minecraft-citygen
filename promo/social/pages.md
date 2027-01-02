@@ -29,4 +29,4 @@ An account, but no post about the app.
 
 | Live profile | Our notes | What's there | To do |
 |---|---|---|---|
-| [Planet Minecraft](https://www.planetminecraft.com/member/minecraft-citygen/) | [en-planet-minecraft.md](posts/en-planet-minecraft.md) | The signature and [our maps](../../content/maps-and-videos.md) | |
+| [Planet Minecraft](https://www.planetminecraft.com/member/minecraft-citygen/) | [en-planet-minecraft.md](posts/en-planet-minecraft.md) | The signature and [our maps](content.md) | |
