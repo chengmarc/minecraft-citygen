@@ -122,7 +122,7 @@
   "mapMissing": "Aperçu du monde introuvable :\n{path}",
   "mapFailed": "Impossible de charger l'aperçu du monde.",
   "mapLoading": "Chargement de l'aperçu du monde...",
-  "mapDrawing": "Votre monde se dessine vu du dessus. Vous pouvez déjà déplacer, zoomer et choisir votre zone.",
+  "mapDrawing": "Votre monde se dessine vu du dessus.",
   "selection": "Sélection : x {x0} à {x1}, z {z0} à {z1} ({chunksX} x {chunksZ} chunks)",
   "selections": "{count} zones choisies",
   "andLater": "{version} et plus",

@@ -122,7 +122,7 @@
   "mapMissing": "World preview not found:\n{path}",
   "mapFailed": "Failed to load world preview.",
   "mapLoading": "Loading world preview...",
-  "mapDrawing": "Drawing your world from above. You can already pan, zoom, and choose your area.",
+  "mapDrawing": "Drawing your world from above.",
   "selection": "Selection: x {x0} to {x1}, z {z0} to {z1} ({chunksX} x {chunksZ} chunks)",
   "selections": "{count} areas selected",
   "andLater": "{version} and later",

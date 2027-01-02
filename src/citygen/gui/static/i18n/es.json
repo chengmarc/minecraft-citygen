@@ -122,7 +122,7 @@
   "mapMissing": "No se encontró la vista previa del mundo:\n{path}",
   "mapFailed": "No se pudo cargar la vista previa del mundo.",
   "mapLoading": "Cargando la vista previa del mundo...",
-  "mapDrawing": "Dibujando tu mundo visto desde arriba. Ya puedes mover, acercar y elegir tu zona.",
+  "mapDrawing": "Dibujando tu mundo visto desde arriba.",
   "selection": "Selección: x {x0} a {x1}, z {z0} a {z1} ({chunksX} x {chunksZ} chunks)",
   "selections": "{count} zonas elegidas",
   "andLater": "{version} o posterior",

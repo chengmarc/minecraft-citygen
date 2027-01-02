@@ -340,12 +340,11 @@ class ExtractTests(_ApiTestCase):
         self.assertTrue(answer["gates"]["extract"])   # there are still the landmarks
         self.assertFalse(self.api.set_areas("landmark", [])["gates"]["extract"])
 
-    def test_the_map_so_far_says_how_far_down_it_is_drawn(self):
+    def test_the_map_comes_after_its_progress(self):
         meta = {"x0": 0, "x1": 63, "z0": 0, "z1": 63, "step": 1}
 
-        def fake_cached(save_path, cache_dir, *, on_progress, on_partial):
+        def fake_cached(save_path, cache_dir, on_progress):
             on_progress(1, 4)
-            on_partial(Path("partial.png"), meta)
             return Path("map.png"), meta
 
         with (
@@ -354,8 +353,22 @@ class ExtractTests(_ApiTestCase):
         ):
             self.api.load_world_map()
 
-        partial = [payload for event, payload in self.events if event == "worldMap" and payload.get("partial")]
-        self.assertEqual(partial[0]["drawn"], 0.25)
+        self.assertEqual(self.events, [
+            ("worldMap", {"completed": 1, "total": 4}), ("worldMap", {"src": "/files/x.png?v=1", "meta": meta}),
+        ])
+
+    def test_a_map_done_after_another_world_was_chosen_is_dropped(self):
+        def chosen_meanwhile(*_args):
+            self.api._extract.world_path = lambda: "another world"
+            return Path("map.png"), {}
+
+        with (
+            mock.patch.object(render_topdown, "cached_topdown_preview", side_effect=chosen_meanwhile),
+            mock.patch.object(extract_module, "image", return_value={"src": "/files/x.png?v=1"}),
+        ):
+            self.api.load_world_map()
+
+        self.assertEqual(self.events, [])
 
     def test_extract_progress_drops_reports_that_would_not_move_the_bar_but_keeps_each_end(self):
         reports = []
@@ -606,36 +619,18 @@ class ServerTests(unittest.TestCase):
 
 
 class WorldPreviewTests(unittest.TestCase):
-    def test_each_picture_so_far_is_its_own_file_and_a_new_render_clears_the_last(self):
+    def test_a_map_is_drawn_again_only_once_its_world_has_changed(self):
         from PIL import Image
 
         meta = {"x0": 0, "x1": 15, "z0": 0, "z1": 15, "step": 1}
-
-        def render(cache, mtime, pictures):
-            def fake_render(save_path, *, on_progress=None, on_partial=None):
-                for _ in range(pictures):
-                    on_partial(Image.new("RGB", (16, 16)), meta)
-                return Image.new("RGB", (16, 16)), meta
-
-            reported = []
-            with (
-                mock.patch.object(render_topdown, "render_topdown_preview", side_effect=fake_render),
-                mock.patch.object(render_topdown, "_preview_region_mtime", return_value=mtime),
-            ):
-                png, _meta = render_topdown.cached_topdown_preview(
-                    "C:/mc/world", cache, on_partial=lambda p, m: reported.append(p),
-                )
-            return png, reported
-
-        with tempfile.TemporaryDirectory() as cache:
-            png, first = render(cache, 1.0, pictures=2)
-            self.assertEqual(len(set(first)), 2)                      # two pictures, two files
-            self.assertTrue(all(path.exists() for path in first))     # kept, for a page still fetching them
-            self.assertTrue(png.exists())
-
-            _png, second = render(cache, 2.0, pictures=1)             # the world changed: drawn again
-            self.assertEqual(second, first[:1])
-            self.assertFalse(first[1].exists())                       # the last render's other picture is gone
+        with (
+            tempfile.TemporaryDirectory() as cache,
+            mock.patch.object(render_topdown, "render_topdown_preview", return_value=(Image.new("RGB", (16, 16)), meta)) as draw,
+            mock.patch.object(render_topdown, "_preview_region_mtime", side_effect=[1.0, 1.0, 2.0]),
+        ):
+            for drawn in (1, 1, 2):
+                png, got = render_topdown.cached_topdown_preview("C:/mc/world", cache)
+                self.assertEqual((draw.call_count, got, png.exists()), (drawn, meta, True))
 
 
 class PageMirrorTests(unittest.TestCase):

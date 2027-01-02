@@ -122,7 +122,7 @@
   "mapMissing": "Prévia do mundo não encontrada:\n{path}",
   "mapFailed": "Falha ao carregar a prévia do mundo.",
   "mapLoading": "Carregando a prévia do mundo...",
-  "mapDrawing": "Desenhando o seu mundo visto de cima. Você já pode mover, aproximar e escolher a sua área.",
+  "mapDrawing": "Desenhando o seu mundo visto de cima.",
   "selection": "Seleção: x {x0} a {x1}, z {z0} a {z1} ({chunksX} x {chunksZ} chunks)",
   "selections": "{count} áreas selecionadas",
   "andLater": "{version} ou mais recente",

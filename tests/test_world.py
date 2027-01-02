@@ -417,16 +417,12 @@ def test_empty_region_files_far_away_dont_stretch_the_map(tmp_path):
     assert image.size == (512, 512) and meta == {"x0": 0, "x1": 511, "z0": 0, "z1": 511, "step": 1}
 
 
-def test_topdown_preview_shows_the_picture_so_far_while_it_draws(monkeypatch):
+def test_the_map_is_transparent_where_there_is_no_world():
     from citygen.paths import DEFAULT_WORLD
 
-    monkeypatch.setattr(render_topdown, "PARTIAL_EVERY_SECONDS", 0)   # a snapshot after every row but the last
-    snapshots = []
-    image, meta = render_topdown.render_topdown_preview(DEFAULT_WORLD, on_partial=lambda im, m: snapshots.append((im.size, m)))
+    image, _meta = render_topdown.render_topdown_preview(DEFAULT_WORLD)
 
-    assert snapshots
-    assert all(size == image.size and m == meta for size, m in snapshots)
-    assert image.mode == "RGBA" and image.getchannel("A").getextrema() == (0, 255)   # no world: transparent
+    assert image.mode == "RGBA" and image.getchannel("A").getextrema() == (0, 255)
 
 
 @pytest.mark.parametrize("size", [2048, 400, 40])   # every block, every 3rd, and steps longer than a chunk
@@ -447,24 +443,18 @@ def test_the_map_shows_each_columns_surface_block(monkeypatch, size):
     assert seen
 
 
-def test_the_progress_counts_rows_with_no_regions_and_a_picture_so_far_has_only_finished_rows(monkeypatch, tmp_path):
+def test_the_progress_counts_rows_with_no_regions(monkeypatch, tmp_path):
     from citygen.paths import DEFAULT_WORLD
 
     source = Path(World(DEFAULT_WORLD).region_dir)
     (tmp_path / "region").mkdir()
     for name in ("r.0.0.mca", "r.0.2.mca"):      # no region at z 1
         shutil.copy(source / "r.0.0.mca", tmp_path / "region" / name)
-    monkeypatch.setattr(render_topdown, "PARTIAL_EVERY_SECONDS", 0)
     monkeypatch.setattr(render_topdown, "PROGRESS_EVERY_SECONDS", 0)
-    progress, pictures = [], []
-    image, _meta = render_topdown.render_topdown_preview(
-        tmp_path, on_progress=lambda *at: progress.append(at), on_partial=lambda im, _m: pictures.append(np.array(im)),
-    )
+    progress = []
+    render_topdown.render_topdown_preview(tmp_path, lambda *at: progress.append(at))
 
     assert progress == [(done, 96) for done in range(1, 97)]
-    final = np.array(image)
-    for done, picture in enumerate(pictures, start=1):
-        assert (picture[:done * 16] == final[:done * 16]).all() and not picture[done * 16:].any()
 
 
 if __name__ == "__main__":

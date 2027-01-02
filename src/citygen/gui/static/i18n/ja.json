@@ -122,7 +122,7 @@
   "mapMissing": "ワールドマップが見つかりません：\n{path}",
   "mapFailed": "ワールドマップを読み込めません。",
   "mapLoading": "ワールドマップを読み込んでいます...",
-  "mapDrawing": "ワールドを上空から描いています。描画中でも移動やズーム、範囲の選択ができます。",
+  "mapDrawing": "ワールドを上空から描いています。",
   "selection": "選択中：x {x0}～{x1}、z {z0}～{z1}（{chunksX} × {chunksZ} チャンク）",
   "selections": "{count} か所の範囲を選択中",
   "andLater": "{version} 以降",

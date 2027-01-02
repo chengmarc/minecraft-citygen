@@ -281,31 +281,23 @@ class ExtractTab:
             self._save({**self._saved(), "roads": name})
 
     def load_world_map(self):
-        """Render (or load the cached) top-down world preview; answers with ``worldMap`` events: progress, the map so
-        far (``partial``) while it's drawn, then the map."""
+        """Render (or load the cached) top-down world preview; answers with ``worldMap`` events: progress while it's
+        drawn, then the map. A world no longer the chosen one when its map is done gets no answer."""
         save_path = self.world_path()
         if not save_path or not has_region_files(save_path):
             return {"error": {"code": "no_world"}}
 
-        drawn = 0.0   # how far down the map has been drawn, from 0 to 1: the progress just before each snapshot
-
         def on_progress(done, total):
-            nonlocal drawn
-            drawn = done / total
             self._emit("worldMap", {"completed": done, "total": total})
-
-        def on_partial(path, meta):
-            self._emit("worldMap", {**image(path), "meta": meta, "partial": True, "drawn": drawn})
 
         def worker():
             try:
-                png_path, meta = render_topdown.cached_topdown_preview(
-                    save_path, WORLD_PREVIEW_CACHE, on_progress=on_progress, on_partial=on_partial,
-                )
+                png_path, meta = render_topdown.cached_topdown_preview(save_path, WORLD_PREVIEW_CACHE, on_progress)
+                answer = {**image(png_path), "meta": meta}
             except Exception as exc:  # boundary: surface any preview-load failure in the map
-                self._emit("worldMap", {"error": str(exc).strip() or None})
-                return
-            self._emit("worldMap", {**image(png_path), "meta": meta})
+                answer = {"error": str(exc).strip() or None}
+            if self.world_path() == save_path:
+                self._emit("worldMap", answer)
 
         self._thread_factory(target=worker, daemon=True).start()
         return {}

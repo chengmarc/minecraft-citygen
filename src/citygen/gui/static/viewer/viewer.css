@@ -20,7 +20,7 @@
 .viewer-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: opacity 260ms var(--ease); }
 .viewer-layer.loading { opacity: 0; }
 .viewer-layer img { display: block; }
-/* Over the map while it's drawn, its newest chunks popping in (reveal.js). */
+/* In the map's place while its chunks pop in (reveal.js). */
 .viewer-reveal { position: absolute; top: 0; left: 0; }
 .viewer-boxes { position: absolute; top: 0; left: 0; pointer-events: none; }
 .viewer-box { position: absolute; border: calc(2 * var(--pixel)) solid var(--selection); background: var(--selection-fill); }

@@ -122,7 +122,7 @@
   "mapMissing": "找不到存档地图：\n{path}",
   "mapFailed": "存档地图加载失败。",
   "mapLoading": "正在加载存档地图...",
-  "mapDrawing": "正在绘制俯视地图，现在就可以拖动、缩放和框选区域。",
+  "mapDrawing": "正在绘制俯视地图。",
   "selection": "已选：x {x0} ~ {x1}，z {z0} ~ {z1}（{chunksX} × {chunksZ} 区块）",
   "selections": "已选 {count} 个区域",
   "andLater": "{version} 及以上",

@@ -122,7 +122,7 @@
   "mapMissing": "Weltvorschau nicht gefunden:\n{path}",
   "mapFailed": "Weltvorschau konnte nicht geladen werden.",
   "mapLoading": "Weltvorschau wird geladen ...",
-  "mapDrawing": "Deine Welt wird von oben gezeichnet. Du kannst schon verschieben, zoomen und deinen Bereich wählen.",
+  "mapDrawing": "Deine Welt wird von oben gezeichnet.",
   "selection": "Auswahl: x {x0} bis {x1}, z {z0} bis {z1} ({chunksX} x {chunksZ} Chunks)",
   "selections": "{count} Bereiche gewählt",
   "andLater": "{version} und neuer",

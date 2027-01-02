@@ -22,12 +22,6 @@ class RegionMap {
     this.applyButton = $('[data-action="apply"]', dialog);
     this.meta = null;
     this.areas = [];      // {start, end}, each [x, y, z] in blocks
-    this.reveal = new ChunkReveal(this.viewer);
-    this.frames = Promise.resolve();   // the map's pictures, shown one after another
-    this.drawn = 0;                    // how far down it's drawn, from 0 to 1
-    this.opening = 0;                  // which opening of the dialog the pictures belong to
-    this.waiting = 0;                  // pictures queued behind the one popping in
-    this.lastPicture = null;           // when the last picture arrived, or the drawing started: what each strip took
 
     this.applyButton.addEventListener("click", () => {
       this.onApply(this.areas);
@@ -51,10 +45,6 @@ class RegionMap {
     this.canClear = kind !== "road" && areas.length > 0;
     this.onApply = onApply;
     this.meta = null;
-    this.opening += 1;
-    this.lastPicture = null;
-    this.reveal.finish();
-    this.drawn = 0;
     this.applyButton.disabled = true;
     this.viewer.reset();
     this.viewer.setBoxes([]);
@@ -69,70 +59,27 @@ class RegionMap {
     }
   }
 
-  /** A ``worldMap`` event: drawing progress, the map so far (``partial``) while it's drawn, then the map; or why
-   *  there isn't one. Areas can be chosen from the first picture on: later ones keep the view and the choice. */
+  /** A ``worldMap`` event: drawing progress, then the map, or why there isn't one. */
   receive(payload) {
-    if (!this.dialog.open) return;
+    if (!this.dialog.open || this.meta) return;
     if ("error" in payload || "missing" in payload) {
       const message = "missing" in payload ? fill(TEXT.mapMissing, { path: payload.missing }) : payload.error || TEXT.mapFailed;
-      this.reveal.finish();
       this.runbar.classList.remove("active");
       this.viewer.setMessage(message);
       this.status.textContent = message;
     } else if (payload.src) {
-      const first = !this.meta;
+      const drawn = this.runbar.classList.contains("active");   // just now, not a cached one, which is there at once
+      this.runbar.classList.remove("active");
       this.meta = payload.meta;
-      if (!payload.partial) {
-        this.setProgress(100);
-        this.runbar.classList.remove("active");
-      }
-      if (first && !payload.partial) {   // a cached map: all of it, at once
-        this.viewer.load(payload).then((shown) => {
-          if (shown) this.showAreas();
-        });
-      } else {
-        // Fetched now, as it's announced; shown in its turn, after the band before it has popped in.
-        const picture = new Image();
-        picture.src = payload.src;
-        const ready = picture.decode().then(() => picture, () => null);
-        const now = performance.now();
-        const drawTime = now - (this.lastPicture ?? now);   // how long the engine took to draw this strip
-        this.lastPicture = now;
-        const opening = this.opening;
-        this.waiting += 1;
-        this.frames = this.frames.then(() => {
-          this.waiting -= 1;
-          return this.showFrame(payload, ready, first, opening, drawTime);
-        });
-      }
+      this.viewer.load(payload).then((shown) => {
+        if (!shown) return;
+        this.showAreas();
+        if (drawn) popIn(this.viewer, CHUNK_SIZE / this.meta.step);
+      });
     } else {
-      this.lastPicture ??= performance.now();   // the drawing's started: the first strip is timed from here
       this.runbar.classList.add("active");
       this.setProgress((payload.completed / payload.total) * 100);
     }
-  }
-
-  /** One more picture of the map being drawn: the newly drawn rows' chunks pop in, the next picture waiting until
-   *  they're all in. The view and the areas stay. */
-  async showFrame(payload, ready, first, opening, drawTime) {
-    const next = await ready;
-    if (!next || !this.dialog.open || opening !== this.opening) return;
-    const drawn = payload.partial ? payload.drawn : 1;
-    const tile = Math.max(8, Math.round(CHUNK_SIZE / this.meta.step));
-    const height = next.naturalHeight;
-    const row = (fraction) => (fraction >= 1 ? height : Math.min(height, Math.round((fraction * height) / tile) * tile));
-    if (first) {   // the map's size, nothing in it yet: fitted, with the areas' boxes on it, before the first chunks pop in
-      await this.viewer.load({ src: make("canvas", { width: next.naturalWidth, height }).toDataURL() });
-      this.showAreas();
-    }
-    // As long as the strip took to draw; faster by as many pictures as are waiting, so it never falls behind.
-    const duration = Math.min(Math.max(drawTime, STRIP_MIN_MS), STRIP_MAX_MS) / (1 + this.waiting);
-    await this.reveal.play(next, row(this.drawn), row(drawn), tile, duration);
-    if (opening !== this.opening) return;
-    this.viewer.img.src = payload.src;              // the whole new picture, the same as the canvas over it shows
-    await this.viewer.img.decode().catch(() => {});
-    this.reveal.finish();
-    this.drawn = drawn;
   }
 
   chunkAt(event) {
