@@ -72,10 +72,12 @@ ROAD_SETS = {
     "medieval": ((-144, 65, 16), (-81, 75, 127)),
 }
 
-# The bundled world's own areas: what a fresh install extracts.
+# The bundled world's own areas: what a fresh install extracts, its two modern styles. North to south, the styles are at
+# z -446 to -327 (new city), -301 to -180 (brick old town), -154 to -97 (red-roof town) and -71 to -17 (thatched village),
+# the houses west of x 0 and the landmarks east. The stadium and the cranes are south of them, beside the roads.
 SAMPLE_AREAS = {
-    "house": ((-384, 64, -192), (-17, 65, -17)),
-    "landmark": ((16, 64, -320), (351, 65, 143)),
+    "house": ((-272, 64, -448), (-17, 65, -177)),
+    "landmark": ((16, 64, -448), (351, 65, -177)),
 }
 
 BUILD_MARKER_Y_RANGE = (60, 230)

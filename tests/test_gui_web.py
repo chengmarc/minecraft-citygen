@@ -110,7 +110,7 @@ class ExtractTests(_ApiTestCase):
         save, areas = calls[0]
         self.assertEqual(save, extract_module.default_extraction()["world_path"])
         self.assertEqual(areas, {
-            "road": "modern", "house": Area(-384, -17, -192, -17), "landmark": Area(16, 351, -320, 143),
+            "road": "modern", "house": Area(-272, -17, -448, -177), "landmark": Area(16, 351, -448, -177),
         })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):
@@ -127,7 +127,7 @@ class ExtractTests(_ApiTestCase):
                 self.api.run_extract()
 
         pieces = [payload for event, payload in self.events if event == "piece"]
-        self.assertEqual([(p["viewer"], p["index"]) for p in pieces], [("roads", 1)])
+        self.assertEqual([(p["viewer"], p["index"], p["sheet"]) for p in pieces], [("roads", 1, (7, 1))])
 
     def api_with(self, **extraction):
         """An :class:`Api` whose saved extraction is a fresh install's but for ``extraction``; None leaves a key out."""
@@ -176,6 +176,18 @@ class ExtractTests(_ApiTestCase):
         self.assertEqual(roads(road=own), "own")
         self.assertEqual(roads(road=modern, world_path="C:/mc/mine"), "own")
         self.assertEqual(roads(road=NO_AREA, world_path="C:/mc/mine"), "modern")
+
+    def test_areas_saved_on_the_old_sample_world_go_back_to_its_own(self):
+        """2.3.0 moved the sample world's buildings. Areas of another world, or chosen since, stay."""
+        old = {"start": [-384, 64, -192], "end": [-17, 65, -17]}
+        default = extract_module.default_extraction()
+
+        def house(**saved):
+            return self.api_with(house=old, **saved).area_bounds("house")
+
+        self.assertEqual(house(roads=None, road=NO_AREA), default["house"])
+        self.assertEqual(house(roads=None, road=NO_AREA, world_path="C:/mc/mine"), old)
+        self.assertEqual(house(roads="modern"), old)
 
     def test_a_new_world_keeps_the_apps_roads_but_not_ones_own(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):

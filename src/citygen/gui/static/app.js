@@ -273,9 +273,9 @@ async function start() {
       draw();
     },
     // Extract's pieces, as each one is rendered.
-    piece: ({ viewer, index, src }) => {
+    piece: ({ viewer, index, sheet, src }) => {
       if (following && index === 1) showPieces(viewer);
-      if (src) viewers[viewer].addPiece(index, src);
+      if (src) viewers[viewer].addPiece(index, sheet, src);
     },
     done: ({ tab, images }) => {
       runs[tab].bar.jump(100);

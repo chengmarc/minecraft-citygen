@@ -18,6 +18,7 @@ from citygen.paths import (
     WORLD_PREVIEW_CACHE,
 )
 from citygen.settings import Area, ROAD_SETS, SAMPLE_AREAS
+from citygen.tools.contact_sheet import sheet_grid
 from citygen.tools.world_reader import (
     detect_world_data_version, has_region_files, release_name_for, RELEASE_NAMES, resolve_region_dir,
 )
@@ -150,7 +151,11 @@ class ExtractTab:
         self._search = None   # the search for worlds under way, by the page's number for it
 
     def _saved(self):
-        return self._settings.get("extraction") or default_extraction()
+        saved = self._settings.get("extraction") or default_extraction()
+        if "roads" not in saved and worlds.same_folder(str(saved.get("world_path", "")), DEFAULT_WORLD):
+            # Saved before 2.3.0, which moved the sample world's buildings but not its roads.
+            return {**saved, "roads": _roads(saved), **{key: default_extraction()[key] for key in _BUILDING_AREAS}}
+        return saved
 
     def _save(self, state):
         self._settings.set("extraction", state)
@@ -355,7 +360,8 @@ class ExtractTab:
                     viewer, folder = renders[step]
                     piece = Path(folder) / f"{detail}.png"
                     if piece.is_file():
-                        self._emit("piece", {"viewer": viewer, "index": completed, **image(piece)})
+                        sheet = sheet_grid(total // 2)   # a render and a place on the sheet each, then the sheet
+                        self._emit("piece", {"viewer": viewer, "index": completed, "sheet": sheet, **image(piece)})
                 coalesced(step, completed, total)
 
             stamp = _extraction_stamp(saved)

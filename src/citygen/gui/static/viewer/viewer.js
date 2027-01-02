@@ -8,6 +8,8 @@ const ZOOM_STEP = 1.12;   // each notch of the wheel
 // left above it for what stands on it, and this many pixels around the rest.
 const CITY_SKY = 0.17;
 const CITY_EDGE = 12;
+const SHEET_CELL = 200;   // a piece's place on a contact sheet, as in tools/contact_sheet.py
+const SHEET_FOOT = 8;     // what's left under a sheet that shows whole
 
 class ImageViewer {
   constructor(root) {
@@ -26,8 +28,8 @@ class ImageViewer {
       button.addEventListener("click", () => this.zoomBy(button.dataset.zoom * 2));
     }
     this.interceptPointer = () => false;   // (event) => true to take a press away from panning
-    // data-bounded="width" or "height": the picture fills the viewer that way at the least, and can't be dragged off
-    // into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
+    // data-bounded="width" or "height": the picture fills the viewer that way at the least (a contact sheet less, to show
+    // whole), and can't be dragged off into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
     this.bounded = root.dataset.bounded;
     this.top = Number(root.dataset.top ?? 0);   // room for what's over the viewer's top: a bounded picture starts below it
     this.fitted = true;   // at the base view, so a resize fits it again
@@ -42,6 +44,7 @@ class ImageViewer {
     root.addEventListener("dblclick", () => this.fit());
     new ResizeObserver(() => {
       if (!root.clientWidth) return;   // its tab is hidden: it has no size to fit to until it's back
+      if (this.gallery?.isConnected) this.fitGallery();
       if (this.fitted) this.fit();
       else if (this.hasImage()) this.apply();   // bounded, it's held inside the new size
     }).observe(root);
@@ -157,16 +160,31 @@ class ImageViewer {
   }
 
   /** The ``index``-th (from 1) piece a run has rendered, added to a gallery that grows while it renders the rest.
-   *  The first piece starts the gallery afresh; the finished image replaces it. */
-  addPiece(index, src) {
+   *  The first piece starts the gallery afresh, laid out as the finished image that replaces it: a sheet of
+   *  ``columns`` by ``rows``. */
+  addPiece(index, [columns, rows], src) {
     if (index === 1 || !this.gallery?.isConnected) {
       this.gallery?.remove();
       this.gallery = make("div", { className: "viewer-gallery" });
+      this.sheet = [columns * SHEET_CELL, rows * SHEET_CELL];
+      this.gallery.style.setProperty("--columns", columns);
       $(".viewer-tools", this.root).before(this.gallery);
       this.show("gallery");
+      this.fitGallery();
     }
     this.gallery.append(make("img", { alt: "", draggable: false, src }));
     this.gallery.scrollTo({ top: this.gallery.scrollHeight, behavior: "smooth" });   // keep the newest in view
+  }
+
+  fitGallery() {
+    if (this.root.clientWidth) this.gallery.style.setProperty("--cell", `${SHEET_CELL * this.sheetScale(...this.sheet)}px`);
+  }
+
+  /** The scale a contact sheet is shown at: whole, if its pieces aren't smaller than ten across the viewer, and never
+   *  wider than it. */
+  sheetScale(width, height) {
+    const { clientWidth: w, clientHeight: h } = this.root;
+    return Math.min(w / width, Math.max((h - this.top - SHEET_FOOT) / height, w / (10 * SHEET_CELL)));
   }
 
   hasImage() {
@@ -174,14 +192,14 @@ class ImageViewer {
   }
 
   /** What the view may be, in scale: ``base``, that of the base view, where the picture goes across the viewer's width
-   *  or down its height (bounded), is whole in it (unbounded), or fits by its land (a city); and ``min`` and ``max``, how
+   *  (see sheetScale()) or down its height (bounded), is whole in it (unbounded), or fits by its land (a city); and ``min`` and ``max``, how
    *  far it zooms: bounded, never smaller; unbounded, 12 notches smaller; and 40 notches bigger (1.12x a notch). */
   limits() {
     const { clientWidth: w, clientHeight: h } = this.root;
     const { width, height, land } = this.size;
     const across = w / width;
     const down = h / height;
-    let base = { width: across, height: down }[this.bounded] ?? Math.min(across, down);
+    let base = { width: this.sheetScale(width, height), height: down }[this.bounded] ?? Math.min(across, down);
     let min = this.bounded ? base : base * ZOOM_STEP ** -12;
     if (land) {
       base = Math.min((w - 2 * CITY_EDGE) / land[2], (h * (1 - CITY_SKY) - CITY_EDGE) / land[3]);

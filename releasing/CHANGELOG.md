@@ -16,6 +16,11 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 - Extract needs a house area or a landmark area, was both and a road area
 - a failed extraction can't be built from
+- the sheets of extracted pieces have 7 to 12 in a row, whichever leaves the fewest gaps, was always 10,
+  and show whole in the smallest window where they can
+- the sample world is laid out by style, the lowest nearest the spawn: a thatched village, a red-roof town, a brick old
+  town and a new city, with the stadium and the cranes beside the roads. 24 small or unfinished buildings are gone, and a
+  fresh install extracts the two modern styles. Areas saved on the old sample world go back to its own
 - the sample world, and so the cities made from it, no longer names the player who made it
 - cities open in MC 26.1 and later, was 26.1.2: the sample world is a 26.1 world, and 26.1 is the oldest version an
   output is stamped with. 26.1 and 26.1.1 are among the versions

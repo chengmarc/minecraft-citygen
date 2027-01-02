@@ -33,16 +33,16 @@
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));   /* as the finished sheet has them (tools/contact_sheet.py) */
-  gap: 10px;
-  align-content: start;
-  padding: 62px 16px 16px;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  place-content: start center;
+  padding-top: 56px;
   overflow-y: auto;
 }
 .viewer-gallery::-webkit-scrollbar { display: none; }
 .viewer-gallery img {
   width: 100%;
   aspect-ratio: 1;
+  padding: 8%;
   object-fit: contain;
   filter: var(--picture-shadow);
   animation: piece-in 360ms var(--ease) both;

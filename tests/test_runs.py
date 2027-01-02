@@ -155,6 +155,11 @@ def test_contact_sheet_saves_each_piece_then_the_sheet_and_names_each_once_its_p
     assert (tmp_path / "_contact_sheet.png").exists()
 
 
+def test_a_contact_sheet_leaves_as_few_gaps_as_it_can():
+    grids = {1: (7, 1), 8: (8, 1), 10: (10, 1), 15: (8, 2), 18: (9, 2), 20: (10, 2), 21: (7, 3), 60: (10, 6)}
+    assert {count: contact_sheet.sheet_grid(count) for count in grids} == grids
+
+
 # --- build
 
 def test_build_constructs_renders_then_exports_into_a_world_named_for_its_seed(monkeypatch, tmp_path):
