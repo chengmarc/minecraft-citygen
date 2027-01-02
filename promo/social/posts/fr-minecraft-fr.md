@@ -3,7 +3,7 @@
 XenForo BBCode. Threads block automated reading: ask the user what one says.
 
 - **Username:** `minecraft-citygen`
-- **To do:** the signature. The spam filter refused it on the new account; try again once the post is public
+- **Set:** the signature, as the picture alone: signatures can't have a link (2027-01-02). The picture shows the website
 - **New version:** change the version in the table and the [virus scan](../posting.md#on-a-new-version) link, and add to the changelog
 
 ## Rules
@@ -21,7 +21,7 @@ first. It gets about one map a month.
 ## Signature
 
 ```text
-[url=https://citygen.chengmarc.com/fr/][img]https://citygen.chengmarc.com/embedded/signatures/signature-fr.png[/img][/url]
+[img]https://citygen.chengmarc.com/embedded/signatures/signature-fr.png[/img]
 ```
 
 ## Post
@@ -79,7 +79,7 @@ Si vous faites une ville avec vos propres bâtiments, postez une capture d’éc
 
 [HEADING=2]Informations[/HEADING]
 
-[B]Analyse antivirus :[/B] [URL=https://www.virustotal.com/gui/file/f680aa2f590bacab479e64f03043b28e23b0442a5f30c71b8543c255d9344b3f]VirusTotal[/URL]
+[B]Analyse antivirus :[/B] [URL=https://www.virustotal.com/gui/file-analysis/NzAxNjJhMDMxMmQ0ZTlkZjM4ZDYxMjBiMGFiMDEwYWI6MTc5ODg4ODMxNw==]VirusTotal[/URL]
 
 [HEADING=2]Historique des versions[/HEADING]
 

@@ -38,8 +38,9 @@ Before sharing a world, remove what holds the player's ID: `players/`, `session.
 
 ## On a new version
 
-1. Scan the installer on [VirusTotal](https://www.virustotal.com). Its link is `https://www.virustotal.com/gui/file/` + the
-   installer's SHA-256, so it's new every time.
+1. Scan the installer on [VirusTotal](https://www.virustotal.com). The posts link to one clean scan,
+   `https://www.virustotal.com/gui/file-analysis/…`, new every time. If an engine flags the installer, report it as a false positive
+   and scan again first.
 2. If the app looks different, redraw the pictures.
 3. Go down the posts in [pages.md](pages.md#posts): each one's file says what to change. Then update "App version".
 

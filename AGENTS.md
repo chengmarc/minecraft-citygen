@@ -9,7 +9,7 @@ A version moves from left to right. Checked on 2027-01-02; update the table at e
 | GitHub release | 2.3.0 | 2.3.0 | 2.3.0 |
 | Microsoft Store | 2.3.0 | 2.3.0 | 2.2.0 |
 
-- 2.3.0 is public on GitHub and on the website since 2027-01-02, and submitted to the Store the same day. The posts are left: see "To do".
+- 2.3.0 is public on GitHub and on the website since 2027-01-02, and submitted to the Store the same day. Its approval is left: see "To do".
 - The landing page (citygen.chengmarc.com) is not part of a release: on every push to main, Workers Builds runs `python3
   packaging/build_site.py` and deploys `dist/site/`.
 
@@ -85,21 +85,13 @@ In this order.
 1. **Links.** [pages.md](promo/social/pages.md) has our pages and the posts, with what's next for each. Posts are
    only in English, Chinese and French, which the user can review; other languages are left for later. Left:
    - MineBBS, 苦力怕论坛 and Minecraft.fr: in review on 2027-01-02. They're in the website's footer already, by the user's
-     decision. Once public, add each to `sameAs`, and try Minecraft.fr's signature again.
+     decision. Once public, add each to `sameAs`.
 2. **Outreach.** Find YouTubers and other content creators who might cover the app, and draft a message to each. The
    agent drafts the contact list and the messages; the user reviews and sends them. Nothing goes out without the user's
    approval.
-3. **2.3.0: the posts.** It's public on GitHub and submitted to the Store, with the installer the user tested. The Store package in `dist/`
-   is from the same build: don't rebuild it unless what ships changes. The sample world isn't offered as a download, by the
-   user's decision. Take out each step once it's done.
-
-   The user:
-   - GitHub: `promo/out/social-preview.png`, in Settings, Social preview;
-   - the posts, from `promo/social/posts/`: Minecraft Forum (edit both, and add the reply in Tools),
-     and, with the installer's VirusTotal link (scanned on 2027-01-02), MineBBS (its version number too), 苦力怕论坛 (its title too) and Minecraft.fr. One that
-     can't be edited in review waits until it's public.
-
-   Later, when the user says so: the Store's approval goes in the table, and "App version" in `pages.md` as each post is edited.
+3. **2.3.0: the Store's approval.** It's public on GitHub and submitted to the Store, and every post is updated. The Store
+   package in `dist/` is from the same build: don't rebuild it unless what ships changes. The sample world isn't offered as a
+   download, by the user's decision. When the user says it's approved, it goes in the table, and this step is taken out.
 
 Maps and videos (`promo/social/content.md`) are paused by the user.
 

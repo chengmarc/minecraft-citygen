@@ -4,7 +4,7 @@ Discuz BBCode: it has no headings, so use `[size=5][b]`.
 
 - **Username:** `mc-citygen`
 - **Set:** 代表作, as MC CityGen
-- **To do:** 个人签名. The editor has no image button, so it may have to be a text link
+- **To do:** 个人签名, as a text link: the one with the picture didn't work (2027-01-02)
 - **Waiting for:** 团队认证. Keep its code, `KLP-4D10FB5B`, in the GitHub repository's description until it's through
 - **New version:** change the version in the title and the table, and the [virus scan](../posting.md#on-a-new-version) link
 
@@ -21,7 +21,7 @@ Cities go in [JE地图](https://klpbbs.com/forum-139-1.html). Its rules need sig
 ## Signature
 
 ```text
-[url=https://citygen.chengmarc.com/zh-CN/][img]https://citygen.chengmarc.com/embedded/signatures/signature-zh.png[/img][/url]
+[url=https://citygen.chengmarc.com/zh-CN/]MC CityGen - 模块化城市搭建工具[/url]
 ```
 
 ## Post
@@ -86,6 +86,6 @@ In 软件资源, as 辅助软件.
 
 [size=5][b]说明[/b][/size]
 
-[size=2][url=https://www.virustotal.com/gui/file/f680aa2f590bacab479e64f03043b28e23b0442a5f30c71b8543c255d9344b3f]查毒报告[/url]
+[size=2][url=https://www.virustotal.com/gui/file-analysis/NzAxNjJhMDMxMmQ0ZTlkZjM4ZDYxMjBiMGFiMDEwYWI6MTc5ODg4ODMxNw==]查毒报告[/url]
 非 Minecraft 官方产品，未经 Mojang 或微软批准，也与其无关。[/size]
 ```

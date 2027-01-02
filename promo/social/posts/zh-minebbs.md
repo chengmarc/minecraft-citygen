@@ -94,6 +94,6 @@ The same words as [苦力怕论坛's post](zh-klpbbs.md#post), in XenForo's BBCo
 
 [HEADING=2]说明[/HEADING]
 
-[SIZE=2][URL=https://www.virustotal.com/gui/file/f680aa2f590bacab479e64f03043b28e23b0442a5f30c71b8543c255d9344b3f]查毒报告[/URL]
+[SIZE=2][URL=https://www.virustotal.com/gui/file-analysis/NzAxNjJhMDMxMmQ0ZTlkZjM4ZDYxMjBiMGFiMDEwYWI6MTc5ODg4ODMxNw==]查毒报告[/URL]
 非 Minecraft 官方产品，未经 Mojang 或微软批准，也与其无关。[/SIZE]
 ```
