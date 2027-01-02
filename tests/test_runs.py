@@ -14,7 +14,8 @@ from citygen.core.assemble import City
 from citygen.core.road_pieces import load_road_pieces
 from citygen.errors import RunFailure
 from citygen.paths import DEFAULT_WORLD
-from citygen.settings import ALGO, Area, ROAD_SETS, SAMPLE_STYLES
+from citygen.sample_world import ROAD_SETS, SAMPLE_STYLES
+from citygen.settings import ALGO, Area
 from citygen.tools import contact_sheet
 from citygen.tools.world_reader import World
 

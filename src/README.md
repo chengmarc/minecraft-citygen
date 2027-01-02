@@ -23,7 +23,8 @@ formats and renderers they use in `tools/`.
 | --- | --- |
 | [step1_extract.py](citygen/step1_extract.py) | **The Extract tab's run**: export each marked road piece and building as `.schem`, write `catalog.json`, render the contact sheets |
 | [step2_build.py](citygen/step2_build.py) | **The Build tab's run**: the city as one `.schem`, its render, and the exported world |
-| [settings.py](citygen/settings.py) | The algorithm's knobs (`Algo`), the bundled world's sample areas |
+| [settings.py](citygen/settings.py) | The algorithm's knobs (`Algo`), and an area of the source world |
+| [sample_world.py](citygen/sample_world.py) | Where the sample world's roads and buildings are |
 | [paths.py](citygen/paths.py) | Where the app keeps its data, and every output's path |
 | **core/** | |
 | [road_network.py](citygen/core/road_network.py) | The road grid for a seed, and the road tile catalogue |
@@ -109,7 +110,7 @@ from extraction to export, its position turning with its tile.
 Each asset is a cuboid between a **gold** block at its bottom south-east corner and a **diamond** at its top north-west
 one, with an **emerald** beside the gold at ground level. An asset with malformed markers is skipped, not repaired.
 
-**Roads and fill props** come with the app, in two sets (`ROAD_SETS` in settings.py), each an area of the sample world.
+**Roads and fill props** come with the app, in two sets (`ROAD_SETS` in sample_world.py), each an area of the sample world.
 Extract reads the chosen one from there whatever the source world is, stamped with the source world's version, so their
 blocks must still go by the same names in every version the app names. A road area of the user's own takes
 their place, and must have every piece but the fill props: sets aren't mixed, as each has its own ground

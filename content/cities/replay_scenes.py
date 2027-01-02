@@ -27,7 +27,8 @@ from citygen.gui.form import build_algo, form_values   # noqa: E402
 from citygen.paths import (   # noqa: E402
     APP_NAME, BUILDS_SCHEM, city_render_path, CONTACT_SHEETS, DEFAULT_WORLD,
 )
-from citygen.settings import Area, ROAD_SETS, SAMPLE_STYLES   # noqa: E402
+from citygen.sample_world import DEFAULT_ROADS, DEFAULT_STYLE, SAMPLE_STYLES   # noqa: E402
+from citygen.settings import Area   # noqa: E402
 from citygen.tools.world_reader import source_data_version   # noqa: E402
 
 CITIES = Path(__file__).resolve().parent
@@ -73,8 +74,8 @@ def app_is_open():
 def areas(scene):
     """The scene's roads and areas: its own, else those of its style of the sample world, a fresh install's if it names none."""
     own = {key: [(area["start"], area["end"]) for area in chosen] for key, chosen in scene.get("areas", {}).items()}
-    return {"road": scene.get("roads", next(iter(ROAD_SETS))),
-            **{key: [Area.between(*corners) for corners in chosen] for key, chosen in {**SAMPLE_STYLES[scene.get("style", "modern")], **own}.items()}}
+    return {"road": scene.get("roads", DEFAULT_ROADS),
+            **{key: [Area.between(*corners) for corners in chosen] for key, chosen in {**SAMPLE_STYLES[scene.get("style", DEFAULT_STYLE)], **own}.items()}}
 
 
 def replay(name, scene):

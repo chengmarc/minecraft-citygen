@@ -15,7 +15,8 @@ from citygen.errors import RunFailure
 from citygen.paths import (
     BUILD_CATALOG, BUILDS_RENDERS, BUILDS_SCHEM, CONTACT_SHEETS, DEFAULT_WORLD, ROADS_RENDERS, ROADS_SCHEM,
 )
-from citygen.settings import Area, BUILD_MARKER_Y_RANGE, ROAD_SETS
+from citygen.sample_world import ROAD_SETS
+from citygen.settings import Area, BUILD_MARKER_Y_RANGE
 from citygen.tools.contact_sheet import render_contact_sheet
 from citygen.tools.render_isometric import PIECE_SCALE, render_cells_visible_iso, render_schem_visible_iso
 from citygen.tools.catalog import assemble, new_entry, piece_path, STACK_PARTS, WHOLE, write_catalog

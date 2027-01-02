@@ -305,7 +305,8 @@ def test_a_city_records_only_what_differs_from_a_fresh_install():
 
 
 def test_a_city_records_its_style_by_name_and_is_replayed_from_its_areas():
-    from citygen.settings import Area, SAMPLE_STYLES
+    from citygen.sample_world import SAMPLE_STYLES
+    from citygen.settings import Area
 
     config = fresh_config()
     config["extraction"].update({key: [{"start": list(start), "end": list(end)} for start, end in corners]

@@ -24,7 +24,8 @@ from citygen.gui import files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
-from citygen.settings import ALGO, Area, CHUNK_SIZE, ROAD_SETS
+from citygen.sample_world import ROAD_SETS
+from citygen.settings import ALGO, Area, CHUNK_SIZE
 
 
 NO_AREA = {"start": None, "end": None}   # as it was saved before 2.3.0

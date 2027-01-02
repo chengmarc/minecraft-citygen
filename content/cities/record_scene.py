@@ -12,21 +12,17 @@ Every press of Preview picks a new seed, and the Build takes the last one, so re
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
 from citygen.gui.form import form_values   # noqa: E402
+from citygen.gui.worlds import same_folder   # noqa: E402
 from citygen.paths import DEFAULT_WORLD, SETTINGS   # noqa: E402
-from citygen.settings import ROAD_SETS, SAMPLE_AREAS, SAMPLE_STYLES   # noqa: E402
+from citygen.sample_world import DEFAULT_ROADS, DEFAULT_STYLE, ROAD_SETS, SAMPLE_AREAS, SAMPLE_STYLES   # noqa: E402
 
 SCENES = Path(__file__).with_name("scenes.json")
-
-
-def _same_path(first, second):
-    return os.path.normcase(os.path.normpath(first)) == os.path.normcase(os.path.normpath(second))
 
 
 def scene_of(config):
@@ -42,14 +38,14 @@ def scene_of(config):
         scene["algo"] = algo
 
     world = extraction.get("world_path", DEFAULT_WORLD)
-    if not _same_path(world, DEFAULT_WORLD):
+    if not same_folder(world, DEFAULT_WORLD):
         scene["world"] = world
 
     areas = {}
-    roads = extraction.get("roads", next(iter(ROAD_SETS)))
+    roads = extraction.get("roads", DEFAULT_ROADS)
     if roads not in ROAD_SETS:   # the user's own
         areas["road"] = extraction["road"]
-    elif roads != next(iter(ROAD_SETS)):
+    elif roads != DEFAULT_ROADS:
         scene["roads"] = roads
 
     def saved(areas):   # as the app saves them
@@ -60,7 +56,7 @@ def scene_of(config):
                   if all(chosen[key] == saved(own) for key, own in sample.items())), None)
     if style is None:
         areas.update({key: area for key, area in chosen.items() if area != saved(SAMPLE_AREAS[key])})
-    elif style != "modern":   # a fresh install's
+    elif style != DEFAULT_STYLE:
         scene["style"] = style
     if areas:
         scene["areas"] = areas

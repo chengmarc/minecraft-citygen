@@ -17,7 +17,8 @@ from citygen.paths import (
     BUILDS_RENDERS, CONTACT_SHEETS, DEFAULT_WORLD, EXTRACTION_STAMP, ROADS_RENDERS,
     WORLD_PREVIEW_CACHE,
 )
-from citygen.settings import Area, ROAD_SETS, SAMPLE_AREAS
+from citygen.sample_world import DEFAULT_ROADS, ROAD_SETS, SAMPLE_AREAS
+from citygen.settings import Area
 from citygen.tools.contact_sheet import sheet_grid
 from citygen.tools.world_reader import (
     detect_world_data_version, has_region_files, release_name_for, resolve_region_dir, source_data_version,
@@ -28,7 +29,6 @@ from citygen.tools.world_reader import (
 
 # The roads are one of ROAD_SETS, or the user's own, from the source world's road area.
 _OWN_ROADS = "own"
-_DEFAULT_ROADS = next(iter(ROAD_SETS))
 
 _BUILDING_AREAS = tuple(SAMPLE_AREAS)   # house, landmark: a city needs either
 
@@ -41,7 +41,7 @@ def _saved_areas(corners):
 def default_extraction():
     return {
         "world_path": DEFAULT_WORLD,
-        "roads": _DEFAULT_ROADS,
+        "roads": DEFAULT_ROADS,
         "road": [],
         **{key: _saved_areas(corners) for key, corners in SAMPLE_AREAS.items()},
     }
@@ -85,7 +85,7 @@ def _roads(saved):
     if roads is None and own:
         in_sample = worlds.same_folder(str(saved.get("world_path", "")), DEFAULT_WORLD)
         roads = next((name for name, corners in ROAD_SETS.items() if in_sample and own == [corners]), _OWN_ROADS)
-    return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and own) else _DEFAULT_ROADS
+    return roads if roads in ROAD_SETS or (roads == _OWN_ROADS and own) else DEFAULT_ROADS
 
 
 # --- Keeping the pieces between launches
@@ -238,7 +238,7 @@ class ExtractTab:
             state = sample
         else:
             state = {**saved, "world_path": folder, **{key: [] for key in ("road", *_BUILDING_AREAS)}}
-        self._save({**state, "roads": roads if roads in ROAD_SETS else _DEFAULT_ROADS})
+        self._save({**state, "roads": roads if roads in ROAD_SETS else DEFAULT_ROADS})
         files.clear_pipeline_artifacts()
         return {"changed": True}
 
@@ -266,7 +266,7 @@ class ExtractTab:
         """The areas the region map opens with: those saved, or on the sample world, its own."""
         saved = _corners(self._saved().get(key))
         if not saved and worlds.same_folder(self.world_path(), DEFAULT_WORLD):
-            saved = {"road": [ROAD_SETS[_DEFAULT_ROADS]], **SAMPLE_AREAS}[key]
+            saved = {"road": [ROAD_SETS[DEFAULT_ROADS]], **SAMPLE_AREAS}[key]
         return _saved_areas(saved)
 
     def set_areas(self, key, areas):
