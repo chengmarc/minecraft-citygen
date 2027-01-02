@@ -14,5 +14,6 @@ src/site/embedded/signatures/*.png linguist-generated
 src/site/embedded/posts/* linguist-generated
 
 # packaging/site_buildings.py (runs the app's pipeline, which the site's host can't)
-src/site/assets/city-planner/* linguist-generated
+src/site/assets/city-planner/city-*.json linguist-generated
+src/site/assets/city-planner/sprites-*.webp linguist-generated
 src/site/assets/blocks/* linguist-generated

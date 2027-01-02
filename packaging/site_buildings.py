@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import json
 import random
-import shutil
 import sys
 from pathlib import Path
 
@@ -148,8 +147,7 @@ def main():
     if replay_scenes.app_is_open():
         raise SystemExit(f"Close {paths.APP_NAME} first: rebuilding the cities clears appdata/ underneath it.")
     scenes = json.loads(replay_scenes.SCENES.read_text(encoding="utf-8"))
-    shutil.rmtree(PLANNER, ignore_errors=True)
-    PLANNER.mkdir(parents=True)
+    PLANNER.mkdir(exist_ok=True)   # kept, as board.svg in it is made by hand
     for name, scene in SETS.items():
         replay_scenes.replay(scene, scenes[scene])
         make_set(name)
