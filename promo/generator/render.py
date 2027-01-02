@@ -11,10 +11,10 @@ folder if there's more than one:
   portfolio.html
     promo/out/portfolio.png              a square tile for the portfolio section of a job profile
   forums/
-    promo/out/signatures/                the forum signatures (../social/posts/), one per language, copied to
-    src/site/embedded/signatures/        whose address every forum shows them from: never rename one
-    promo/out/posts/                     the forum posts' pictures (../social/posts/), 900 wide, copied to
-    src/site/embedded/posts/             whose address the posts show them from: never rename one
+    src/site/embedded/signatures/        the forum signatures (../social/posts/), one per language, whose address every
+                                         forum shows them from: never rename one
+    src/site/embedded/posts/             the forum posts' pictures (../social/posts/), 900 wide, whose address the posts
+                                         show them from: never rename one
 
 shared/ has the look they have in common. They are drawn from the app's own files: its icon, its cities, and its window in
 each language, which store/capture_windows.py shoots first from the cities content/cities/replay_scenes.py builds. Uses
@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import argparse
 import os
-import shutil
 import struct
 import subprocess
 import sys
@@ -44,8 +43,8 @@ from pathlib import Path
 GENERATOR = Path(__file__).resolve().parent
 ROOT = GENERATOR.parents[1]
 STORE = "promo/out/store"
-SIGNATURES = "promo/out/signatures"
-POSTS = "promo/out/posts"
+SIGNATURES = "src/site/embedded/signatures"
+POSTS = "src/site/embedded/posts"
 EDGE_PROFILE = ROOT / "build" / "edge-render"  # a profile of its own, so a running Edge isn't involved
 
 # Every image is in every language, with captions.js's words, each in its own folder, and with the language in its name.
@@ -171,31 +170,25 @@ def main() -> None:
     if "store" in places:
         save_site_screenshots(ROOT / STORE / "en", SITE / "embedded" / "readme")
     if "forums" in places:
-        (SITE / "embedded" / "signatures").mkdir(exist_ok=True)
-        for code in LANGUAGES:
-            name = f"signature-{code}.png"
-            shutil.copyfile(ROOT / SIGNATURES / name, SITE / "embedded" / "signatures" / name)
-        save_post_pictures(edge, ROOT / POSTS, SITE / "embedded" / "posts")
-        save_download_buttons(edge, SITE / "embedded" / "posts")
+        save_post_pictures(edge, ROOT / POSTS)
+        for code in POST_LANGUAGES:   # PNG, as their corners are transparent
+            render(edge, f"{POSTS}/download-{code}.png", f"forums/post.html#{code}.download", 900, POST_BUTTON, 1)
 
 
-def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
-    """Draw and crop the posts' pictures into ``out``, as JPEG, and copy them to ``folder``."""
+def save_post_pictures(edge: str, folder: Path) -> None:
+    """Draw and crop the posts' pictures into ``folder``, as JPEG."""
     from PIL import Image
 
     def save(image: Image.Image, name: str) -> None:
-        image.convert("RGB").save(out / f"{name}.jpg", quality=90, optimize=True, progressive=True)
-        shutil.copyfile(out / f"{name}.jpg", folder / f"{name}.jpg")
+        image.convert("RGB").save(folder / f"{name}.jpg", quality=90, optimize=True, progressive=True)
 
-    out.mkdir(parents=True, exist_ok=True)
     folder.mkdir(parents=True, exist_ok=True)
     for code in POST_LANGUAGES:
         for name, height in POST_DRAWN.items():
-            drawn = f"{POSTS}/{name}-{code}.png"
+            drawn = f"build/posts/{name}-{code}.png"
             render(edge, drawn, f"forums/post.html#{code}.{name}", 900, height, 1)
             with Image.open(ROOT / drawn) as image:
                 save(image, f"{name}-{code}")
-            (ROOT / drawn).unlink()
     crops = [(name, SITE / file, box, width, 1) for name, (file, box, width) in POST_CROPS.items()]
     for code in POST_LANGUAGES:
         # English's is kept in the site. Another's is only there once the Store's images have been made.
@@ -207,14 +200,6 @@ def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
         with Image.open(file) as image:
             part = image.crop(tuple(round(edge * scale) for edge in box))
         save(part.resize((width, round(part.height * width / part.width)), Image.Resampling.LANCZOS), name)
-
-
-def save_download_buttons(edge: str, folder: Path) -> None:
-    """Draw the posts' download buttons, and copy them to ``folder``: PNG, as their corners are transparent."""
-    for code in POST_LANGUAGES:
-        name = f"download-{code}.png"
-        render(edge, f"{POSTS}/{name}", f"forums/post.html#{code}.download", 900, POST_BUTTON, 1)
-        shutil.copyfile(ROOT / POSTS / name, folder / name)
 
 
 def save_site_screenshots(english: Path, folder: Path) -> None:

@@ -1,5 +1,5 @@
-// The image viewer: wheel to zoom about the cursor, drag to pan, double-click to fit. The image and an optional
-// overlay share one transformed layer, so the overlay is placed in image pixels and follows every zoom and pan.
+// The image viewer: wheel to zoom about the cursor, drag to pan, double-click to fit. The image and the boxes over it
+// share one transformed layer, so a box is placed in image pixels and follows every zoom and pan.
 
 "use strict";
 
@@ -8,26 +8,29 @@ const ZOOM_STEP = 1.12;   // each notch of the wheel
 // left above it for what stands on it, and this many pixels around the rest.
 const CITY_SKY = 0.17;
 const CITY_EDGE = 12;
+const SHEET_CELL = 200;   // a piece's place on a contact sheet, as in tools/contact_sheet.py
+const SHEET_FOOT = 8;     // what's left under a sheet that shows whole
 
 class ImageViewer {
   constructor(root) {
     this.root = root;
     root.innerHTML = `
-      <div class="viewer-canvas"><div class="viewer-layer" hidden><img alt="" draggable="false"><div class="viewer-overlay" hidden></div></div></div>
+      <div class="viewer-canvas"><div class="viewer-layer" hidden><img alt="" draggable="false"><div class="viewer-boxes"></div></div></div>
       <div class="viewer-placeholder"><i class="icon icon-${root.dataset.icon}"></i><p></p></div>
       <div class="viewer-tools"><button type="button" data-zoom="-1" data-text-title="zoomOut">\u2212</button><output></output><button type="button" data-zoom="1" data-text-title="zoomIn">+</button></div>`;
     this.layer = $(".viewer-layer", root);
     this.img = $("img", root);
-    this.overlay = $(".viewer-overlay", root);
+    this.boxes = $(".viewer-boxes", root);
     this.placeholder = $(".viewer-placeholder", root);
     this.zoomReadout = $("output", root);
     for (const button of $$("button", root)) {
       for (const press of ["pointerdown", "dblclick"]) button.addEventListener(press, (event) => event.stopPropagation());   // not a pan
       button.addEventListener("click", () => this.zoomBy(button.dataset.zoom * 2));
     }
-    this.interceptPointer = () => false;   // (event) => true to take a press away from panning
-    // data-bounded="width" or "height": the picture fills the viewer that way at the least, and can't be dragged off
-    // into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
+    this.onDraw = null;   // (event): a viewer to draw on has the plain drag call this, and pans with the middle button or Shift
+    root.addEventListener("mousedown", (event) => { if (event.button === 1) event.preventDefault(); });   // no autoscroll
+    // data-bounded="width" or "height": the picture fills the viewer that way at the least (a contact sheet less, to show
+    // whole), and can't be dragged off into empty space. Unbounded, it fits whole, and can be zoomed out past that and dragged anywhere. See limits().
     this.bounded = root.dataset.bounded;
     this.top = Number(root.dataset.top ?? 0);   // room for what's over the viewer's top: a bounded picture starts below it
     this.fitted = true;   // at the base view, so a resize fits it again
@@ -42,6 +45,7 @@ class ImageViewer {
     root.addEventListener("dblclick", () => this.fit());
     new ResizeObserver(() => {
       if (!root.clientWidth) return;   // its tab is hidden: it has no size to fit to until it's back
+      if (this.gallery?.isConnected) this.fitGallery();
       if (this.fitted) this.fit();
       else if (this.hasImage()) this.apply();   // bounded, it's held inside the new size
     }).observe(root);
@@ -90,7 +94,7 @@ class ImageViewer {
       return false;
     }
     const size = { width: next.naturalWidth, height: next.naturalHeight };
-    await this.scene?.finish();   // a city going up is let land first; its render then takes its place
+    await this.scene?.finish?.();   // a city going up is let land first; its render then takes its place
     const keepView = this.hasImage() && size.width === this.size.width && size.height === this.size.height;
     this.gallery?.remove();
     if (!keepView) this.layer.classList.add("loading");
@@ -109,18 +113,11 @@ class ImageViewer {
    *  it's being built. If it can't, what's on show stays. */
   async startScene({ plan, sheet }, progress) {
     const asked = this.asked = {};
-    let scene;
-    if (progress) {
-      const [answer, pictures] = await Promise.all([fetch(plan), loadSheet(sheet)]);
-      if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
-      scene = new CityScene(await answer.json(), pictures, progress);
-    } else {
-      scene = await CityPlan.load(plan, sheet, this.root.classList.contains("show-streets") ? "streets" : "city");
-    }
-    if (asked !== this.asked) {   // another was asked for since
-      scene.dispose();
-      return;
-    }
+    const [answer, pictures] = await Promise.all([fetch(plan), progress ? loadSheet(sheet) : printedSheet(sheet)]);
+    if (!answer.ok) throw new Error(`${plan}: ${answer.status}`);
+    const city = await answer.json();
+    if (asked !== this.asked) return;   // another was asked for since
+    const scene = progress ? new CityScene(city, pictures, progress) : cityPlan(city, pictures);
     // A city as big as the one on show keeps the zoom and the pan, over the same part of its land.
     const before = this.hasImage() && !this.fitted && this.size.land;
     const [landX, landY, landWidth] = scene.land;
@@ -145,7 +142,8 @@ class ImageViewer {
   }
 
   clearScene() {
-    this.scene?.dispose();
+    this.scene?.stop?.();   // a plan has nothing under way
+    if (this.scene) discard(this.scene.element);
     this.scene = null;
     this.root.classList.remove("planned");
     this.img.hidden = false;
@@ -157,16 +155,31 @@ class ImageViewer {
   }
 
   /** The ``index``-th (from 1) piece a run has rendered, added to a gallery that grows while it renders the rest.
-   *  The first piece starts the gallery afresh; the finished image replaces it. */
-  addPiece(index, src) {
+   *  The first piece starts the gallery afresh, laid out as the finished image that replaces it: a sheet of
+   *  ``columns`` by ``rows``. */
+  addPiece(index, [columns, rows], src) {
     if (index === 1 || !this.gallery?.isConnected) {
       this.gallery?.remove();
       this.gallery = make("div", { className: "viewer-gallery" });
+      this.sheet = [columns * SHEET_CELL, rows * SHEET_CELL];
+      this.gallery.style.setProperty("--columns", columns);
       $(".viewer-tools", this.root).before(this.gallery);
       this.show("gallery");
+      this.fitGallery();
     }
     this.gallery.append(make("img", { alt: "", draggable: false, src }));
     this.gallery.scrollTo({ top: this.gallery.scrollHeight, behavior: "smooth" });   // keep the newest in view
+  }
+
+  fitGallery() {
+    if (this.root.clientWidth) this.gallery.style.setProperty("--cell", `${SHEET_CELL * this.sheetScale(...this.sheet)}px`);
+  }
+
+  /** The scale a contact sheet is shown at: whole, if its pieces aren't smaller than ten across the viewer, and never
+   *  wider than it. */
+  sheetScale(width, height) {
+    const { clientWidth: w, clientHeight: h } = this.root;
+    return Math.min(w / width, Math.max((h - this.top - SHEET_FOOT) / height, w / (10 * SHEET_CELL)));
   }
 
   hasImage() {
@@ -174,14 +187,14 @@ class ImageViewer {
   }
 
   /** What the view may be, in scale: ``base``, that of the base view, where the picture goes across the viewer's width
-   *  or down its height (bounded), is whole in it (unbounded), or fits by its land (a city); and ``min`` and ``max``, how
+   *  (see sheetScale()) or down its height (bounded), is whole in it (unbounded), or fits by its land (a city); and ``min`` and ``max``, how
    *  far it zooms: bounded, never smaller; unbounded, 12 notches smaller; and 40 notches bigger (1.12x a notch). */
   limits() {
     const { clientWidth: w, clientHeight: h } = this.root;
     const { width, height, land } = this.size;
     const across = w / width;
     const down = h / height;
-    let base = { width: across, height: down }[this.bounded] ?? Math.min(across, down);
+    let base = { width: this.sheetScale(width, height), height: down }[this.bounded] ?? Math.min(across, down);
     let min = this.bounded ? base : base * ZOOM_STEP ** -12;
     if (land) {
       base = Math.min((w - 2 * CITY_EDGE) / land[2], (h * (1 - CITY_SKY) - CITY_EDGE) / land[3]);
@@ -225,7 +238,8 @@ class ImageViewer {
   apply() {
     if (this.hasImage()) this.constrain();
     this.layer.style.transform = `translate(${this.x}px, ${this.y}px) scale(${this.scale})`;
-    this.overlay.style.borderWidth = `${2 / this.scale}px`;   // a 2px outline at any zoom
+    this.boxes.style.setProperty("--pixel", `${1 / this.scale}px`);   // their outlines and buttons are as big at any zoom
+    this.boxes.style.setProperty("--unzoom", 1 / this.scale);
     this.zoomReadout.value = `${Math.round(this.scale * 100)}%`;
   }
 
@@ -239,11 +253,19 @@ class ImageViewer {
     };
   }
 
-  /** Draw ``{x, y, width, height}`` (image pixels) over the image, or nothing for null. */
-  setOverlay(rect) {
-    this.overlay.hidden = !rect;
-    const { x: left, y: top, width, height } = rect ?? {};
-    for (const [side, pixels] of Object.entries({ left, top, width, height })) this.overlay.style[side] = `${pixels}px`;
+  /** Draw boxes over the image, each ``{x, y, width, height}`` in its pixels, and a button on it if it has ``remove()``. */
+  setBoxes(boxes) {
+    this.boxes.replaceChildren(...boxes.map(({ x: left, y: top, width, height, remove }) => {
+      const box = make("div", { className: "viewer-box" });
+      for (const [side, pixels] of Object.entries({ left, top, width, height })) box.style[side] = `${pixels}px`;
+      if (remove) {
+        const button = make("button", { type: "button", textContent: "\u00d7", title: TEXT.page.map.remove, ariaLabel: TEXT.page.map.remove });
+        for (const press of ["pointerdown", "dblclick"]) button.addEventListener(press, (event) => event.stopPropagation());   // not a pan
+        button.addEventListener("click", remove);
+        box.append(button);
+      }
+      return box;
+    }));
   }
 
   // A notch of the wheel at a time, about the cursor.
@@ -268,8 +290,12 @@ class ImageViewer {
   }
 
   onPointerDown(event) {
-    if (this.busy || event.button !== 0 || !this.hasImage()) return;
-    if (this.interceptPointer(event)) return;
+    const middle = this.onDraw && event.button === 1;
+    if (this.busy || (event.button !== 0 && !middle) || !this.hasImage()) return;
+    if (this.onDraw && !middle && !event.shiftKey) {
+      this.onDraw(event);
+      return;
+    }
     const startX = event.clientX - this.x;
     const startY = event.clientY - this.y;
     this.root.classList.add("dragging");

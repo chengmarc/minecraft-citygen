@@ -39,7 +39,7 @@ async function start() {
   const steps = Object.fromEntries($$(".step").map((step) => [step.dataset.tab, step]));
   const grounds = Object.fromEntries($$(".ground-run").map((ground) => [ground.dataset.tab, ground]));
   // Each tab's run: its bar and its button, whether it's going, and from Python, whether it can: Extract needs its
-  // world and areas, Build the extracted pieces.
+  // world and an area, Build the extracted pieces.
   const runs = {
     extract: { bar: new ProgressBar(grounds.extract, "extract"), button: $("#extract-button"), running: false },
     build: { bar: new ProgressBar(grounds.build, "build"), button: $('#build [data-action="run"]'), running: false },
@@ -101,14 +101,14 @@ async function start() {
     const { error } = await begin();
     if (!error) return;
     runs[tab].running = false;
-    if (tab === "build") busy = false;
     draw();
-    showError(describeError(error, tab));
+    showError(describeError(error));
   }
 
   // --- Extract
-  const targetVersion = $("#target-version");
   const regionMap = new RegionMap($("#region-dialog"), api);
+  const roads = $("#roads");
+  let chosenRoads = null;   // the roads in use, whatever the list shows while the map's open
 
   function showExtraction({ extraction, gates }) {
     const code = document.documentElement.lang;
@@ -116,25 +116,29 @@ async function start() {
     $("#world-name").value = extraction.sampleWorld ? TEXT.page.worlds.sample : extraction.worldName;
     $("#world-name").title = extraction.worldPath;
     $("#source-version").value = extraction.sourceVersion;
-    targetVersion.replaceChildren(
-      ...extraction.versions.map((value) => new Option(value === "auto" ? TEXT.autoVersion : value, value)),
-    );
-    targetVersion.value = extraction.targetVersion;
+    $("#opens-in").value = fill(TEXT.andLater, { version: extraction.opensIn });
     for (const [key, card] of Object.entries(areas)) {
       const selected = extraction.areas[key];
       card.classList.toggle("selected", selected);
       $(".area-state", card).textContent = selected ? TEXT.areaSelected : TEXT.areaNotSelected;
       $("button", card).disabled = !extraction.worldReady;
+      // No area, no pieces to see.
+      const view = $(`#extract .plan-switch [data-view="${key}s"]`);
+      view.disabled = !selected;
+      if (!selected && view.ariaPressed === "true") showPieces("roads");
     }
+    chosenRoads = extraction.roads;
+    roads.replaceChildren(...extraction.roadChoices.map((name) => new Option(TEXT.page.roads[name], name)));
+    roads.value = chosenRoads;
+    $('[value="own"]', roads).disabled = !extraction.worldReady;
+    $("#road-area-button").hidden = chosenRoads !== "own";
+    $("#roads-state").textContent = chosenRoads === "own" ? TEXT.areaSelected : TEXT.page.roads.included;
     setGates(gates);
   }
-  showExtraction(boot);
-
-  targetVersion.addEventListener("change", async () => showExtraction(await api.set_target_version(targetVersion.value)));
 
   // Browse to a world, or back to the sample one.
   const worldList = new WorldList($("#worlds-dialog"), api, (answer) => {
-    if (answer.warning) showError(describeError(answer.warning, "extract"));
+    if (answer.warning) showError(describeError(answer.warning));
     if (answer.changed) {   // a new world: its artifacts were cleared, so nothing is done yet
       runs.extract.bar.reset();
       cityChanged();
@@ -144,15 +148,27 @@ async function start() {
   });
   $("#browse-button").addEventListener("click", () => worldList.find());
 
-  for (const [key, card] of Object.entries(areas)) {
-    $("button", card).addEventListener("click", async () => {
-      const bounds = await api.area_bounds(key);
-      regionMap.open(TEXT.areaTitles[key], bounds, async (start, end) => {
-        showExtraction(await api.set_area(key, start, end));
-        if (JSON.stringify([start, end]) !== JSON.stringify([bounds.start, bounds.end])) runs.extract.bar.reset();   // to extract again
-      });
+  async function chooseArea(key) {
+    const before = await api.chosen_areas(key);
+    const roadsBefore = chosenRoads;
+    regionMap.open(key, before, async (chosen) => {
+      showExtraction(await api.set_areas(key, chosen));
+      const same = JSON.stringify(chosen) === JSON.stringify(before) && chosenRoads === roadsBefore;
+      if (!same) runs.extract.bar.reset();   // to extract again
     });
   }
+  for (const [key, card] of Object.entries(areas)) $("button", card).addEventListener("click", () => chooseArea(key));
+
+  // The roads: those that come with the app, or one's own, which need their area. Left without one, they stay as they were.
+  roads.addEventListener("change", async () => {
+    if (roads.value === "own") chooseArea("road");
+    else {
+      showExtraction(await api.set_roads(roads.value));
+      runs.extract.bar.reset();
+    }
+  });
+  $("#road-area-button").addEventListener("click", () => chooseArea("road"));
+  $("#region-dialog").addEventListener("close", () => { roads.value = chosenRoads; });
 
   // The roads, the houses or the landmarks. A run shows each as it gets to it, until one is picked by hand.
   let following = false;
@@ -161,6 +177,7 @@ async function start() {
     for (const { dataset } of $$("button", pieces)) viewers[dataset.view].root.hidden = dataset.view !== view;
   });
   pieces.addEventListener("click", () => { following = false; });
+  showExtraction(boot);
 
   runs.extract.button.addEventListener("click", () => {
     following = true;
@@ -177,12 +194,7 @@ async function start() {
     if (!runs.build.ready || runs.build.running) return;
     shown = busy = true;
     draw();
-    const answer = await api.show_city(form.state(), fresh);
-    if (answer.error) {
-      busy = false;
-      draw();
-      showError(describeError(answer.error, "build"));
-    } else form.setState(answer.state);   // the seed
+    form.setState(await api.show_city(form.state(), fresh));   // the seed
   }
 
   /** The city on show isn't what a build would make any more: show the one that is, if the tab's open. */
@@ -215,7 +227,7 @@ async function start() {
   runs.build.button.addEventListener("click", async () => {
     if (built) {
       const { error } = await api.show_world();
-      if (error) showError(describeError(error, "build"));
+      if (error) showError(describeError(error));
       return;
     }
     clearTimeout(showTimer);
@@ -250,9 +262,9 @@ async function start() {
       draw();
     },
     // Extract's pieces, as each one is rendered.
-    piece: ({ viewer, index, src }) => {
+    piece: ({ viewer, index, sheet, src }) => {
       if (following && index === 1) showPieces(viewer);
-      if (src) viewers[viewer].addPiece(index, src);
+      if (src) viewers[viewer].addPiece(index, sheet, src);
     },
     done: ({ tab, images }) => {
       runs[tab].bar.jump(100);
@@ -267,7 +279,7 @@ async function start() {
       const { bar, running } = runs[tab];
       const failure = describeFailure(tab, payload);
       if (tab === "build") {
-        viewers.city.scene?.stop();   // it stays as far as it got
+        viewers.city.scene?.stop?.();   // it stays as far as it got
         busy = false;
         draw();
       }

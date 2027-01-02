@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Monde d’exemple",
-      "sampleNote": "Fourni avec MC CityGen, ses trois zones déjà choisies",
+      "sampleNote": "Fourni avec MC CityGen, ses zones déjà choisies",
       "folder": "Autre dossier…",
       "searching": "Recherche de vos mondes…",
       "done": "Il n’y est pas ? Choisissez son dossier.",
@@ -43,8 +43,8 @@
       "browse": "Parcourir",
       "source": "Version source",
       "sourceTip": "La version de MC du monde sélectionné.",
-      "target": "Version cible",
-      "targetTip": "Permet de confirmer la version de MC dans laquelle vous comptez coller. MC CityGen marque quand même les fichiers exportés avec la version du monde source.",
+      "opensIn": "S'ouvre dans",
+      "opensInTip": "Les versions de MC qui ouvrent le monde de la ville et son fichier .schem.",
       "run": "Extraire"
     },
     "areas": {
@@ -63,6 +63,13 @@
       "how": "Comment marquer ?",
       "choose": "Sur la carte"
     },
+    "roads": {
+      "tip": "Les routes de la ville. Utilisez celles fournies avec MC CityGen, ou les vôtres, prises dans votre monde.",
+      "included": "Fournies",
+      "modern": "Modernes",
+      "medieval": "Médiévales",
+      "own": "Les miennes…"
+    },
     "build": {
       "streets": "Rues",
       "city": "Ville",
@@ -72,7 +79,9 @@
       "run": "Construire"
     },
     "map": {
-      "select": "glisser pour sélectionner",
+      "select": "glisser pour ajouter une zone",
+      "remove": "Retirer la zone",
+      "middle": "Bouton du milieu",
       "pan": "glisser pour déplacer",
       "zoom": "molette pour zoomer",
       "cancel": "Annuler",
@@ -83,24 +92,26 @@
   "tabs": {
     "extract": {
       "ready": "Extraire les pièces de routes, de maisons et de monuments des zones choisies.",
-      "blocked": "Choisissez d'abord un monde MC et les trois zones.",
+      "blocked": "Choisissez d'abord un monde MC, puis une zone de maisons, une zone de monuments, ou les deux.",
       "preparing": "Préparation de l'extraction",
-      "failed": "Échec de l'extraction",
-      "running": { "title": "Extraction en cours", "message": "Une extraction est déjà en cours." }
+      "failed": "Échec de l'extraction"
     },
     "build": {
       "ready": "Construire cette ville, et un monde MC qui la contient.",
       "blocked": "Extrayez d’abord vos pièces.",
       "preparing": "Préparation du chantier",
-      "failed": "Échec de la génération",
-      "running": { "title": "Construction en cours", "message": "Une construction est déjà en cours." },
-      "invalidConfig": "Réglages de ville non valides"
+      "failed": "Échec de la génération"
     }
   },
   "areaTitles": {
     "road": "Choisissez la zone de routes",
     "house": "Choisissez la zone de maisons",
     "landmark": "Choisissez la zone de monuments"
+  },
+  "areaHints": {
+    "road": "Glissez sur vos morceaux de route",
+    "house": "Glissez sur vos maisons",
+    "landmark": "Glissez sur vos monuments"
   },
   "areaSelected": "Choisie",
   "areaNotSelected": "Non choisie",
@@ -111,9 +122,10 @@
   "mapMissing": "Aperçu du monde introuvable :\n{path}",
   "mapFailed": "Impossible de charger l'aperçu du monde.",
   "mapLoading": "Chargement de l'aperçu du monde...",
-  "mapDrawing": "Votre monde se dessine vu du dessus. Vous pouvez déjà déplacer, zoomer et choisir votre zone.",
+  "mapDrawing": "Votre monde se dessine vu du dessus.",
   "selection": "Sélection : x {x0} à {x1}, z {z0} à {z1} ({chunksX} x {chunksZ} chunks)",
-  "autoVersion": "Auto",
+  "selections": "{count} zones choisies",
+  "andLater": "{version} et plus",
   "segments": {
     "extract": {
       "roads": "Routes",
@@ -144,10 +156,6 @@
     ],
     "build": {
       "construct": [
-        "Génération du réseau",
-        "Création de la grille",
-        "Chargement du catalogue",
-        "Planification",
         "Assemblage des bâtiments",
         "Composition des voxels",
         "Arbres et parcelles",
@@ -187,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "« {name} » n'est pas un réglage valide.",
-    "invalid_seed": { "title": "Graine non valide", "message": "La graine doit être un nombre entier." },
     "worlds_folder": { "title": "Impossible d'ouvrir le dossier du monde" },
     "not_a_world": {
       "title": "Ce n'est pas un monde MC",
@@ -200,12 +206,13 @@
     },
     "areas_missing": {
       "title": "Zone d'extraction non valide",
-      "message": "Choisissez d'abord un monde MC et les trois zones."
+      "message": "Choisissez d'abord un monde MC, puis une zone de maisons, une zone de monuments, ou les deux."
     },
     "unknown": "Une erreur s'est produite"
   },
   "failures": {
     "no_road_pieces": "Aucune pièce trouvée dans la zone de routes. Vérifiez la zone, et que le monde contient bien des pièces de routes marquées.",
-    "no_ground_fill": "Il manque le remplissage du sol, la pièce 18, parmi les pièces de routes. Relancez l'extraction."
+    "missing_road_pieces": "Il manque ces pièces dans la zone de routes : {detail}. Ajoutez-les dans votre monde, ou utilisez les routes fournies avec MC CityGen.",
+    "no_buildings": "Aucun bâtiment marqué trouvé dans les zones choisies. Vérifiez les zones, et que chaque bâtiment a ses blocs d'or, de diamant et d'émeraude."
   }
 }

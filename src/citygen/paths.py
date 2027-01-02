@@ -9,42 +9,23 @@ from pathlib import Path
 
 APP_NAME = "MC CityGen"
 _SOURCE_ROOT = str(Path(__file__).resolve().parents[1])  # src/, which holds the citygen package and the app icon
-_REPO_MARKERS = (".git", "pyproject.toml")
 
 
 def _norm(path: os.PathLike[str] | str) -> str:
     return os.path.normpath(str(path))
 
 
-def _checkout_root(source_root: str) -> str:
-    """The repo that ``source_root`` is the src/ of, or '' for an installed copy."""
-    parent = Path(source_root).resolve().parent
-    return _norm(parent) if any((parent / marker).exists() for marker in _REPO_MARKERS) else ""
-
-
 def _user_data_root() -> str:
-    """Per-user writable data dir, following each platform's convention."""
-    home = Path.home()
-    if sys.platform.startswith("win"):
-        base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or str(home / "AppData" / "Roaming")
-        return _norm(Path(base) / APP_NAME)
-    if sys.platform == "darwin":
-        return _norm(home / "Library" / "Application Support" / APP_NAME)
-    xdg_data_home = os.environ.get("XDG_DATA_HOME")
-    base = Path(xdg_data_home) if xdg_data_home else home / ".local" / "share"
-    return _norm(base / APP_NAME)
+    """Per-user writable data dir, for an installed copy that can't write beside itself."""
+    base = os.environ.get("LOCALAPPDATA") or os.environ.get("APPDATA") or str(Path.home() / "AppData" / "Roaming")
+    return _norm(Path(base) / APP_NAME)
 
 
 def _package_family_name() -> str:
     """The MSIX package family name when running as a packaged (Store) app, else ''."""
-    if not sys.platform.startswith("win"):
-        return ""
     import ctypes
 
-    try:
-        get_family_name = ctypes.windll.kernel32.GetCurrentPackageFamilyName
-    except AttributeError:  # pre-Windows 8
-        return ""
+    get_family_name = ctypes.windll.kernel32.GetCurrentPackageFamilyName
     length = ctypes.c_uint32(0)
     # APPMODEL_ERROR_NO_PACKAGE (15700) when unpackaged; ERROR_INSUFFICIENT_BUFFER (122) when packaged.
     if get_family_name(ctypes.byref(length), None) != 122:
@@ -88,16 +69,14 @@ def _frozen_app_root() -> str:
 
 
 def _app_root() -> str:
-    if getattr(sys, "frozen", False):
-        return _frozen_app_root()
-    return _checkout_root(_SOURCE_ROOT) or _user_data_root()
+    """Where the installed app keeps its files, or the repo: uninstalled, it only runs from a checkout."""
+    return _frozen_app_root() if getattr(sys, "frozen", False) else _norm(Path(_SOURCE_ROOT).parent)
 
 
 def _app_data() -> str:
     """Everything the app writes: beside the installed app or in the user's data folder; from a checkout, in the package,
     where git ignores it."""
-    in_checkout = not getattr(sys, "frozen", False) and _checkout_root(_SOURCE_ROOT)
-    return str(Path(_SOURCE_ROOT) / "citygen" / "appdata" if in_checkout else Path(ROOT) / "appdata")
+    return str((Path(ROOT) if getattr(sys, "frozen", False) else Path(_SOURCE_ROOT) / "citygen") / "appdata")
 
 
 RESOURCE_ROOT = _norm(getattr(sys, "_MEIPASS", _SOURCE_ROOT))

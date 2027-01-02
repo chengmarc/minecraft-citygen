@@ -43,7 +43,7 @@
       </div>
     </section>
 
-    <!-- It starts on the sample world, ready to extract; Browse chooses another, whose areas are then to choose. -->
+    <!-- It starts on the sample world, ready to extract; Browse chooses another, whose areas are then to choose: either is enough. -->
     <section class="dock">
       <div class="dock-row">
         <div class="field world-field">
@@ -56,15 +56,26 @@
                  data-text-title="page.world.sourceTip">
         </div>
         <div class="field">
-          <label for="target-version" data-text="page.world.target"></label>
-          <select id="target-version" data-text-title="page.world.targetTip"></select>
+          <label for="opens-in" data-text="page.world.opensIn"></label>
+          <input type="text" id="opens-in" readonly data-text-title="page.world.opensInTip">
         </div>
         <a class="how" id="tutorial-link" target="_blank" rel="noopener" data-text="page.areas.how"></a>
         <span class="spacer"></span>
         <button type="button" class="btn primary big" id="browse-button"><i class="icon icon-folder"></i><span data-text="page.world.browse"></span></button>
         <button type="button" class="btn primary big" id="extract-button" disabled><i class="icon icon-extract"></i><span data-text="page.world.run"></span></button>
       </div>
-      <div class="areas"></div>
+      <div class="areas">
+        <!-- The roads come with the app; here they can be others, or one's own. -->
+        <div class="area-card selected" data-text-title="page.roads.tip">
+          <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
+          <h3><label for="roads" data-text="page.extract.roads"></label></h3>
+          <p class="area-state" id="roads-state"></p>
+          <div class="roads-choice">
+            <button type="button" class="btn secondary" id="road-area-button" data-text-title="page.areas.choose" data-text-label="page.areas.choose" hidden><i class="icon icon-map"></i></button>
+            <select id="roads"></select>
+          </div>
+        </div>
+      </div>
       <template id="area-card">
         <div class="area-card">
           <span class="area-mark" aria-hidden="true"><i class="icon icon-check"></i></span>
@@ -110,10 +121,11 @@
   <dialog id="region-dialog" class="region-dialog">
     <header class="dialog-head">
       <h2></h2>
-      <p class="hints"><kbd>Shift</kbd> + <span data-text="page.map.select"></span><span class="dot">·</span><span data-text="page.map.pan"></span><span class="dot">·</span><span data-text="page.map.zoom"></span></p>
+      <p class="hints"><span data-text="page.map.select"></span><span class="dot">·</span><kbd data-text="page.map.middle"></kbd> / <kbd>Shift</kbd> + <span data-text="page.map.pan"></span><span class="dot">·</span><span data-text="page.map.zoom"></span></p>
     </header>
     <div class="map-frame">
       <div class="viewer" id="viewer-region" data-icon="map" data-message="mapLoading"></div>
+      <p class="map-hint" hidden></p>
     </div>
     <footer class="dialog-foot">
       <div class="foot-info">
@@ -147,13 +159,14 @@
     </div>
   </dialog>
 
-  <script src="text.js"></script>
+  <!-- Each calls only those before it. -->
   <script src="dom.js"></script>
+  <script src="text.js"></script>
   <script src="/shared/city.js"></script>
   <script src="viewer/plan.js"></script>
   <script src="viewer/viewer.js"></script>
-  <script src="progress/progress.js"></script>
   <script src="progress/steps.js"></script>
+  <script src="progress/progress.js"></script>
   <script src="form/form.js"></script>
   <script src="region/reveal.js"></script>
   <script src="region/region.js"></script>

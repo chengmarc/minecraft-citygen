@@ -9,14 +9,15 @@ import subprocess
 import sys
 
 from citygen.paths import (
-    APP_DATA, CONTACT_SHEETS, EXTRACTED, LEGACY_SAVES, ROOT, SAVES, SETTINGS,
+    APP_DATA, EXTRACTED, EXTRACTION_STAMP, LEGACY_SAVES, ROOT, SAVES, SETTINGS,
 )
 
 STARTUP_ERROR_LOG = os.path.join(ROOT, "application_startup_error.log")
 
 
 def extracted_assets_ready():
-    return all(os.path.exists(sheet) for sheet in CONTACT_SHEETS.values())
+    """Whether there are pieces to build from: an extraction writes its stamp once it has made them all."""
+    return os.path.exists(EXTRACTION_STAMP)
 
 
 def load_settings():

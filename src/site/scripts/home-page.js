@@ -60,8 +60,8 @@ async function build(seed) {
   const count = k => order.filter(it => it.kind === k).length, marks = city.placed.filter(p => p.b.type === 2).length;
   // The words are the page's, in its language: index.html keeps each line on the list's data-*, with {n} for the number.
   const lang = document.documentElement.lang, words = document.querySelector(".facts").dataset;
-  const say = (id, key, n) => $(id).textContent = words[key].replaceAll("{n}", typeof n === "number" ? n.toLocaleString(lang) : n);
-  say("f-seed", "seed", String(seed)); say("f-houses", "houses", city.placed.length - marks);
+  const say = (id, key, n) => $(id).textContent = words[key].replaceAll("{n}", n.toLocaleString(lang));
+  say("f-houses", "houses", city.placed.length - marks);
   say("f-marks", "marks", marks); say("f-trees", "trees", count("tree")); say("f-size", "size", size * CELL);
 
   // From the far corner to the near one.

@@ -26,7 +26,7 @@ ISO_MARGIN = 16
 
 
 @njit(cache=True)
-def _draw_triangle(img, depth, p0x, p0y, p0d, p1x, p1y, p1d, p2x, p2y, p2d, r, g, b):
+def _draw_triangle(img, p0x, p0y, p1x, p1y, p2x, p2y, r, g, b):
     h, w, _ = img.shape
     min_x = max(0, int(np.floor(min(p0x, p1x, p2x))))
     max_x = min(w - 1, int(np.ceil(max(p0x, p1x, p2x))))
@@ -43,38 +43,36 @@ def _draw_triangle(img, depth, p0x, p0y, p0d, p1x, p1y, p1d, p2x, p2y, p2d, r, g
             b0 = ((p2y - p0y) * (px - p2x) + (p0x - p2x) * (py - p2y)) / den
             c = 1.0 - a - b0
             if a >= -0.0001 and b0 >= -0.0001 and c >= -0.0001:
-                d = a * p0d + b0 * p1d + c * p2d
-                if d > depth[py_i, px_i]:
-                    depth[py_i, px_i] = d
-                    img[py_i, px_i, 0] = r
-                    img[py_i, px_i, 1] = g
-                    img[py_i, px_i, 2] = b
-                    img[py_i, px_i, 3] = 255
+                img[py_i, px_i, 0] = r
+                img[py_i, px_i, 1] = g
+                img[py_i, px_i, 2] = b
+                img[py_i, px_i, 3] = 255
 
 
 @njit(cache=True)
 def _project(corner, scale, ox, oy):
-    """Where a block's corner is in the picture, and how near it is."""
+    """Where a block's corner is in the picture."""
     x, y, z = corner
     tile_w, tile_h, block_h = scale
-    return (x - z) * (tile_w // 2) + ox, (x + z) * (tile_h // 2) - y * block_h + oy, x + y + z
+    return (x - z) * (tile_w // 2) + ox, (x + z) * (tile_h // 2) - y * block_h + oy
 
 
 @njit(cache=True)
-def _draw_face(img, depth, corners, color, shade, scale, ox, oy):
-    """One face of a block, from its four (x, y, z) corners in turn; nearer faces cover farther ones."""
-    ax, ay, ad = _project(corners[0], scale, ox, oy)
-    bx, by, bd = _project(corners[1], scale, ox, oy)
-    cx, cy, cd = _project(corners[2], scale, ox, oy)
-    dx, dy, dd = _project(corners[3], scale, ox, oy)
+def _draw_face(img, corners, color, shade, scale, ox, oy):
+    """One face of a block, from its four (x, y, z) corners in turn."""
+    ax, ay = _project(corners[0], scale, ox, oy)
+    bx, by = _project(corners[1], scale, ox, oy)
+    cx, cy = _project(corners[2], scale, ox, oy)
+    dx, dy = _project(corners[3], scale, ox, oy)
     r, g, b = min(255, int(color[0] * shade)), min(255, int(color[1] * shade)), min(255, int(color[2] * shade))
-    _draw_triangle(img, depth, ax, ay, ad, bx, by, bd, cx, cy, cd, r, g, b)
-    _draw_triangle(img, depth, ax, ay, ad, cx, cy, cd, dx, dy, dd, r, g, b)
+    _draw_triangle(img, ax, ay, bx, by, cx, cy, r, g, b)
+    _draw_triangle(img, ax, ay, cx, cy, dx, dy, r, g, b)
 
 
 @njit(cache=True)
-def _raster_visible_iso(grid, solid, colors, img, depth, scale, ox, oy):
-    """Draw each solid block's top, south and east faces, where no solid block is against them."""
+def _raster_visible_iso(grid, solid, colors, img, scale, ox, oy):
+    """Draw each solid block's top, south and east faces, where no solid block is against them: from the back
+    to the front and from the bottom up, so nearer faces cover farther ones."""
     H, L, W = grid.shape
     for y in range(H):
         for z in range(L):
@@ -85,13 +83,13 @@ def _raster_visible_iso(grid, solid, colors, img, depth, scale, ox, oy):
                 x1, y1, z1 = x + 1, y + 1, z + 1
                 if y1 == H or not solid[grid[y1, z, x]]:
                     top = ((x, y1, z), (x1, y1, z), (x1, y1, z1), (x, y1, z1))
-                    _draw_face(img, depth, top, color, 1.06, scale, ox, oy)
+                    _draw_face(img, top, color, 1.06, scale, ox, oy)
                 if z1 == L or not solid[grid[y, z1, x]]:
                     south = ((x, y1, z1), (x1, y1, z1), (x1, y, z1), (x, y, z1))
-                    _draw_face(img, depth, south, color, 0.72, scale, ox, oy)
+                    _draw_face(img, south, color, 0.72, scale, ox, oy)
                 if x1 == W or not solid[grid[y, z, x1]]:
                     east = ((x1, y1, z), (x1, y1, z1), (x1, y, z1), (x1, y, z))
-                    _draw_face(img, depth, east, color, 0.84, scale, ox, oy)
+                    _draw_face(img, east, color, 0.84, scale, ox, oy)
 
 
 def render_grid_visible_iso(grid, states, scale=_CITY_SCALE):
@@ -106,8 +104,7 @@ def render_grid_visible_iso(grid, states, scale=_CITY_SCALE):
     width = (W + L) * half_w + ISO_MARGIN * 2
     height = (W + L) * half_h + H * scale.block_h + scale.tile_h + ISO_MARGIN * 2
     img = np.zeros((height, width, 4), dtype=np.uint8)
-    depth = np.full((height, width), -1.0e20, dtype=np.float32)
-    _raster_visible_iso(grid.astype(np.int32, copy=False), solid, colors, img, depth, tuple(scale),
+    _raster_visible_iso(grid.astype(np.int32, copy=False), solid, colors, img, tuple(scale),
                         ISO_MARGIN + L * half_w, ISO_MARGIN + H * scale.block_h)
     return Image.fromarray(img, "RGBA")
 
@@ -132,8 +129,8 @@ def warm_up():
     render_cells_visible_iso([[["minecraft:stone"]]])
 
 
-def trim_to_content(image, margin=ISO_MARGIN):
-    """``image`` cut to what's drawn on it, with ``margin`` transparent pixels all round.
+def trim_to_content(image):
+    """``image`` cut to what's drawn on it, with ``ISO_MARGIN`` transparent pixels all round.
 
     The canvas is sized for the schematic's full height, so a city that doesn't
     reach the top of it leaves empty rows above.
@@ -143,6 +140,6 @@ def trim_to_content(image, margin=ISO_MARGIN):
         return image
     left, top, right, bottom = box
     return image.crop((
-        max(0, left - margin), max(0, top - margin),
-        min(image.width, right + margin), min(image.height, bottom + margin),
+        max(0, left - ISO_MARGIN), max(0, top - ISO_MARGIN),
+        min(image.width, right + ISO_MARGIN), min(image.height, bottom + ISO_MARGIN),
     ))

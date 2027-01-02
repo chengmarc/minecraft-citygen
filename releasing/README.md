@@ -48,7 +48,8 @@ python promo/generator/render.py forums   # only one place's: store, github, por
 ```
 
 They go to `promo/out/`, which git doesn't keep, and are uploaded by hand: `store/` to Partner Center,
-`social-preview.png` in the GitHub repo's settings. `posts/` and `signatures/` are copied to the website, which shows them. The English screenshots also go to `src/site/embedded/readme/`, for the README and the site.
+`social-preview.png` in the GitHub repo's settings. The forums' pictures go straight to the website, which shows them, in
+`src/site/embedded/`. The English screenshots also go there, to `readme/`, for the README and the site.
 
 - **Words:** `promo/generator/store/captions.js`. The listing in `promo/listing/localization/` makes the same claims.
 - **Cities:** `content/cities/scenes.json`. To change one, build it in the app, then run

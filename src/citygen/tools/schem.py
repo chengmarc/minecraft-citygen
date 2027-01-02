@@ -113,7 +113,8 @@ def stamp_tile(grid, palette, tile, px, py, pz, footprint=None):
     """Write a tile's non-air cells into ``grid`` with its origin at (px, py, pz).
 
     Cells outside the grid are clipped. When a ``footprint`` (z, x) mask is
-    given, every column that receives a block is marked in it.
+    given, every column that receives a block is marked in it. Returns the tile's
+    block entities, moved along with it.
     """
     max_height, span_z, span_x = grid.shape
     for gy, layer in enumerate(tile.cells, py):
@@ -128,6 +129,7 @@ def stamp_tile(grid, palette, tile, px, py, pz, footprint=None):
                 if footprint is not None:
                     footprint[gz, gx] = True
                 grid[gy, gz, gx] = intern_state(palette, state)
+    return translate_block_entities(tile.block_entities, px, py, pz)
 
 
 # --- Reading

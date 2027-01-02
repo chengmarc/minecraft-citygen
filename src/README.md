@@ -6,7 +6,7 @@ exported as a schematic and as a playable world. Everything is in one package, `
 ## Set up
 
 ```bash
-python -m pip install -e .
+python -m pip install -e ".[test]"
 python -m pytest -q
 pythonw src/citygen/application.pyw    # the app; add --debug for the page's developer tools (F12)
 ```
@@ -67,15 +67,15 @@ language files name the bar's segments by the same codes (`TEXT.segments`).
 | Tab | Runs | Steps |
 |---|---|---|
 | Extract | `step1_extract.run(save, areas, progress)` | `scan_roads`, `road_pieces`, `road_sheet`, then the same for the houses and the landmarks |
-| Build | `step2_build.run(seed, algo, save, progress, planned, known)` | `construct` (eight steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
+| Build | `step2_build.run(seed, algo, save, progress, planned)` | `construct` (four steps, `step2_build.CONSTRUCT_STEPS`), `render`, `world` |
 
-Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction's three contact
-sheets exist. Each launch, and each change of source world, clears `appdata/` except the exported worlds and the saved
+Every run reads and writes `appdata/`, so runs go one at a time. Build stays disabled until extraction has written
+`made_from.json`, the last thing it does. Each launch, and each change of source world, clears `appdata/` except the exported worlds and the saved
 settings, and, at a launch, the extracted pieces if extracting again would make the same (`extraction_is_current`), so
 assets from one world never leak into another's city.
 
 Python owns the state; the page draws it and words it. Python answers with facts and short codes (`{"code":
-"running"}`), and every word on screen is in [gui/static/i18n/](citygen/gui/static/i18n). A run tells the page
+"no_world"}`), and every word on screen is in [gui/static/i18n/](citygen/gui/static/i18n). A run tells the page
 `progress`, `done`, `failed` and `finished`, plus `piece` and `scene` for what there is to show on the way, through
 `citygen.receive(event, payload)`. `bridge.py` imports nothing from pywebview, so `tests/test_gui_web.py` drives it
 without a window.
@@ -109,7 +109,11 @@ from extraction to export, its position turning with its tile.
 Each asset is a cuboid between a **gold** block at its bottom south-east corner and a **diamond** at its top north-west
 one, with an **emerald** beside the gold at ground level. An asset with malformed markers is skipped, not repaired.
 
-**Roads and fill props**, inside the road area: one cuboid each, named by the sign one block above the emerald (e.g.
+**Roads and fill props** come with the app, in two sets (`ROAD_SETS` in settings.py), each an area of the sample world.
+Extract reads the chosen one from there whatever the source world is, stamped with the source world's version, so their
+blocks must still go by the same names in every version the app names. A road area of the user's own takes
+their place, and must have every piece but the fill props: sets aren't mixed, as each has its own ground
+offset. Either way: one cuboid each, named by the sign one block above the emerald (e.g.
 `02_big_2x2_I`). The first two characters decide what it is:
 
 | Prefix | Meaning |
@@ -117,12 +121,12 @@ one, with an **emerald** beside the gold at ground level. An asset with malforme
 | `01`–`05` | big 2x2 tiles (`BIG_TILES` in core/road_network.py) |
 | `06`–`10` | small 1x1 tiles (`SMALL_TILES`) |
 | `11`–`14` | mixed 1x2 crossings (`MIXED_TILES`) |
-| `18` | the empty-lot ground fill, required |
+| `18` | the empty-lot ground fill |
 | any other, name contains `fill` | a 9x9 fill prop with its own ground, one per empty lot cell |
 
 **Buildings**, inside the house area (type 1, repeatable) and the landmark area (type 2, once per city): one cuboid is a
 `whole` building; three stacked cuboids with the same footprint are `bottom`/`middle`/`top`, the middle repeating to
-vary height. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
+vary height. Either area is enough. A sign above the emerald may say `stack: n` or `stack: min-max` (default `1`).
 
 ![One-layer convention](site/assets/tutorial/mark-one.webp)
 ![Three-layer convention](site/assets/tutorial/mark-three.webp)
@@ -135,13 +139,13 @@ buildings only, `stack` (`[min, max]`).
 ## Versions and data
 
 **Forward-only.** Block strings are copied straight from the source world, so every output is stamped with the source
-world's own `DataVersion`, clamped up to MC 26.1.2 (`HARD_FLOOR_DATA_VERSION`): a schematic can be upgraded into a newer
-world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab's target version
-only shows where the output can go; it changes nothing.
+world's own `DataVersion`, clamped up to MC 26.1 (`HARD_FLOOR_DATA_VERSION`): a schematic can be upgraded into a newer
+world, never down. Every stamp is inside Sponge v3, so `tools/schem.py` is v3-only. The Extract tab says which
+versions the output opens in.
 
 **Where the data goes.** `appdata/` has a folder for what each step makes, `extract/` and `build/`, and `worlds/`, the
-exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe in
-a portable build when that's writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen` on Windows), or the
+exported worlds, which nothing clears. In a checkout it is `src/citygen/appdata/`, which git ignores; beside the exe
+when that's writable; else in the per-user data folder (`%LOCALAPPDATA%\MC CityGen`), or the
 package's real folder for the Store build. The bundled files are read from `src/` or PyInstaller's unpack folder
 (`paths.RESOURCE_ROOT`).
 

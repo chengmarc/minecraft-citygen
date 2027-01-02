@@ -8,43 +8,13 @@ from typing import NamedTuple
 import numpy as np
 
 from citygen.core.city_layout import filler_rng, seat, stack_height_rng
-from citygen.core.road_network import iter_placements, iter_tile_catalogue, RoadNetwork, rot_ports
+from citygen.core.road_network import iter_placements, RoadNetwork
 from citygen.settings import CELL
 from citygen.tools.blocks import is_air
 from citygen.tools.catalog import assemble, middle_count
 from citygen.tools.schem import intern_state, new_palette, rot_tile, stamp_tile, translate_block_entities
 
 # --- The road grid
-
-
-def _tile_port_dirs(tile):
-    """Directions (N=z0, S=zmax, W=x0, E=xmax) where road surface reaches the edge."""
-    width, length = tile.width, tile.length
-
-    def road(x, z):
-        return any("gray_concrete" in layer[z][x] for layer in tile.cells)
-
-    xs = range(int(width * 0.25), int(width * 0.75) + 1)
-    zs = range(int(length * 0.25), int(length * 0.75) + 1)
-    edges = {
-        "N": [(x, 0) for x in xs], "S": [(x, length - 1) for x in xs],
-        "W": [(0, z) for z in zs], "E": [(width - 1, z) for z in zs],
-    }
-    return {direction for direction, edge in edges.items() if any(road(x, z) for x, z in edge)}
-
-
-def schem_offsets(tiles):
-    """How far each built .schem road tile is rotated from its vector base."""
-    vector_base = {name[:2]: base for _layer, base, name in iter_tile_catalogue()}
-    offsets = {}
-    for prefix, tile in tiles.items():
-        detected = _tile_port_dirs(tile)
-        base = vector_base[prefix]
-        offsets[prefix] = next(
-            (k for k in range(4) if {direction for direction, _ in rot_ports(base, k)} == detected),
-            0,
-        )
-    return offsets
 
 
 class RoadGrid(NamedTuple):
@@ -62,21 +32,34 @@ def build_road_grid(net, tiles):
     ground_offsets = {tile.ground_offset for tile in tiles.values()}
     if len(ground_offsets) > 1:
         raise ValueError(f"road assets disagree on ground offsets: {sorted(ground_offsets)}")
-    offsets = schem_offsets(tiles)
     span = net.fine * CELL
     grid = np.zeros((max(tile.height for tile in tiles.values()), span, span), dtype=np.int16)
     palette = new_palette()
     turned = {}
     block_entities = []
     for prefix, rotation, fx, fy in iter_placements(net):
-        key = prefix, (rotation - offsets[prefix]) % 4
-        if key not in turned:
-            turned[key] = rot_tile(tiles[prefix], key[1])
-        tile, bx, bz = turned[key], fx * CELL, fy * CELL
+        if (prefix, rotation) not in turned:
+            turned[prefix, rotation] = rot_tile(tiles[prefix], rotation)
+        tile, bx, bz = turned[prefix, rotation], fx * CELL, fy * CELL
         grid[:, bz:bz + tile.length, bx:bx + tile.width] = 0
-        stamp_tile(grid, palette, tile, bx, 0, bz)
-        block_entities += translate_block_entities(tile.block_entities, bx, 0, bz)
+        block_entities += stamp_tile(grid, palette, tile, bx, 0, bz)
     return RoadGrid(net, grid, palette, ground_offsets.pop(), block_entities)
+
+
+# --- The city
+
+
+class City(NamedTuple):
+    """A whole city, as :func:`assemble_city` leaves it."""
+    grid: np.ndarray           # palette indexes, [y][z][x]
+    palette: dict[str, int]
+    ground: int                # the height in the grid of the layer on top of the ground plane
+    block_entities: list
+
+    @property
+    def states(self):
+        """The palette, by index."""
+        return {index: state for state, index in self.palette.items()}
 
 
 # --- Seating the buildings, and filling the lots
@@ -95,8 +78,7 @@ def assemble_city(seed, roads, placements, catalog, road_pieces, builds_dir, sta
     seated on one ground plane.
 
     ``stage(n)`` as each of its three stages starts: the buildings (a fraction more after each one, as they take the
-    longest), the grid, the lot fill. Returns ``(grid, palette, ground, block_entities)``, ``ground`` being the height
-    in the grid of the layer on top of the ground plane.
+    longest), the grid, the lot fill.
     """
     # High enough to seat the building that reaches deepest below ground.
     ground_y = max([1, *(catalog[placement.building.num]["ground_offset"] for placement in placements)])
@@ -125,7 +107,7 @@ def assemble_city(seed, roads, placements, catalog, road_pieces, builds_dir, sta
 
     ground = ground_y + 1
     grid[:ground + 1, 0, 0] = intern_state(palette, _CITY_ANCHOR_BLOCK)   # so pastes line up
-    return grid, palette, ground, _finalize_block_entities(block_entities, grid.shape)
+    return City(grid, palette, ground, _finalize_block_entities(block_entities, grid.shape))
 
 
 def _assemble_instances(seed, placements, catalog, ground_y, builds_dir, stage):
@@ -167,8 +149,7 @@ def _compose_grid(roads, road_y0, height, instances):
     block_entities = translate_block_entities(roads.block_entities, margin, road_y0, margin)
     build_mask = np.zeros(grid.shape[1:], dtype=bool)
     for tile, x0, y0, z0 in instances:
-        stamp_tile(grid, palette, tile, x0, y0, z0, build_mask)
-        block_entities += translate_block_entities(tile.block_entities, x0, y0, z0)
+        block_entities += stamp_tile(grid, palette, tile, x0, y0, z0, build_mask)
     return grid, palette, build_mask, block_entities
 
 
@@ -186,9 +167,7 @@ def _place_fillers(grid, palette, build_mask, cells, ground_y, fillers, rng):
             left.append((fx, fy))
             continue
         tile = rot_tile(rng.choice(fillers), rng.randint(0, 3))
-        y0 = ground_y - tile.ground_offset
-        stamp_tile(grid, palette, tile, x0, y0, z0)
-        block_entities += translate_block_entities(tile.block_entities, x0, y0, z0)
+        block_entities += stamp_tile(grid, palette, tile, x0, ground_y - tile.ground_offset, z0)
     return left, block_entities
 
 

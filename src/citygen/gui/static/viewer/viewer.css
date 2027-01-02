@@ -12,37 +12,53 @@
   box-shadow: inset 0 0 0 1px rgba(47, 82, 116, 0.12), var(--shadow-panel);
 }
 .viewer.has-image { cursor: grab; }
-.viewer.dragging { cursor: grabbing; }
+.viewer.draws.has-image { cursor: crosshair; }
+.viewer.dragging, .viewer.draws.dragging { cursor: grabbing; }
 
 /* The picture's shadow is on this unscaled wrapper, not the zoomed layer inside it, so it's the same at any zoom. */
 .viewer-canvas { position: absolute; inset: 0; filter: var(--picture-shadow); }
 .viewer-layer { position: absolute; top: 0; left: 0; transform-origin: 0 0; transition: opacity 260ms var(--ease); }
 .viewer-layer.loading { opacity: 0; }
 .viewer-layer img { display: block; }
-/* Over the map while it's drawn, its newest chunks popping in (reveal.js). */
+/* In the map's place while its chunks pop in (reveal.js). */
 .viewer-reveal { position: absolute; top: 0; left: 0; }
-.viewer-overlay {
+.viewer-boxes { position: absolute; top: 0; left: 0; pointer-events: none; }
+.viewer-box { position: absolute; border: calc(2 * var(--pixel)) solid var(--selection); background: var(--selection-fill); }
+.viewer-box button {
   position: absolute;
-  border: 2px solid var(--selection);
-  background: var(--selection-fill);
-  pointer-events: none;
+  top: 0;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0 0 0 6px;
+  background: var(--selection);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  transform: scale(var(--unzoom));
+  transform-origin: top right;
 }
+.viewer-box button:hover { filter: brightness(1.15); }
 
 /* A run's pieces as it renders them, each landing in the grid; the newest kept in view. */
 .viewer-gallery {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: repeat(10, minmax(0, 1fr));   /* as the finished sheet has them (tools/contact_sheet.py) */
-  gap: 10px;
-  align-content: start;
-  padding: 62px 16px 16px;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+  place-content: start center;
+  padding-top: 56px;
   overflow-y: auto;
 }
 .viewer-gallery::-webkit-scrollbar { display: none; }
 .viewer-gallery img {
   width: 100%;
   aspect-ratio: 1;
+  padding: 8%;
   object-fit: contain;
   filter: var(--picture-shadow);
   animation: piece-in 360ms var(--ease) both;
@@ -107,7 +123,8 @@
 /* Extract's comes with its first piece: once any of its viewers shows something in place of its message. */
 .viewer:has(.viewer-placeholder[hidden]) ~ .plan-switch.pieces { display: flex; }
 .plan-switch button { padding: 6px 16px; line-height: normal; }
-.plan-switch button:hover { background: rgba(255, 255, 255, 0.8); }
+.plan-switch button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.8); }
+.plan-switch button:disabled { opacity: 0.45; }
 .plan-switch button[aria-pressed="true"] { background: var(--accent); color: #fff; }
 /* A city here casts no shadow: it would be worked out again at every step of a zoom or a drag, or of its going up. */
 .viewer:has(.city-scene) .viewer-canvas { filter: none; }

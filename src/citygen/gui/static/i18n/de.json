@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Beispielwelt",
-      "sampleNote": "Bei MC CityGen dabei, die drei Bereiche sind schon gewählt",
+      "sampleNote": "Bei MC CityGen dabei, die Bereiche sind schon gewählt",
       "folder": "Anderer Ordner…",
       "searching": "Deine Welten werden gesucht…",
       "done": "Nicht dabei? Wähl den Ordner.",
@@ -43,8 +43,8 @@
       "browse": "Durchsuchen",
       "source": "Quellversion",
       "sourceTip": "Die MC-Version der gewählten Welt.",
-      "target": "Zielversion",
-      "targetTip": "Hier bestätigst du, in welche MC-Version du einfügen möchtest. MC CityGen versieht die exportierten Dateien trotzdem mit der Version der Quellwelt.",
+      "opensIn": "Öffnet in",
+      "opensInTip": "Die MC-Versionen, die die Welt der Stadt und ihre .schem-Datei öffnen.",
       "run": "Extrahieren"
     },
     "areas": {
@@ -63,6 +63,13 @@
       "how": "Wie markiere ich Gebäude?",
       "choose": "Auf Karte"
     },
+    "roads": {
+      "tip": "Die Straßen der Stadt. Nimm die, die bei MC CityGen dabei sind, oder deine eigenen aus deiner Welt.",
+      "included": "Enthalten",
+      "modern": "Modern",
+      "medieval": "Mittelalterlich",
+      "own": "Eigene…"
+    },
     "build": {
       "streets": "Straßen",
       "city": "Stadt",
@@ -72,7 +79,9 @@
       "run": "Bauen"
     },
     "map": {
-      "select": "ziehen zum Auswählen",
+      "select": "ziehen für einen weiteren Bereich",
+      "remove": "Bereich entfernen",
+      "middle": "Mittlere Taste",
       "pan": "ziehen zum Verschieben",
       "zoom": "scrollen zum Zoomen",
       "cancel": "Abbrechen",
@@ -83,24 +92,26 @@
   "tabs": {
     "extract": {
       "ready": "Extrahiert Straßen-, Haus- und Wahrzeichen-Teile aus den gewählten Bereichen.",
-      "blocked": "Wähle zuerst eine MC-Welt und alle drei Bereiche.",
+      "blocked": "Wähle zuerst eine MC-Welt und einen Bereich mit Häusern, mit Wahrzeichen oder beides.",
       "preparing": "Extraktion wird vorbereitet",
-      "failed": "Extraktion fehlgeschlagen",
-      "running": { "title": "Extraktion läuft", "message": "Es läuft bereits eine Extraktion." }
+      "failed": "Extraktion fehlgeschlagen"
     },
     "build": {
       "ready": "Baut diese Stadt und eine MC-Welt mit ihr.",
       "blocked": "Extrahiere zuerst deine Teile.",
       "preparing": "Bau wird vorbereitet",
-      "failed": "Erstellung fehlgeschlagen",
-      "running": { "title": "Bau läuft", "message": "Es läuft bereits ein Bau." },
-      "invalidConfig": "Ungültige Stadt-Einstellungen"
+      "failed": "Erstellung fehlgeschlagen"
     }
   },
   "areaTitles": {
     "road": "Straßenbereich wählen",
     "house": "Hausbereich wählen",
     "landmark": "Wahrzeichen-Bereich wählen"
+  },
+  "areaHints": {
+    "road": "Ziehe über deine Straßenteile",
+    "house": "Ziehe über deine Häuser",
+    "landmark": "Ziehe über deine Wahrzeichen"
   },
   "areaSelected": "Gewählt",
   "areaNotSelected": "Nicht gewählt",
@@ -111,9 +122,10 @@
   "mapMissing": "Weltvorschau nicht gefunden:\n{path}",
   "mapFailed": "Weltvorschau konnte nicht geladen werden.",
   "mapLoading": "Weltvorschau wird geladen ...",
-  "mapDrawing": "Deine Welt wird von oben gezeichnet. Du kannst schon verschieben, zoomen und deinen Bereich wählen.",
+  "mapDrawing": "Deine Welt wird von oben gezeichnet.",
   "selection": "Auswahl: x {x0} bis {x1}, z {z0} bis {z1} ({chunksX} x {chunksZ} Chunks)",
-  "autoVersion": "Auto",
+  "selections": "{count} Bereiche gewählt",
+  "andLater": "{version} und neuer",
   "segments": {
     "extract": {
       "roads": "Straßen",
@@ -144,10 +156,6 @@
     ],
     "build": {
       "construct": [
-        "Straßennetz erzeugen",
-        "Straßenraster bauen",
-        "Gebäudekatalog laden",
-        "Platzierung planen",
         "Gebäude zusammensetzen",
         "Voxelraster erstellen",
         "Bäume und Flächen füllen",
@@ -187,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "„{name}“ ist keine gültige Einstellung.",
-    "invalid_seed": { "title": "Ungültiger Seed", "message": "Der Seed muss eine ganze Zahl sein." },
     "worlds_folder": { "title": "Der Ordner der Welt konnte nicht geöffnet werden" },
     "not_a_world": {
       "title": "Keine MC-Welt",
@@ -200,12 +206,13 @@
     },
     "areas_missing": {
       "title": "Ungültiger Extraktionsbereich",
-      "message": "Wähle zuerst eine MC-Welt und alle drei Bereiche."
+      "message": "Wähle zuerst eine MC-Welt und einen Bereich mit Häusern, mit Wahrzeichen oder beides."
     },
     "unknown": "Etwas ist schiefgelaufen"
   },
   "failures": {
     "no_road_pieces": "Im Straßenbereich wurden keine Teile gefunden. Prüfe den Bereich, oder ob die Welt markierte Straßenteile enthält.",
-    "no_ground_fill": "Bei den Straßenteilen fehlt die Bodenfüllung, Teil 18. Extrahiere erneut."
+    "missing_road_pieces": "Im Straßenbereich fehlen diese Teile: {detail}. Ergänze sie in deiner Welt, oder nimm die Straßen, die bei MC CityGen dabei sind.",
+    "no_buildings": "In den gewählten Bereichen wurden keine markierten Gebäude gefunden. Prüfe die Bereiche, und ob jedes Gebäude seinen Gold-, Diamant- und Smaragdblock hat."
   }
 }

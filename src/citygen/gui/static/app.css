@@ -7,22 +7,17 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --font-rest: system-ui;   /* for what Segoe UI lacks */
+  --font: "Segoe UI Variable Text", "Segoe UI", var(--font-rest), sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI", var(--font-rest), sans-serif;
   --form-label: 9.5em;   /* the advanced form's label column */
 }
 /* Their labels run longer. */
 :root:lang(de), :root:lang(es), :root:lang(fr), :root:lang(pt), :root:lang(ru) { --form-label: 12.5em; }
 /* Segoe UI has no Chinese or Japanese, and a kanji drawn from the other language's font looks wrong to its reader, so
    each names its own font (both come with Windows) after Segoe UI, which keeps the Latin letters and digits. */
-:root:lang(zh) {
-  --font: "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
-}
-:root:lang(ja) {
-  --font: "Segoe UI Variable Text", "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
-  --font-display: "Segoe UI Variable Display", "Segoe UI", "Yu Gothic UI", "Meiryo UI", sans-serif;
-}
+:root:lang(zh) { --font-rest: "Microsoft YaHei UI", "Microsoft YaHei"; }
+:root:lang(ja) { --font-rest: "Yu Gothic UI", "Meiryo UI"; }
 
 * { box-sizing: border-box; }
 /* A window, not a document: nothing scrolls it, so a moment's overflow (an animation) never shows a scrollbar. */
@@ -252,7 +247,9 @@ input[readonly] { background: var(--surface-panel); border-color: var(--border);
 input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-shadow: none; }
 .world-field { flex: 0 1 200px; }
 .world-field input { width: 100%; text-overflow: ellipsis; }
-#source-version, #target-version { width: 120px; font-variant-numeric: tabular-nums; }
+#source-version, #opens-in { font-variant-numeric: tabular-nums; }
+#source-version { width: 120px; }
+#opens-in { width: 150px; }
 
 /* --- Buttons: the big ones all grass, one style; the smaller ones secondary, in the window's own colours. */
 .btn {
@@ -313,7 +310,7 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 
 .how { padding: 10px 8px; white-space: nowrap; color: var(--accent-text); font: 600 13px var(--font); text-underline-offset: 0.2em; }
 
-/* One card per sample area: its mark is an empty ring until it's chosen, then a green tick. */
+/* The roads' card, then one per area, its mark an empty ring until it's chosen, then a green tick. */
 .areas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 
 .area-card {
@@ -327,6 +324,10 @@ input[readonly]:hover, input[readonly]:focus { border-color: var(--border); box-
 .area-card h3 { grid-area: name; align-self: end; font: 650 14px var(--font-display); }
 .area-state { grid-area: state; align-self: start; color: var(--muted); font-size: 12px; font-weight: 600; }
 .area-card .btn { grid-area: button; }
+/* The roads' list stands where the others have their button, and looks like one. */
+.roads-choice { grid-area: button; display: flex; gap: 8px; }
+.roads-choice .btn { width: 38px; padding: 0; }
+.roads-choice select { width: 152px; box-shadow: var(--shadow-sm); color: var(--text-soft); font-weight: 600; cursor: pointer; }
 .area-mark {
   grid-area: mark;
   width: 22px;
@@ -373,6 +374,21 @@ kbd {
   font: 600 11px var(--font);
 }
 .map-frame { position: relative; flex: 1; min-height: 0; display: flex; margin: 0 20px; }
+.map-hint {
+  position: absolute;
+  bottom: 18px;   /* clear of the map's middle */
+  left: 50%;
+  translate: -50%;
+  max-width: 90%;
+  padding: 12px 22px;
+  border-radius: var(--radius-md);
+  background: rgba(20, 38, 56, 0.82);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
 .foot-info { flex: 1; min-width: 0; }
 .foot-info > .status { color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .foot-info:has(.runbar.active) > .status { display: none; }   /* drawing: the run bar in its place */

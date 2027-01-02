@@ -6,8 +6,8 @@ import os
 
 from PIL import Image, ImageDraw, ImageFont
 
-_COLUMNS = 10
-_CELL_SIZE = 200
+_COLUMNS = range(7, 13)   # how many a row may have
+_CELL_SIZE = 200   # as SHEET_CELL in gui/static/viewer/viewer.js
 _THUMB_PAD = 8     # horizontal clearance between a thumbnail and its cell edge
 _LABEL_ROOM = 28   # what the label takes of a cell's height
 # The sheet is transparent, so it sits on whatever shows it (the app's sky canvas). The labels are dark with a white
@@ -26,15 +26,22 @@ def _label_font():
     return ImageFont.load_default()
 
 
+def sheet_grid(count):
+    """The ``(columns, rows)`` of ``count`` pieces: the columns that leave the fewest gaps at the end, and of those the
+    nearest to 10."""
+    columns = min(_COLUMNS, key=lambda columns: (-count % columns, abs(columns - 10)))
+    return columns, max(1, -(-count // columns))
+
+
 def write_contact(images, out, on_progress):
     """Grid ``(label, image path)`` pairs onto one sheet and save it to ``out``; thumbnails shrink to fit.
     ``on_progress(n)`` as the ``n``-th thing is done: each thumbnail, then the sheet."""
-    rows = max(1, -(-len(images) // _COLUMNS))
-    sheet = Image.new("RGBA", (_COLUMNS * _CELL_SIZE, rows * _CELL_SIZE))
+    columns, rows = sheet_grid(len(images))
+    sheet = Image.new("RGBA", (columns * _CELL_SIZE, rows * _CELL_SIZE))
     draw = ImageDraw.Draw(sheet)
     font = _label_font()
     for index, (label, path) in enumerate(images):
-        row, column = divmod(index, _COLUMNS)
+        row, column = divmod(index, columns)
         x0, y0 = column * _CELL_SIZE, row * _CELL_SIZE
         with Image.open(path) as image:
             scale = min((_CELL_SIZE - _THUMB_PAD * 2) / image.width, (_CELL_SIZE - _LABEL_ROOM) / image.height, 1.0)

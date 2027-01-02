@@ -6,13 +6,37 @@ The format is based on Keep a Changelog, and versions should match the release v
 
 ## [Unreleased]
 
+### Added
+
+- roads come with the app, modern or medieval, so a city from your own world only takes buildings. Your own roads are an
+  option, beside the areas on the Extract tab
+- the region map takes several areas for the roads, the houses or the landmarks: each drag adds one, and its × removes
+  it. Moving the map takes the middle button or Shift, was the plain drag. Houses or landmarks can be left without any,
+  and with nothing chosen the map says what to do
+- Extract says which road pieces are missing, was a `KeyError` when building, and says when it finds no buildings
+
 ### Changed
 
+- a build is faster: the finished city goes straight to its picture and its world, was read back from its `.schem` twice
+- the version a city opens in is shown beside the world's, was a list of versions to pick from
+- the region map's chunks pop in once, when the whole map is drawn, was strip by strip as it was drawn. Areas are chosen
+  from then on
+- a build always plans its city itself, was the preview's plan when nothing had changed: the same city either way
+- Extract needs a house area or a landmark area, was both and a road area
+- a failed extraction can't be built from
+- the sheets of extracted pieces have 7 to 12 in a row, whichever leaves the fewest gaps, was always 10,
+  and show whole in the smallest window where they can
+- the sample world is laid out by style, the lowest nearest the spawn: a thatched village, a red-roof town, a brick old
+  town and a new city, with the stadium and the cranes beside the roads. 24 small or unfinished buildings are gone, and a
+  fresh install extracts the two modern styles, with the stadium and the cranes. Areas saved on the old sample world go back to its own
+- the sample world, and so the cities made from it, no longer names the player who made it
+- cities open in MC 26.1 and later, was 26.1.2: the sample world is a 26.1 world, and 26.1 is the oldest version an
+  output is stamped with. 26.1 and 26.1.1 are among the versions
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
 - adverts and content are apart: `promo/` has what advertises the app, its generator with a folder for each place the images
   go, and `content/` has the maps and the recorded cities, which were in `promo/generator/`
-- `promo/out/` has `store/`, `posts/` and `signatures/`, with the social preview and the portfolio tile beside them, as their pages are in
-  `promo/generator/`
+- `promo/out/` has `store/`, with the social preview and the portfolio tile beside it. The posts' pictures and the signatures are
+  drawn straight into `src/site/embedded/`
 - `render.py` takes the places to draw, such as `render.py forums`, was `--no-store`
 - `packaging/site_buildings.py` makes the website's buildings and blocks, was `promo/generator/landing_page.py`
 - the website's pictures are in folders named for where they're seen: `assets/home-page/` and `assets/tutorial/`, were `photos/`, `readme/`,
@@ -22,6 +46,12 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the website's scripts, styles and words are in `scripts/`, apart from its pictures
 - the tutorial doesn't offer the sample world as a download: it says to build in a world of your own, and which road pieces
   it needs
+- the website's city planner doesn't show its seed
+
+### Removed
+
+- `build_windows_release.py --include-standalone`, the one-file exe, which was never released
+- the data folders for macOS and Linux, where the app was never installed
 
 ## [2.2.0] - 2026-12-27
 

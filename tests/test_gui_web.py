@@ -16,7 +16,7 @@ from unittest import mock
 
 from citygen import step1_extract, step2_build
 from citygen.errors import RunFailure
-from citygen.tools import render_topdown
+from citygen.tools import render_topdown, world_reader
 from citygen.gui import app as app_module
 from citygen.gui import build_tab as build_tab_module
 from citygen.gui import extract_tab as extract_module
@@ -24,7 +24,11 @@ from citygen.gui import files, server, worlds
 from citygen.gui import form as form_module
 from citygen.gui.bridge import Api
 from citygen.gui.build_tab import BuildTab
-from citygen.settings import ALGO, Area, CHUNK_SIZE
+from citygen.settings import ALGO, Area, CHUNK_SIZE, ROAD_SETS
+
+
+NO_AREA = {"start": None, "end": None}   # as it was saved before 2.3.0
+OWN_AREA = {"start": [0, 0, 0], "end": [15, 64, 15]}
 
 
 class _ImmediateThread:
@@ -107,7 +111,9 @@ class ExtractTests(_ApiTestCase):
         save, areas = calls[0]
         self.assertEqual(save, extract_module.default_extraction()["world_path"])
         self.assertEqual(areas, {
-            "road": Area(-80, -17, 16, 127), "house": Area(-384, -17, -192, -17), "landmark": Area(16, 351, -320, 143),
+            "road": "modern",
+            "house": [Area(-208, -17, -448, -321), Area(-272, -17, -304, -177)],
+            "landmark": [Area(16, 335, -448, -321), Area(16, 303, -304, -177), Area(16, 207, 16, 127)],
         })
 
     def test_each_rendered_piece_is_shown_as_it_lands(self):
@@ -124,17 +130,78 @@ class ExtractTests(_ApiTestCase):
                 self.api.run_extract()
 
         pieces = [payload for event, payload in self.events if event == "piece"]
-        self.assertEqual([(p["viewer"], p["index"]) for p in pieces], [("roads", 1)])
+        self.assertEqual([(p["viewer"], p["index"], p["sheet"]) for p in pieces], [("roads", 1, (7, 1))])
 
-    def test_extract_needs_all_three_areas(self):
-        self.api.set_area("road", [0, 0, 0], [15, 64, 15])
-        state = self.saved[-1]["extraction"]
-        state["house"] = {"start": None, "end": None}
+    def api_with(self, **extraction):
+        """An :class:`Api` whose saved extraction is a fresh install's but for ``extraction``; None leaves a key out."""
+        state = {**extract_module.default_extraction(), **extraction}
+        state = {key: value for key, value in state.items() if value is not None}
         with mock.patch.object(files, "load_settings", return_value={"extraction": state}):
-            api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
+            return Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
+    def extracted_areas(self, api):
+        with mock.patch.object(step1_extract, "run") as run:
+            self.assertEqual(api.run_extract(), {})
+        return run.call_args.args[1]
+
+    def test_extract_needs_an_area_of_houses_or_of_landmarks(self):
+        for key, other in (("house", "landmark"), ("landmark", "house")):
+            api = self.api_with(**{key: NO_AREA})
+            self.assertTrue(api.bootstrap()["gates"]["extract"])
+            areas = self.extracted_areas(api)
+            self.assertEqual(areas[key], [])
+            self.assertTrue(areas[other])
+
+        api = self.api_with(house=NO_AREA, landmark=NO_AREA)
         self.assertFalse(api.bootstrap()["gates"]["extract"])
         self.assertEqual(api.run_extract()["error"]["code"], "areas_missing")
+
+    def test_the_roads_are_a_set_that_comes_with_the_app_or_the_road_area(self):
+        self.assertEqual(self.api.set_roads("medieval")["extraction"]["roads"], "medieval")
+        self.assertEqual(self.extracted_areas(self.api)["road"], "medieval")
+
+        self.assertEqual(self.api.set_areas("road", [OWN_AREA])["extraction"]["roads"], "own")
+        self.assertEqual(self.extracted_areas(self.api)["road"], [Area(0, 15, 0, 15)])
+
+        self.assertEqual(self.api.set_roads("modern")["extraction"]["roads"], "modern")
+        self.assertEqual(self.extracted_areas(self.api)["road"], "modern")
+        self.assertEqual(self.api.chosen_areas("road"), [OWN_AREA])   # kept, to go back to
+
+    def test_roads_saved_before_there_was_a_choice(self):
+        """Before 2.3.0 there was only a road area, and the sample world's two sets were areas like any other."""
+        def roads(**saved):
+            return self.api_with(roads=None, **saved).bootstrap()["extraction"]["roads"]
+
+        modern, medieval = ({"start": list(start), "end": list(end)} for start, end in ROAD_SETS.values())
+        own = {"start": [0, 0, 0], "end": [15, 64, 15]}
+        self.assertEqual(roads(road=modern), "modern")
+        self.assertEqual(roads(road=medieval), "medieval")
+        self.assertEqual(roads(road=own), "own")
+        self.assertEqual(roads(road=modern, world_path="C:/mc/mine"), "own")
+        self.assertEqual(roads(road=NO_AREA, world_path="C:/mc/mine"), "modern")
+
+    def test_areas_saved_on_the_old_sample_world_go_back_to_its_own(self):
+        """2.3.0 moved the sample world's buildings. Areas of another world, or chosen since, stay."""
+        old = {"start": [-384, 64, -192], "end": [-17, 65, -17]}
+        default = extract_module.default_extraction()
+
+        def house(**saved):
+            return self.api_with(house=old, **saved).chosen_areas("house")
+
+        self.assertEqual(house(roads=None, road=NO_AREA), default["house"])
+        self.assertEqual(house(roads=None, road=NO_AREA, world_path="C:/mc/mine"), [old])
+        self.assertEqual(house(roads="modern"), [old])
+
+    def test_a_new_world_keeps_the_apps_roads_but_not_ones_own(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            self.api.set_roads("medieval")
+            answer = self.api.choose_world(_make_world(folder, "A"))
+            self.assertEqual(answer["extraction"]["roads"], "medieval")
+
+            self.api.set_areas("road", [OWN_AREA])
+            answer = self.api.choose_world(_make_world(folder, "B"))
+            self.assertEqual(answer["extraction"]["roads"], "modern")
+            self.assertEqual(self.saved[-1]["extraction"]["road"], [])
 
     def test_picking_a_folder_without_region_files_warns_and_changes_nothing(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -188,7 +255,7 @@ class ExtractTests(_ApiTestCase):
         self.assertTrue(answer["gates"]["extract"])
 
     def test_choosing_the_sample_world_again_brings_back_the_areas_that_were_moved(self):
-        self.api.set_area("house", [0, 0, 0], [15, 64, 15])
+        self.api.set_areas("house", [OWN_AREA])
         with mock.patch.object(files, "clear_pipeline_artifacts") as clear:
             answer = self.api.choose_world(extract_module.DEFAULT_WORLD)
 
@@ -250,14 +317,34 @@ class ExtractTests(_ApiTestCase):
             api = Api(lambda *_: None, pick_folder=lambda _: None, thread_factory=_ImmediateThread)
 
         default = extract_module.default_extraction()["landmark"]
-        self.assertEqual(api.area_bounds("landmark"), {"start": default["start"], "end": default["end"]})
+        self.assertEqual(api.chosen_areas("landmark"), default)
 
-    def test_the_map_so_far_says_how_far_down_it_is_drawn(self):
+    def test_region_map_opens_with_no_area_on_a_world_of_ones_own(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(files, "clear_pipeline_artifacts"):
+            self.api.choose_world(_make_world(folder, "A"))
+            self.assertEqual(self.api.chosen_areas("landmark"), [])
+
+    def test_what_a_world_makes_opens_in_its_own_version_and_later_from_26_1_on(self):
+        for version, opens_in in ((4790, "26.1.2"), (3955, "26.1"), (None, "26.1")):
+            with self.subTest(version=version), mock.patch.object(world_reader, "detect_world_data_version", return_value=version):
+                self.assertEqual(self.api.bootstrap()["extraction"]["opensIn"], opens_in)
+
+    def test_each_kind_can_have_several_areas_or_none(self):
+        other = {"start": [64, 0, 64], "end": [79, 0, 79]}
+        self.assertTrue(self.api.set_areas("house", [OWN_AREA, other])["extraction"]["areas"]["house"])
+        self.assertEqual(self.api.chosen_areas("house"), [OWN_AREA, other])
+        self.assertEqual(self.extracted_areas(self.api)["house"], [Area(0, 15, 0, 15), Area(64, 79, 64, 79)])
+
+        answer = self.api.set_areas("house", [])
+        self.assertFalse(answer["extraction"]["areas"]["house"])
+        self.assertTrue(answer["gates"]["extract"])   # there are still the landmarks
+        self.assertFalse(self.api.set_areas("landmark", [])["gates"]["extract"])
+
+    def test_the_map_comes_after_its_progress(self):
         meta = {"x0": 0, "x1": 63, "z0": 0, "z1": 63, "step": 1}
 
-        def fake_cached(save_path, cache_dir, *, on_progress, on_partial):
+        def fake_cached(save_path, cache_dir, on_progress):
             on_progress(1, 4)
-            on_partial(Path("partial.png"), meta)
             return Path("map.png"), meta
 
         with (
@@ -266,8 +353,22 @@ class ExtractTests(_ApiTestCase):
         ):
             self.api.load_world_map()
 
-        partial = [payload for event, payload in self.events if event == "worldMap" and payload.get("partial")]
-        self.assertEqual(partial[0]["drawn"], 0.25)
+        self.assertEqual(self.events, [
+            ("worldMap", {"completed": 1, "total": 4}), ("worldMap", {"src": "/files/x.png?v=1", "meta": meta}),
+        ])
+
+    def test_a_map_done_after_another_world_was_chosen_is_dropped(self):
+        def chosen_meanwhile(*_args):
+            self.api._extract.world_path = lambda: "another world"
+            return Path("map.png"), {}
+
+        with (
+            mock.patch.object(render_topdown, "cached_topdown_preview", side_effect=chosen_meanwhile),
+            mock.patch.object(extract_module, "image", return_value={"src": "/files/x.png?v=1"}),
+        ):
+            self.api.load_world_map()
+
+        self.assertEqual(self.events, [])
 
     def test_extract_progress_drops_reports_that_would_not_move_the_bar_but_keeps_each_end(self):
         reports = []
@@ -292,7 +393,7 @@ class KeptExtractionTests(unittest.TestCase):
         self.saved = {**extract_module.default_extraction(), "world_path": str(self.root / "world")}
         for patch in (
             mock.patch.object(extract_module, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
-            mock.patch.object(files, "extracted_assets_ready", return_value=True),
+            mock.patch.object(files, "EXTRACTION_STAMP", str(self.root / "extraction.json")),
             mock.patch.object(files, "load_settings", side_effect=lambda: {"extraction": self.saved}),
             mock.patch.object(files, "save_settings"),
         ):
@@ -319,10 +420,17 @@ class KeptExtractionTests(unittest.TestCase):
         self.saved = {**self.saved, "house": {"start": [0, 0, 0], "end": [15, 64, 15]}}
         self.assertFalse(extract_module.extraction_is_current())
 
+    def test_other_roads_dont(self):
+        self.extract()
+        self.saved = {**self.saved, "roads": "medieval"}
+        self.assertFalse(extract_module.extraction_is_current())
+
     def test_an_extraction_that_failed_doesnt(self):
         self.extract()
+        self.assertTrue(files.extracted_assets_ready())
         self.extract(side_effect=RuntimeError("disk full"))
         self.assertFalse(extract_module.extraction_is_current())
+        self.assertFalse(files.extracted_assets_ready())   # what it left can't be built from
 
 
 class ShowCityTests(_ApiTestCase):
@@ -339,7 +447,7 @@ class ShowCityTests(_ApiTestCase):
     def test_it_shows_the_city_of_the_seed_and_settings_there_are(self):
         answer, planned, send = self.show({**form_module.default_state(), "seed": "9"})
 
-        self.assertEqual(answer["state"]["seed"], "9")
+        self.assertEqual(answer["seed"], "9")
         self.assertEqual(planned, [(9, ALGO)])
         send.assert_called_once_with(9, (), building=False)
         self.assertEqual(self.saved[-1]["algo"]["seed"], "9")
@@ -347,21 +455,13 @@ class ShowCityTests(_ApiTestCase):
     def test_a_new_city_is_a_new_seed(self):
         answer, planned, _send = self.show({**form_module.default_state(), "seed": "9"}, fresh=True)
 
-        self.assertNotEqual(answer["state"]["seed"], "9")
-        self.assertEqual(planned[0][0], int(answer["state"]["seed"]))
+        self.assertNotEqual(answer["seed"], "9")
+        self.assertEqual(planned[0][0], int(answer["seed"]))
 
     def test_a_missing_seed_gets_one(self):
         answer, planned, _send = self.show({**form_module.default_state(), "seed": ""})
 
-        self.assertEqual(planned, [(int(answer["state"]["seed"]), ALGO)])
-
-    def test_invalid_config_returns_the_error_without_planning(self):
-        state = form_module.default_state()
-        state["algo"]["GAP_BIG"] = "lots"
-        answer, planned, _send = self.show(state)
-
-        self.assertEqual(answer["error"], {"code": "invalid_config", "detail": "GAP_BIG"})
-        self.assertEqual((planned, self.events), ([], []))
+        self.assertEqual(planned, [(int(answer["seed"]), ALGO)])
 
     def test_a_city_that_cant_be_shown_is_reported(self):
         self.show({**form_module.default_state(), "seed": "9"}, side_effect=RuntimeError("no roads"))
@@ -393,7 +493,7 @@ class BuildTests(_ApiTestCase):
     def test_build_run_exports_city_using_the_selected_source_world(self):
         calls = []
 
-        def fake_build(seed, algo, save, on_progress, planned, known):
+        def fake_build(seed, algo, save, on_progress, planned):
             calls.append((seed, algo, save))
             on_progress("construct", 5, 8)
             on_progress("world", 1, 1)
@@ -409,20 +509,6 @@ class BuildTests(_ApiTestCase):
             reports[1], {"tab": "build", "step": "construct", "completed": 5, "total": 8, "detail": None},
         )
         self.assertEqual(self.event_names()[-2:], ["done", "finished"])
-
-
-    def test_a_build_goes_on_from_the_plan_of_the_city_on_show(self):
-        state = {**form_module.default_state(), "seed": "9"}
-        with (
-            mock.patch.object(step2_build, "plan", return_value=("the", "plan")),
-            mock.patch.object(BuildTab, "_send_scene"),
-            mock.patch.object(step2_build, "run") as run,
-        ):
-            self.api.show_city(state, False)
-            self.api.run_build(state)
-            self.api.run_build({**state, "seed": "10"})   # another city: not that plan
-
-        self.assertEqual([call.kwargs["known"] for call in run.call_args_list], [("the", "plan"), None])
 
     def test_the_built_world_is_shown_when_the_page_asks(self):
         with mock.patch.object(step2_build, "run"):
@@ -442,14 +528,14 @@ class BuildTests(_ApiTestCase):
 class BuildSceneTests(_ApiTestCase):
     def build(self, **patches):
         """A build that gets as far as its plan, with the scene's own work stubbed out."""
-        def fake_build(seed, algo, save, on_progress, planned, known):
+        def fake_build(seed, algo, save, on_progress, planned):
             planned("network", "placements", "catalog", "road pieces")
 
         with (
             tempfile.TemporaryDirectory() as folder,
             mock.patch.object(step2_build, "run", side_effect=fake_build),
             mock.patch.multiple(
-                build_tab_module, CITY_SCENE=folder, BUILD_CATALOG=__file__,
+                build_tab_module, CITY_SCENE=folder, EXTRACTION_STAMP=__file__,
                 city_scene_path=lambda seed: os.path.join(folder, f"seed_{seed}.json"),
                 file_url=lambda path: f"/files/{os.path.basename(path)}",
                 piece_pictures=mock.Mock(), pack=mock.Mock(return_value=(mock.Mock(), {})),
@@ -533,36 +619,18 @@ class ServerTests(unittest.TestCase):
 
 
 class WorldPreviewTests(unittest.TestCase):
-    def test_each_picture_so_far_is_its_own_file_and_a_new_render_clears_the_last(self):
+    def test_a_map_is_drawn_again_only_once_its_world_has_changed(self):
         from PIL import Image
 
         meta = {"x0": 0, "x1": 15, "z0": 0, "z1": 15, "step": 1}
-
-        def render(cache, mtime, pictures):
-            def fake_render(save_path, *, on_progress=None, on_partial=None):
-                for _ in range(pictures):
-                    on_partial(Image.new("RGB", (16, 16)), meta)
-                return Image.new("RGB", (16, 16)), meta
-
-            reported = []
-            with (
-                mock.patch.object(render_topdown, "render_topdown_preview", side_effect=fake_render),
-                mock.patch.object(render_topdown, "_preview_region_mtime", return_value=mtime),
-            ):
-                png, _meta = render_topdown.cached_topdown_preview(
-                    "C:/mc/world", cache, on_partial=lambda p, m: reported.append(p),
-                )
-            return png, reported
-
-        with tempfile.TemporaryDirectory() as cache:
-            png, first = render(cache, 1.0, pictures=2)
-            self.assertEqual(len(set(first)), 2)                      # two pictures, two files
-            self.assertTrue(all(path.exists() for path in first))     # kept, for a page still fetching them
-            self.assertTrue(png.exists())
-
-            _png, second = render(cache, 2.0, pictures=1)             # the world changed: drawn again
-            self.assertEqual(second, first[:1])
-            self.assertFalse(first[1].exists())                       # the last render's other picture is gone
+        with (
+            tempfile.TemporaryDirectory() as cache,
+            mock.patch.object(render_topdown, "render_topdown_preview", return_value=(Image.new("RGB", (16, 16)), meta)) as draw,
+            mock.patch.object(render_topdown, "_preview_region_mtime", side_effect=[1.0, 1.0, 2.0]),
+        ):
+            for drawn in (1, 1, 2):
+                png, got = render_topdown.cached_topdown_preview("C:/mc/world", cache)
+                self.assertEqual((draw.call_count, got, png.exists()), (drawn, meta, True))
 
 
 class PageMirrorTests(unittest.TestCase):
@@ -584,7 +652,7 @@ class PageMirrorTests(unittest.TestCase):
         answered = set(re.findall(r'"code": "(\w+)"', source))
         failures = set(re.findall(r'RunFailure\(\s*"(\w+)"', source))
 
-        self.assertEqual(answered - {"running"}, set(text["errors"]) - {"unknown"})
+        self.assertEqual(answered, set(text["errors"]) - {"unknown"})
         self.assertEqual(failures, set(text["failures"]))
 
     def test_the_page_loads_every_script_and_stylesheet_it_has(self):
@@ -669,8 +737,8 @@ class LanguageTests(_ApiTestCase):
     def test_the_translations_are_translated(self):
         english = dict(_strings(_language("en")))
         borrowed = {
-            "autoVersion", "form.options.GAP_MIXED.4", "page.ok",
-            "segments.build.schematic",
+            "form.options.GAP_MIXED.4", "page.ok",
+            "segments.build.schematic", "page.roads.modern",
         }
         for code in set(self.codes()) - {"en"}:
             words = dict(_strings(_language(code)))
@@ -713,3 +781,10 @@ class LanguageTests(_ApiTestCase):
             self.api.run_extract()
 
         self.assertEqual(self.last("failed"), {"tab": "extract", "code": "no_road_pieces", "detail": "no roads"})
+
+    def test_a_failure_that_names_something_sends_it(self):
+        failure = RunFailure("missing_road_pieces", "missing: 03, 18", "03, 18")
+        with mock.patch.object(step1_extract, "run", side_effect=failure):
+            self.api.run_extract()
+
+        self.assertEqual(self.last("failed")["detail"], "03, 18")

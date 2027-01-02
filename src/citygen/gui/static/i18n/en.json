@@ -29,7 +29,7 @@
     },
     "worlds": {
       "sample": "Sample world",
-      "sampleNote": "Comes with MC CityGen, its three areas already chosen",
+      "sampleNote": "Comes with MC CityGen, its areas already chosen",
       "folder": "Other folder…",
       "searching": "Looking for your worlds…",
       "done": "Not here? Choose its folder.",
@@ -43,8 +43,8 @@
       "browse": "Browse",
       "source": "Source version",
       "sourceTip": "The MC version of the world you selected.",
-      "target": "Target version",
-      "targetTip": "Lets you confirm which MC version you plan to paste into. MC CityGen still stamps the exported files to the source world's version.",
+      "opensIn": "Opens in",
+      "opensInTip": "The MC versions that open the city's world and its .schem file.",
       "run": "Extract"
     },
     "areas": {
@@ -63,6 +63,13 @@
       "how": "How do I mark my buildings?",
       "choose": "Choose on map"
     },
+    "roads": {
+      "tip": "The city's roads. Use the ones that come with MC CityGen, or your own from your world.",
+      "included": "Included",
+      "modern": "Modern",
+      "medieval": "Medieval",
+      "own": "My own…"
+    },
     "build": {
       "streets": "Streets",
       "city": "City",
@@ -72,7 +79,9 @@
       "run": "Build"
     },
     "map": {
-      "select": "drag to select",
+      "select": "drag to add an area",
+      "remove": "Remove area",
+      "middle": "Middle button",
       "pan": "drag to pan",
       "zoom": "scroll to zoom",
       "cancel": "Cancel",
@@ -83,24 +92,26 @@
   "tabs": {
     "extract": {
       "ready": "Extract road, house, and landmark pieces from the selected areas.",
-      "blocked": "Choose an MC world and all three areas first.",
+      "blocked": "Choose an MC world first, and a house area, a landmark area, or both.",
       "preparing": "Preparing extraction",
-      "failed": "Extract failed",
-      "running": { "title": "Extract running", "message": "An extraction is already running." }
+      "failed": "Extract failed"
     },
     "build": {
       "ready": "Build this city, and an MC world with it in.",
       "blocked": "Extract your pieces first.",
       "preparing": "Preparing the build",
-      "failed": "Generation failed",
-      "running": { "title": "Build running", "message": "A build is already running." },
-      "invalidConfig": "Invalid city config"
+      "failed": "Generation failed"
     }
   },
   "areaTitles": {
     "road": "Choose the road area",
     "house": "Choose the house area",
     "landmark": "Choose the landmark area"
+  },
+  "areaHints": {
+    "road": "Drag over your road pieces",
+    "house": "Drag over your houses",
+    "landmark": "Drag over your landmarks"
   },
   "areaSelected": "Selected",
   "areaNotSelected": "Not selected",
@@ -111,9 +122,10 @@
   "mapMissing": "World preview not found:\n{path}",
   "mapFailed": "Failed to load world preview.",
   "mapLoading": "Loading world preview...",
-  "mapDrawing": "Drawing your world from above. You can already pan, zoom, and choose your area.",
+  "mapDrawing": "Drawing your world from above.",
   "selection": "Selection: x {x0} to {x1}, z {z0} to {z1} ({chunksX} x {chunksZ} chunks)",
-  "autoVersion": "Auto",
+  "selections": "{count} areas selected",
+  "andLater": "{version} and later",
   "segments": {
     "extract": {
       "roads": "Roads",
@@ -144,10 +156,6 @@
     ],
     "build": {
       "construct": [
-        "Generating road network",
-        "Building road grid",
-        "Loading building catalog",
-        "Planning placements",
         "Assembling buildings",
         "Composing voxel grid",
         "Placing trees and filling lots",
@@ -187,8 +195,6 @@
     }
   },
   "errors": {
-    "invalid_config": "\"{name}\" isn't a valid setting.",
-    "invalid_seed": { "title": "Invalid seed", "message": "Seed must be an integer." },
     "worlds_folder": { "title": "Could not open the world's folder" },
     "not_a_world": {
       "title": "Not an MC world",
@@ -200,12 +206,13 @@
     },
     "areas_missing": {
       "title": "Invalid extraction region",
-      "message": "Choose an MC world and all three areas first."
+      "message": "Choose an MC world first, and a house area, a landmark area, or both."
     },
     "unknown": "Something went wrong"
   },
   "failures": {
     "no_road_pieces": "Road extraction found no pieces in the road area. Check the area, or that the world has marked road pieces.",
-    "no_ground_fill": "The road pieces are missing the ground fill, piece 18. Extract again."
+    "missing_road_pieces": "The road area is missing these road pieces: {detail}. Add them in your world, or use the roads that come with MC CityGen.",
+    "no_buildings": "No marked buildings were found in the areas you chose. Check the areas, and that each building has its gold, diamond and emerald blocks."
   }
 }

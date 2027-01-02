@@ -7,11 +7,10 @@
 
 "use strict";
 
-// Construction reports each of its eight steps (citygen.step2_build.CONSTRUCT_STEPS) by index as it starts it,
+// Construction reports each of its four steps (citygen.step2_build.CONSTRUCT_STEPS) by index as it starts it,
 // and a fraction more on the way to the next;
 // the language files word each one (TEXT.stepDetails.build.construct).
-// The first four work out what goes where, which showing the city has done by the time it's built: no share of the bar.
-const CONSTRUCT_WEIGHTS = [0, 0, 0, 0, 25, 5, 4, 19];
+const CONSTRUCT_WEIGHTS = [25, 7, 13, 24];
 
 // What Extract says it's doing (TEXT.stepDetails.extract), by the step it reports: for each kind of piece, looking for
 // them, copying them, drawing them, then arranging them, which a sheet's step goes on to.
@@ -40,10 +39,10 @@ const RUN_STEPS = {
   },
   build: {
     weights: {
-      ...Object.fromEntries(CONSTRUCT_WEIGHTS.map((weight, n) => [`construct.${n}`, weight])), render: 7, world: 40,
+      ...Object.fromEntries(CONSTRUCT_WEIGHTS.map((weight, n) => [`construct.${n}`, weight])), render: 4, world: 27,
     },
-    // Construction's eight steps grouped: all up to the trees; the schematic. Then the render and the world export.
-    segments: [["buildings", 7], ["schematic", 1], ["render", 1], ["world", 1]],
+    // Construction's four steps grouped: all up to the trees; the schematic. Then the render and the world export.
+    segments: [["buildings", 3], ["schematic", 1], ["render", 1], ["world", 1]],
   },
 };
 

@@ -2,7 +2,7 @@
 with), and a minimal reader for its blocks.
 
 The reader handles modern Anvil worlds (the section block_states palette format, MC 1.18+; the bundled default_world
-is 26.1.2). It uses only the region container and the section block_states palette/data, so it does not depend on
+is 26.1). It uses only the region container and the section block_states palette/data, so it does not depend on
 anvil-parser's (outdated) block decoder.
 """
 
@@ -49,13 +49,15 @@ def resolve_region_dir(save_path):
 # Forward-only compatibility floor. Older schematics can be upgraded forward into
 # newer MC versions, but backward is impossible, so every stamp is clamped
 # up to this floor.
-HARD_FLOOR_DATA_VERSION = 4790  # MC 26.1.2
+HARD_FLOOR_DATA_VERSION = 4786  # MC 26.1
 
 # DataVersion -> MC release name, used only to label the detected source
 # world in the GUI. Hand-maintained (display only): add newer releases as they
 # ship; an unknown DataVersion just falls back to its raw number, so a missing
 # entry is purely cosmetic.
 RELEASE_NAMES = {
+    4786: "26.1",
+    4788: "26.1.1",
     4790: "26.1.2",
     4903: "26.2",
     5023: "26.3",

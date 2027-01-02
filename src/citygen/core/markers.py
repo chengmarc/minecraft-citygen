@@ -38,16 +38,16 @@ def _cuboid_from_pair(gold, diamond):
     return x0, x1, y0, y1, z0, z1
 
 
-def marker_blocks_in_region(world, area, y_range, on_progress):
-    """Every gold, diamond and emerald block in ``area`` between ``y_range``'s heights, by block name;
+def marker_blocks_in_region(world, areas, y_range, on_progress):
+    """Every gold, diamond and emerald block in any of the ``areas`` between ``y_range``'s heights, by block name;
     ``on_progress(done, total)`` as each of its chunks is searched."""
     y_lo, y_hi = y_range
     found = {name: [] for name in _MARKER_BLOCKS}
-    chunks = area.chunks()
+    chunks = list(dict.fromkeys(chunk for area in areas for chunk in area.chunks()))   # each once, where areas overlap
     for done, (cx, cz) in enumerate(chunks, start=1):
         for sy in range(y_lo >> 4, (y_hi >> 4) + 1):
             for x, y, z, name in world.block_positions_in_section(cx, cz, sy, _MARKER_BLOCKS):
-                if area.x0 <= x <= area.x1 and y_lo <= y <= y_hi and area.z0 <= z <= area.z1:
+                if y_lo <= y <= y_hi and any(area.x0 <= x <= area.x1 and area.z0 <= z <= area.z1 for area in areas):
                     found[name].append((x, y, z))
         on_progress(done, len(chunks))
     return found
@@ -116,14 +116,14 @@ def group_marker_cuboids(cuboids, emeralds):
     return components
 
 
-def detect_marker_assets(world, area, y_range, on_progress):
-    """Detect marker-authored assets from gold/diamond marker pairs.
+def detect_marker_assets(world, areas, y_range, on_progress):
+    """Detect marker-authored assets from the gold/diamond marker pairs in the ``areas``, taken as one.
 
     Each gold is paired with the closest unused diamond. The resulting cuboids are
     grouped by identical X/Z footprint, so three vertically aligned cuboids become
     a bottom/middle/top asset and a single cuboid becomes a whole asset.
     """
-    found = marker_blocks_in_region(world, area, y_range, on_progress)
+    found = marker_blocks_in_region(world, areas, y_range, on_progress)
     pairs = pair_gold_diamond_markers(found["minecraft:gold_block"], found["minecraft:diamond_block"])
     return group_marker_cuboids(pairs, found["minecraft:emerald_block"])
 
