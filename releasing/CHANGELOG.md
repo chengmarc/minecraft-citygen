@@ -11,6 +11,8 @@ The format is based on Keep a Changelog, and versions should match the release v
 - the Store's images end with their language, such as `screenshot-1-fr.png`, so no two share a name
 - adverts and content are apart: `promo/` has what advertises the app, its generator with a folder for each place the images
   go, and `content/` has the maps and the recorded cities, which were in `promo/generator/`
+- `promo/out/` has `store/`, `posts/` and `signatures/`, with the social preview and the portfolio tile beside them, as their pages are in
+  `promo/generator/`
 - `render.py` takes the places to draw, such as `render.py forums`, was `--no-store`
 - `packaging/site_buildings.py` makes the website's buildings and blocks, was `promo/generator/landing_page.py`
 - the website's pictures are in folders named for where they're seen: `assets/home-page/` and `assets/tutorial/`, were `photos/`, `readme/`,
