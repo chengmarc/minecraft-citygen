@@ -1,18 +1,19 @@
-"""Render every designed image of the app, by where it goes. Each folder beside this script has the pages for one place:
+"""Render every designed image of the app, by where it goes. The pages for each place are beside this script, in a
+folder if there's more than one:
 
   store/
     promo/out/store/<code>/              uploaded to Partner Center, one folder per language: the logos and the
                                          screenshots (../listing/microsoft.md says where each goes)
     src/site/embedded/                   app-icon.png and readme/: the icon and the English screenshots, smaller, for the README and the site,
                                          whose address any post can show them from
-  github/
+  social.html
     promo/out/social-preview.png         GitHub's social preview, uploaded in the repo's Settings -> Social preview
-  portfolio/
+  portfolio.html
     promo/out/portfolio.png              a square tile for the portfolio section of a job profile
   forums/
-    promo/out/signatures/                the forum signatures (../how-to-post.md), one per language, copied to
+    promo/out/signatures/                the forum signatures (../social/posts/), one per language, copied to
     src/site/embedded/signatures/        whose address every forum shows them from: never rename one
-    promo/out/posts/                     the forum posts' pictures (../sites/), 900 wide, copied to
+    promo/out/posts/                     the forum posts' pictures (../social/posts/), 900 wide, copied to
     src/site/embedded/posts/             whose address the posts show them from: never rename one
 
 shared/ has the look they have in common. They are drawn from the app's own files: its icon, its cities, and its window in
@@ -59,6 +60,7 @@ SITE_SCREENSHOT = (1600, 900)
 # post. The app's window is cropped out of each language's first Store screenshot.
 POST_LANGUAGES = ("en", "fr", "zh")
 POST_DRAWN = {"top": 420, "how": 400}   # each one's height
+POST_BUTTON = 76   # the download button's height
 POST_CROPS = {
     "castle": ("assets/home-page/castle.webp", (480, 60, 1480, 824), 445),
     "village": ("assets/home-page/village.webp", (560, 256, 1560, 1020), 445),
@@ -82,9 +84,9 @@ STORE_IMAGES = [
 # a small thumbnail. The forums' also have the posts' pictures (save_post_pictures).
 PLACES = {
     "store": [*STORE_IMAGES, ("src/site/embedded/app-icon.png", "store/logo.html#en.tile.180", 180, 180, 1)],
-    "github": [("promo/out/social-preview.png", "github/social.html", 1280, 640, 1)],
-    "portfolio": [("promo/out/portfolio.png", "portfolio/portfolio.html", 1080, 1080, 1)],
-    "forums": [(f"{SIGNATURES}/signature-{code}.png", f"forums/signature.html#{code}", 700, 160, 1) for code in LANGUAGES],
+    "github": [("promo/out/social-preview.png", "social.html", 1280, 640, 1)],
+    "portfolio": [("promo/out/portfolio.png", "portfolio.html", 1080, 1080, 1)],
+    "forums": [(f"{SIGNATURES}/signature-{code}.png", f"forums/signature.html#{code}", 700, 140, 1) for code in LANGUAGES],
 }
 IMAGES = [image for images in PLACES.values() for image in images]
 # Most bytes a file may have, where a site limits it.
@@ -117,7 +119,7 @@ def render(edge: str, name: str, page: str, width: int, height: int, scale: int)
         f"--user-data-dir={EDGE_PROFILE}", f"--force-device-scale-factor={scale}",
         f"--window-size={width},{height}", "--virtual-time-budget=5000", f"--screenshot={file}",
     ]
-    if ".tile." in page:   # transparent around the icon
+    if ".tile." in page or page.endswith(".download") or page.startswith("forums/signature"):   # transparent corners
         args.append("--default-background-color=00000000")
     file.unlink(missing_ok=True)
     subprocess.run([*args, url], check=False, capture_output=True)
@@ -174,6 +176,7 @@ def main() -> None:
             name = f"signature-{code}.png"
             shutil.copyfile(ROOT / SIGNATURES / name, SITE / "embedded" / "signatures" / name)
         save_post_pictures(edge, ROOT / POSTS, SITE / "embedded" / "posts")
+        save_download_buttons(edge, SITE / "embedded" / "posts")
 
 
 def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
@@ -204,6 +207,14 @@ def save_post_pictures(edge: str, out: Path, folder: Path) -> None:
         with Image.open(file) as image:
             part = image.crop(tuple(round(edge * scale) for edge in box))
         save(part.resize((width, round(part.height * width / part.width)), Image.Resampling.LANCZOS), name)
+
+
+def save_download_buttons(edge: str, folder: Path) -> None:
+    """Draw the posts' download buttons, and copy them to ``folder``: PNG, as their corners are transparent."""
+    for code in POST_LANGUAGES:
+        name = f"download-{code}.png"
+        render(edge, f"{POSTS}/{name}", f"forums/post.html#{code}.download", 900, POST_BUTTON, 1)
+        shutil.copyfile(ROOT / POSTS / name, folder / name)
 
 
 def save_site_screenshots(english: Path, folder: Path) -> None:
