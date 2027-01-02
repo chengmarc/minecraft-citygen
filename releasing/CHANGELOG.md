@@ -18,6 +18,7 @@ The format is based on Keep a Changelog, and versions should match the release v
 ### Changed
 
 - a build is faster: the finished city goes straight to its picture and its world, was read back from its `.schem` twice
+- the app lists its languages in the website's order: English, Spanish, French, Portuguese, German, Russian, Chinese, Japanese
 - the version a city opens in is shown beside the world's, was a list of versions to pick from
 - the region map's chunks pop in once, when the whole map is drawn, was strip by strip as it was drawn. Areas are chosen
   from then on

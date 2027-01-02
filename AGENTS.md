@@ -27,6 +27,15 @@ If the current version is already marked unreleased, don't bump again; add the c
 website, not a release: a change only there needs no bump. Never rebuild a released version's package from changed code
 under the same number.
 
+## Where this repo differs from the usual layout
+
+On purpose, so don't move them back:
+
+- `releasing/`, not `docs/`: the changelog, the release guide and the release notes.
+- `src/citygen/appdata/`, not at the root: what the app writes when run from a checkout.
+- `src/site/embedded/`, not `docs/screenshots/`: the README's pictures, which posts elsewhere show too.
+- `promo/social/`, beside the usual `generator/`, `listing/` and `out/`: our pages and posts.
+
 ## Advertising and content
 
 Kept apart, in two folders:
@@ -56,7 +65,8 @@ Everything in `dist/site/` comes from `src/`, never from `promo/` or `content/`.
 ## Order of languages
 
 Wherever they are listed: English, Spanish, French, Portuguese, German, Russian, Chinese, Japanese (the user's order, as
-in Home Page OS and Koi Pond). The website's menu and sitemap follow `LANGS` in `packaging/build_site.py`.
+in Home Page OS and Koi Pond). The app's menu follows `LANGUAGES` in
+`src/citygen/gui/static/text.js`; a test keeps the website's, the Store package's and the Store images' lists the same.
 
 ## The name
 
