@@ -61,8 +61,6 @@ def build_algo(values):
         if name in _FIELDS and _FIELDS[name] is None:
             knobs[name.lower()] = frozenset(part.strip() for part in value.replace(";", ",").split(",") if part.strip())
             continue
-        if name in SELECTOR_OPTIONS and value not in SELECTOR_OPTIONS[name]:
-            raise ConfigError(name)
         try:
             knobs[name.lower()] = int(value)
         except ValueError as exc:

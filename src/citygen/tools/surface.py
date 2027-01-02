@@ -23,7 +23,7 @@ from numba import njit
 from citygen.tools.blocks import AIR_BLOCKS, block_color, COLORS, UNKNOWN_BLOCK_RGBA
 from citygen.tools.legacy_blocks import legacy_names
 
-_END, _BYTE, _SHORT, _INT, _LONG = 0, 1, 2, 3, 4
+_END, _BYTE, _LONG = 0, 1, 4
 _BYTE_ARRAY, _STRING, _LIST, _COMPOUND, _INT_ARRAY, _LONG_ARRAY = 7, 8, 9, 10, 11, 12
 # Bytes a value of each tag takes, or an element of each array tag; 0 for the rest.
 _SIZES = np.array([0, 1, 2, 4, 8, 4, 8, 1, 0, 0, 0, 4, 8], dtype=np.int64)
@@ -86,21 +86,16 @@ def _uint(buf, pos, size):
 
 
 @njit(cache=True, nogil=True, boundscheck=True)
-def _length(buf, pos):
-    """A list's or an array's length: a negative one counts as none, as in the game."""
-    return max(0, np.int64(np.int32(np.uint32(_uint(buf, pos, 4)))))
+def _number(buf, pos, size):
+    """A signed number of ``size`` bytes."""
+    spare = 64 - 8 * size
+    return np.int64(_uint(buf, pos, size) << np.uint64(spare)) >> spare
 
 
 @njit(cache=True, nogil=True, boundscheck=True)
-def _number(buf, pos, tag):
-    value = _uint(buf, pos, _SIZES[tag])
-    if tag == _BYTE:
-        return np.int64(np.int8(np.uint8(value)))
-    if tag == _SHORT:
-        return np.int64(np.int16(np.uint16(value)))
-    if tag == _INT:
-        return np.int64(np.int32(np.uint32(value)))
-    return np.int64(value)
+def _length(buf, pos):
+    """A list's or an array's length: a negative one counts as none, as in the game."""
+    return max(0, _number(buf, pos, 4))
 
 
 @njit(cache=True, nogil=True, boundscheck=True)
@@ -222,7 +217,7 @@ def _read_section(buf, pos, section):
             continue
         if _BYTE <= tag <= _LONG:
             if depth == 0 and _is(buf, name, pos, b"Y"):
-                section[_Y] = _number(buf, pos, tag)
+                section[_Y] = _number(buf, pos, _SIZES[tag])
         elif tag == _LIST:
             if buf[pos] == _COMPOUND and (_is(buf, name, pos, b"palette") or _is(buf, name, pos, b"Palette")):
                 section[_PALETTE] = pos
