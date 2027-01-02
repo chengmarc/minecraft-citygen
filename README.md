@@ -17,8 +17,7 @@
 
 ## Demo
 
-- **Try it live:** plan a city in your browser with the [Minecraft city generator](https://citygen.chengmarc.com/), which runs
-  the app's own city planner.
+- **Try it live:** the [Minecraft city generator](https://citygen.chengmarc.com/) in your browser.
 - **Try it locally:** clone the repository, run `python -m pip install -e .`, then
   `pythonw src/citygen/application.pyw`.
 

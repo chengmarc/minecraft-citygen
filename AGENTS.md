@@ -78,8 +78,7 @@ The user prefers discussing direction over a fixed checklist.
 - **Measure, then change:** decide from Search Console's data rather than guessing.
 - "CityGen" alone collides with other procedural city generators (t-mw/citygen, Blender's Medieval CityGen, a commercial
   Citygen), so the titles and the landing page's headline say Minecraft.
-- **The search to win is "Minecraft City Generator",** where Arnis is first (2027-01-02) with one page of its own for it. Ours is
-  the landing page: its title, headline and the heading over its numbers say the phrase. Don't make a second page for it.
+- **The search to win:** "Minecraft City Generator", with the landing page.
 - The edge over the competition is "a whole city from your own buildings": Arnis builds real-world cities, mods like
   Lost Cities fill worlds with ready-made ones, AI generators make single builds from prompts.
 - A "TheoTown Style Minecraft City Generator" appears on Minecraft Forum under the same thread number as this app's

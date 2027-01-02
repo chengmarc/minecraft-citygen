@@ -74,9 +74,7 @@ python -m http.server -d dist/site
 - **Buildings and blocks:** `assets/city-planner/` and `assets/blocks/` are made from the app's. After changing the sample world, the block
   colours or the renderer, run `python packaging/site_buildings.py` with the app closed. If the
   sample world changed, a test says which numbers to update in `index.html` and `promo/generator/forums/post.html`.
-- **The numbers section** (`big.*`): counted in 1,080 × 1,080 cities of the sample world's buildings. 8 million blocks and 226
-  high are modern, 1,000+ buildings medieval. No test checks them: after changing the sample world, build a city of each at the
-  largest size and count again, in every language.
+- **Numbers section:** count again if the sample world changes.
 - **Folders:** the pages are at the top, and their scripts, styles and words in `scripts/`. `assets/` has what only
   the website shows, in folders named for where it's seen, and can change freely. `embedded/` has what
   other sites show: an edit changes it there too. Nothing in it is deleted, and if something moves, its old address goes in

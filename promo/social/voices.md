@@ -19,8 +19,7 @@ Never turn a text in one voice into the other: a reworded Store listing is still
 | Chinese     | Minecraft 城市生成器                                 | 模块化城市搭建工具                                                  |
 
 - **The name** is always MC CityGen; the last three rows are what follows it.
-- **"Generator"** is for searching: titles, descriptions, search terms, and the landing page's headline and the
-  heading over its numbers. In a sentence, say what the app does. If someone asks whether
+- **"Generator"** is for searching: titles, headlines, descriptions, search terms. In a sentence, say what the app does. If someone asks whether
   it's a generator, say yes: the street layout is generated from a seed, and the buildings are the ones you made.
 - **The Store** can't use the game's name: there it's "Modular City Generator" ([why](../listing/microsoft.md)).
 

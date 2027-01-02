@@ -165,7 +165,6 @@ def page(html: str, table: dict, lang: str, at: str) -> str:
 
 
 def sitemap() -> str:
-    """Without dates: a page's last change isn't known here, and Google ignores <lastmod> where it's wrong."""
     urls = ''
     for at in PAGES:
         links = alternates(at, '\n\t\t<xhtml:link rel="alternate" hreflang="{code}" href="{url}"/>')
